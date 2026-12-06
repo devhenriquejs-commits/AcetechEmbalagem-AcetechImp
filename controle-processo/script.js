@@ -9,7 +9,6 @@ let recursoUtilizado = '';
 const bobHoras = {}; const bobDatas = {};
 const inspectionValues = {};
 const processExtras = { tamborCentral:'', entreCores:'', finalTemp:'', calandra:'', camisa:'', veloc:'' };
-let customInks = [];
 let firestoreLots = {};
 let currentFichaId = null;
 let db = null;
@@ -52,82 +51,57 @@ const BASE_CATALOG = [
   {id:"wk-branco",category:"WIKOFF",name:"Branco",lot:"75941-26",supplier:"Wikoff"},
   {id:"wk-verniz",category:"WIKOFF",name:"Verniz",lot:"75791-26",supplier:"Wikoff"}
 ];
+const GRUPO_PARA_CATEGORIA = {'COR LM':'COR ANJO LM','COR GL':'COR ANJO GL','CROMIAS LM':'CROMIAS ANJO LM','CROMIAS GL':'CROMIAS ANJO GL','WIKOFF':'WIKOFF'};
 
-const GRUPO_PARA_CATEGORIA = {
-  'COR LM':'COR ANJO LM','COR GL':'COR ANJO GL',
-  'CROMIAS LM':'CROMIAS ANJO LM','CROMIAS GL':'CROMIAS ANJO GL',
-  'WIKOFF':'WIKOFF'
-};
-
-function initFirestoreLotes(){
+function initFirestore(){
   try{
-    if(typeof firebase==='undefined' || !firebase.firestore) return;
-    if(!firebase.apps || !firebase.apps.length){
+    if(typeof firebase==='undefined'||!firebase.firestore){ console.log('Firebase nao carregou'); return; }
+    if(!firebase.apps||!firebase.apps.length){
       if(window.firebaseConfig) firebase.initializeApp(window.firebaseConfig);
-      else return;
+      else { console.log('window.firebaseConfig nao achado'); return; }
     }
     db = firebase.firestore();
     db.collection('lotes').onSnapshot(snap=>{
-      firestoreLots = {};
+      firestoreLots={};
       snap.forEach(doc=>{
-        const d = doc.data()||{};
-        const grupo = (d.grupo||d.categoria||'').toString().trim().toUpperCase();
-        const cor = (d.cor||d.name||d.nome||'').toString().trim().toUpperCase();
-        const lote = (d.numeroLote||d.lote||d.numero||'').toString().trim();
-        if(grupo && cor && lote) firestoreLots[grupo+'|'+cor] = lote;
+        const d=doc.data()||{};
+        const grupo=(d.grupo||d.categoria||'').toString().trim().toUpperCase();
+        const cor=(d.cor||d.name||d.nome||'').toString().trim().toUpperCase();
+        const lote=(d.numeroLote||d.lote||d.numero||'').toString().trim();
+        if(grupo&&cor&&lote) firestoreLots[grupo+'|'+cor]=lote;
       });
       stations.forEach(st=>st.inks.forEach(ink=>{
-        const grupo = Object.keys(GRUPO_PARA_CATEGORIA).find(g=>GRUPO_PARA_CATEGORIA[g]===ink.category);
-        if(grupo){
-          const novo = firestoreLots[grupo+'|'+ink.name.toUpperCase()];
-          if(novo) ink.lot = novo;
-        }
+        const grupo=Object.keys(GRUPO_PARA_CATEGORIA).find(g=>GRUPO_PARA_CATEGORIA[g]===ink.category);
+        if(grupo){ const novo=firestoreLots[grupo+'|'+ink.name.toUpperCase()]; if(novo) ink.lot=novo; }
       }));
       renderCatalog(); renderLoteSelect(); renderAll();
-    });
+    },err=>{ console.log('Erro lotes:',err); });
     initFichasSalvas();
   }catch(e){ console.log(e); }
 }
-
 function getCatalog(){
-  return [...BASE_CATALOG, ...customInks].map(item=>{
-    const grupo = Object.keys(GRUPO_PARA_CATEGORIA).find(g=>GRUPO_PARA_CATEGORIA[g]===item.category);
-    let lot = item.lot;
-    if(grupo){
-      const novo = firestoreLots[grupo+'|'+item.name.toUpperCase()];
-      if(novo) lot = novo;
-    }
-    return {...item, lot};
+  return BASE_CATALOG.map(item=>{
+    const grupo=Object.keys(GRUPO_PARA_CATEGORIA).find(g=>GRUPO_PARA_CATEGORIA[g]===item.category);
+    let lot=item.lot;
+    if(grupo){ const novo=firestoreLots[grupo+'|'+item.name.toUpperCase()]; if(novo) lot=novo; }
+    return {...item,lot};
   });
 }
-
 function renderLoteSelect(){
-  const sel = document.getElementById('select-lote'); if(!sel) return;
-  const atual = sel.value;
-  const cat = getCatalog();
-  sel.innerHTML = '<option value="">Selecione o lote (tempo real)...</option>' +
-    cat.map(i=>'<option value="'+i.id+'">'+i.name+' - '+i.lot+' ('+i.supplier+')</option>').join('');
-  if(atual) sel.value = atual;
+  const sel=document.getElementById('select-lote'); if(!sel) return;
+  const atual=sel.value; const cat=getCatalog();
+  sel.innerHTML='<option value="">Selecione o lote (tempo real)...</option>'+cat.map(i=>'<option value="'+i.id+'">'+i.name+' - '+i.lot+' ('+i.supplier+')</option>').join('');
+  if(atual) sel.value=atual;
 }
 function onSelectLoteChange(sel){}
 function aplicarLoteSelecionadoNaEstacao(){
-  const sel = document.getElementById('select-lote');
-  if(!sel || !sel.value){ alert('Selecione um lote primeiro'); return; }
+  const sel=document.getElementById('select-lote');
+  if(!sel||!sel.value){ alert('Selecione um lote primeiro'); return; }
   pickInk(sel.value);
 }
-
-const DRYING_OPTIONS = ["1s","2s","3s","4s","5s","6s","7s","8s","9s","10s","11s","12s","13s","14s","15s","16s","17s","18s","19s","20s","21s","22s","23s","24s","25s","26s","27s","28s","29s","30s","31s","32s","33s","34s","35s","36s","37s","38s","39s","40s","41s","42s","43s","44s","45s","46s","47s","48s","49s","50s","51s","52s","53s","54s","55s","56s","57s","58s","59s","1 min","1 min 05s","1 min 10s","1 min 15s","1 min 20s","1 min 25s","1 min 30s","1 min 35s","1 min 40s","1 min 45s","1 min 50s","1 min 55s","2 min","2 min 05s","2 min 10s","2 min 15s","2 min 20s","2 min 25s","2 min 30s","2 min 35s","2 min 40s","2 min 45s","2 min 50s","2 min 55s","3 min","3 min 05s","3 min 10s","3 min 15s","3 min 20s","3 min 25s","3 min 30s","3 min 35s","3 min 40s","3 min 45s","3 min 50s","3 min 55s","4 min"];
-const BOB_COLUMNS = [
-  {key:"novo",title:"NOVO - GMG/AMOSTRA",subtitle:"REPETIÇÃO - CARTELA",footerLabel:"Líder/Operador"},
-  {key:"bob1",title:"BOB 1",subtitle:"",footerLabel:"Operador"},
-  {key:"bob2",title:"BOB 2",subtitle:"",footerLabel:"Operador"},
-  {key:"bob3",title:"BOB 3",subtitle:"",footerLabel:"Operador"},
-  {key:"bob4",title:"BOB 4",subtitle:"",footerLabel:"Operador"},
-  {key:"bob5",title:"BOB 5",subtitle:"",footerLabel:"Operador"},
-  {key:"bob6",title:"BOB 6",subtitle:"",footerLabel:"Operador"},
-  {key:"bob7",title:"BOB 7",subtitle:"",footerLabel:"Operador"}
-];
-const INSPECTION_ROWS = [
+const DRYING_OPTIONS=["1s","2s","3s","4s","5s","6s","7s","8s","9s","10s","11s","12s","13s","14s","15s","16s","17s","18s","19s","20s","21s","22s","23s","24s","25s","26s","27s","28s","29s","30s","31s","32s","33s","34s","35s","36s","37s","38s","39s","40s","41s","42s","43s","44s","45s","46s","47s","48s","49s","50s","51s","52s","53s","54s","55s","56s","57s","58s","59s","1 min","1 min 05s","1 min 10s","1 min 15s","1 min 20s","1 min 25s","1 min 30s","1 min 35s","1 min 40s","1 min 45s","1 min 50s","1 min 55s","2 min","2 min 05s","2 min 10s","2 min 15s","2 min 20s","2 min 25s","2 min 30s","2 min 35s","2 min 40s","2 min 45s","2 min 50s","2 min 55s","3 min","3 min 05s","3 min 10s","3 min 15s","3 min 20s","3 min 25s","3 min 30s","3 min 35s","3 min 40s","3 min 45s","3 min 50s","3 min 55s","4 min"];
+const BOB_COLUMNS=[{key:"novo",title:"NOVO - GMG/AMOSTRA",subtitle:"REPETIÇÃO - CARTELA",footerLabel:"Líder/Operador"},{key:"bob1",title:"BOB 1",subtitle:"",footerLabel:"Operador"},{key:"bob2",title:"BOB 2",subtitle:"",footerLabel:"Operador"},{key:"bob3",title:"BOB 3",subtitle:"",footerLabel:"Operador"},{key:"bob4",title:"BOB 4",subtitle:"",footerLabel:"Operador"},{key:"bob5",title:"BOB 5",subtitle:"",footerLabel:"Operador"},{key:"bob6",title:"BOB 6",subtitle:"",footerLabel:"Operador"},{key:"bob7",title:"BOB 7",subtitle:"",footerLabel:"Operador"}];
+const INSPECTION_ROWS=[
   {key:"lado_tratamento",num:"1",item:"Lado Tratamento",method:"Caneta",frequency:"Todas as bobinas",type:"pair",pairOptions:["INT","EXT"]},
   {key:"lado_reserva",num:"2",item:"Conferir lado Reserva",method:"Passar caneta largura total",frequency:"Todas as bobinas",type:"pair",pairOptions:["DIR","ESQ"],subbandPairBefore:["DIR","ESQ"]},
   {key:"largura_filme",num:"3",item:"Largura do Filme",method:"Trena",frequency:"Todas as bobinas",type:"text",dividerBefore:"VALOR ENCONTRADO"},
@@ -142,18 +116,15 @@ const INSPECTION_ROWS = [
   {key:"teste_adesao",num:"11",item:"Teste de Adesão Imp. Externa",method:"Fita 3m",frequency:"Todas as bobinas",type:"pair",pairOptions:["OK","NOK"]},
   {key:"teste_atrito",num:"12",item:"Teste de Atrito",method:"Dorso unha",frequency:"Todas as bobinas",type:"pair",pairOptions:["OK","NOK"]}
 ];
-
 function escAttr(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 function createEmptyStation(n){ return {n,cor:'',fornecedor:'',inks:[],delta:'',deltaMaquina:'',visc:'',sec:'',repVisc1:'',repSec1:'',repVisc2:'',repSec2:'',anilox:'',duplaFace:''}; }
 const stations = Array.from({length:8},(_,i)=>createEmptyStation(i+1));
 document.getElementById('data').value = new Date().toISOString().slice(0,10);
-
 function getPdfTitle(){ const clean=(s)=>(s||'').trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,'_'); const dt=(document.getElementById('data').value||'').split('-').reverse().join('-'); const parts=[clean(document.getElementById('cliente').value),clean(document.getElementById('produto').value),dt].filter(Boolean); return parts.length?parts.join('_'):'AceTech_Embalagens_FR032'; }
 function selectMaquina(val){ const sel=document.getElementById('maquina'); if(sel) sel.value=val; syncAll(); }
 function updateImpressaoButtons(){ const i=document.getElementById('btn-imp-int'); const e=document.getElementById('btn-imp-ext'); if(i) i.textContent='INTERNA '+(impressaoTipo==='INTERNA'?'[X]':'[ ]'); if(e) e.textContent='EXTERNA '+(impressaoTipo==='EXTERNA'?'[X]':'[ ]'); }
 function toggleImpressao(t){ impressaoTipo=impressaoTipo===t?'':t; updateImpressaoButtons(); saveState(); }
 function toggleRecurso(v){ recursoUtilizado=recursoUtilizado===v?'':v; const s=document.getElementById('btn-rec-sim'); const n=document.getElementById('btn-rec-nao'); if(s) s.textContent=(recursoUtilizado==='SIM'?'[X] ':'[ ] ')+'SIM'; if(n) n.textContent=(recursoUtilizado==='NAO'?'[X] ':'[ ] ')+'NÃO'; saveState(); }
-
 function syncAll(){
   const maqEl=document.getElementById('maquina'); let maq=maqEl?maqEl.value:'Comexi 01 Grandes Formatos';
   if(maq!=='Comexi 01 Grandes Formatos'&&maq!=='Comexi 02 Imp'){ maq='Comexi 01 Grandes Formatos'; if(maqEl) maqEl.value=maq; }
@@ -175,7 +146,6 @@ function formatHoraMasked(prev,raw){ const d=raw.replace(/\D/g,'').slice(0,4); i
 function formatDataMasked(prev,raw){ const d=raw.replace(/\D/g,'').slice(0,8); if(!d) return ''; const del=raw.length<prev.length; if(d.length<=2) return del?d:(d.length===2?d+'/':d); if(d.length<=4) return del?d.slice(0,2)+'/'+d.slice(2,4):(d.length===4?d.slice(0,2)+'/'+d.slice(2,4)+'/':d.slice(0,2)+'/'+d.slice(2,4)); return d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4,8); }
 function handleBobHoraInput(k,el){ const f=formatHoraMasked(bobHoras[k]||'',el.value); bobHoras[k]=f; if(el.value!==f) el.value=f; saveState(); }
 function handleBobDataInput(k,el){ const f=formatDataMasked(bobDatas[k]||'',el.value); bobDatas[k]=f; if(el.value!==f) el.value=f; saveState(); }
-
 function renderVersoRows(){
   const tempRows={0:{label:'TAMBOR CENTRAL',field:'tamborCentral',id:'v-tambor-central'},2:{label:'ENTRE CORES',field:'entreCores',id:'v-entre-cores'},4:{label:'FINAL',field:'finalTemp',id:'v-final'},6:{label:'CALANDRA',field:'calandra',id:'v-calandra'}};
   let procHtml=stations.map((s,idx)=>{
@@ -197,9 +167,7 @@ function renderVersoRows(){
   document.getElementById('verso-inspection-rows').innerHTML=html;
   const aprovEl=document.getElementById('verso-aprovacao-rows'); if(aprovEl){ aprovEl.innerHTML='<tr><td class="aprovacao-role-cell" style="width:32%;text-align:right;">APROVAÇÃO:</td>'+BOB_COLUMNS.map(c=>'<td class="aprovacao-role-cell">'+c.footerLabel+'</td>').join('')+'</tr><tr class="aprovacao-sign-row"><td style="font-weight:700;text-align:center;font-size:8.5px;">ASSINATURA RESPONSÁVEL PELA LIBERAÇÃO BOBINAS</td>'+BOB_COLUMNS.map(()=>'<td class="aprovacao-sign-cell"></td>').join('')+'</tr>'; }
 }
-
 function buildDryingOptions(sel){ return '<option value="">Sel.</option>'+DRYING_OPTIONS.map(o=>'<option value="'+o+'"'+(o===sel?' selected':'')+'>'+o+'</option>').join(''); }
-
 function renderAll(){
   document.getElementById('station-buttons').innerHTML=stations.map(s=>'<button type="button" class="st-btn '+(s.n===activeStation?'active':'')+'" onclick="setActive('+s.n+')">0'+s.n+'</button>').join('');
   document.getElementById('main-rows').innerHTML=stations.map((s,idx)=>{
@@ -216,19 +184,10 @@ function renderCatalog(){
   const countEl=document.getElementById('cat-count'); if(countEl) countEl.textContent=list.length+(list.length===1?' tinta encontrada':' tintas encontradas');
   document.getElementById('ink-catalog').innerHTML=list.map(i=>'<button type="button" class="ink-btn" onclick="pickInk(\''+i.id+'\')"><div><b>'+escAttr(i.name)+'</b></div><div style="font-family:monospace;color:#475569;">'+escAttr(i.lot)+' · '+escAttr(i.supplier)+'</div></button>').join('');
 }
-
 function saveState(){
   try{
     const g=(id)=>{ const el=document.getElementById(id); return el?el.value:''; };
-    localStorage.setItem('acetech_standalone_v1', JSON.stringify({
-      cliente:g('cliente'), data:g('data'), produto:g('produto'), op:g('op'),
-      turno:g('turno'), maquina:g('maquina'), operador:g('v-operador'),
-      acertoMin:g('acerto-min'), acertoCores:g('acerto-cores'),
-      ajusteMin:g('ajuste-min'), ajusteCores:g('ajuste-cores'),
-      colorista:g('colorista'), obs:g('obs'),
-      impressaoTipo, recursoUtilizado, processExtras,
-      stations, bobHoras, bobDatas, inspectionValues
-    }));
+    localStorage.setItem('acetech_standalone_v1', JSON.stringify({cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo,recursoUtilizado,processExtras,stations,bobHoras,bobDatas,inspectionValues}));
   }catch(_){}
 }
 function loadState(){
@@ -250,21 +209,20 @@ function loadState(){
     if(saved.inspectionValues&&typeof saved.inspectionValues==='object') Object.assign(inspectionValues,saved.inspectionValues);
   }catch(_){}
 }
-
 function coletarFicha(){
   const g=(id)=>{ const el=document.getElementById(id); return el?el.value:''; };
-  return { cliente:g('cliente'), data:g('data'), produto:g('produto'), op:g('op'), turno:g('turno'), maquina:g('maquina'), operador:g('v-operador'), acertoMin:g('acerto-min'), acertoCores:g('acerto-cores'), ajusteMin:g('ajuste-min'), ajusteCores:g('ajuste-cores'), colorista:g('colorista'), obs:g('obs'), impressaoTipo, recursoUtilizado, processExtras, stations, bobHoras, bobDatas, inspectionValues, atualizadoEm:new Date().toISOString(), status:'salvo' };
+  return {cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo,recursoUtilizado,processExtras,stations,bobHoras,bobDatas,inspectionValues,atualizadoEm:new Date().toISOString(),status:'salvo'};
 }
 async function salvarFichaFirestore(){
-  if(!db){ alert('Firestore não conectado. Recarregue a página.'); return; }
+  if(!db){ alert('Firestore não conectado. Recarregue a página e veja o Console (F12).'); return; }
   const btn=document.getElementById('btn-salvar-ficha'); if(btn){ btn.disabled=true; btn.textContent='Salvando...'; }
   try{
     const ficha=coletarFicha();
     if(currentFichaId){ await db.collection('fichas_controle').doc(currentFichaId).set(ficha,{merge:true}); }
     else { const ref=await db.collection('fichas_controle').add(ficha); currentFichaId=ref.id; const b=document.getElementById('ficha-atual-badge'); if(b) b.textContent='Ficha: '+ref.id.slice(0,8); }
     alert('Ficha salva! Ela já aparece no Performance.');
-  }catch(e){ alert('Erro ao salvar: '+e.message); }
-  finally{ if(btn){ btn.disabled=false; btn.textContent='SALVAR FICHA'; } }
+  }catch(e){ console.log(e); alert('Erro ao salvar: '+e.message); }
+  finally{ if(btn){ btn.disabled=false; btn.textContent='💾 SALVAR FICHA'; } }
 }
 function novaFicha(){
   currentFichaId=null; const b=document.getElementById('ficha-atual-badge'); if(b) b.textContent='';
@@ -274,7 +232,7 @@ function novaFicha(){
   Object.keys(bobHoras).forEach(k=>delete bobHoras[k]); Object.keys(bobDatas).forEach(k=>delete bobDatas[k]); Object.keys(inspectionValues).forEach(k=>delete inspectionValues[k]);
   renderAll();
 }
-function carregarFicha(id, dados){
+function carregarFicha(id,dados){
   currentFichaId=id; const b=document.getElementById('ficha-atual-badge'); if(b) b.textContent='Ficha: '+id.slice(0,8);
   const s=(elId,v)=>{ const el=document.getElementById(elId); if(el&&typeof v==='string') el.value=v; };
   s('cliente',dados.cliente); s('data',dados.data); s('produto',dados.produto); s('op',dados.op); if(dados.turno) s('turno',dados.turno); if(dados.maquina) s('maquina',dados.maquina); s('v-operador',dados.operador); s('acerto-min',dados.acertoMin); s('acerto-cores',dados.acertoCores); s('ajuste-min',dados.ajusteMin); s('ajuste-cores',dados.ajusteCores); s('colorista',dados.colorista); s('obs',dados.obs);
@@ -301,22 +259,26 @@ function initFichasSalvas(){
     });
   });
 }
-
 function toggleDarkMode(){ document.body.classList.toggle('dark'); document.getElementById('theme-btn').textContent=document.body.classList.contains('dark')?'Modo Claro':'Modo Noturno'; }
 function clearAllSheet(){ novaFicha(); }
 function printSheet(mode){ document.title=getPdfTitle(); const body=document.body; body.classList.remove('print-only-front','print-only-back'); if(mode==='front') body.classList.add('print-only-front'); if(mode==='back') body.classList.add('print-only-back'); const cleanup=()=>{ body.classList.remove('print-only-front','print-only-back'); document.title=PAGE_TITLE; }; window.addEventListener('afterprint',cleanup,{once:true}); window.print(); window.setTimeout(cleanup,10000); }
 function savePdfSheet(){ printSheet('all'); }
 function exportSavedPdf(){ savePdfSheet(); }
+function closePdfPreviewModal(){ const m=document.getElementById('pdf-preview-modal'); if(m) m.style.display='none'; }
 function closeLotConfirmModal(){ const m=document.getElementById('lot-confirm-modal'); if(m) m.style.display='none'; }
 function confirmAndSaveLotesFirestore(){ alert('Lote não se altera aqui. Altere no painel de Lotes.'); closeLotConfirmModal(); }
 function enterApp(){ try{ sessionStorage.setItem('acetech_intro_seen','true'); }catch(_){} const o=document.getElementById('intro-overlay'); if(o){ o.style.display='none'; o.style.pointerEvents='none'; } }
-
+let devTapCount=0; let devTapTimer=null;
+function registerDevCodeTap(){ devTapCount+=1; clearTimeout(devTapTimer); devTapTimer=setTimeout(()=>{devTapCount=0;},1800); if(devTapCount>=5){ devTapCount=0; openCodeModal(); } }
+function openCodeModal(){ const m=document.getElementById('code-modal'); if(m) m.style.display='flex'; }
+function closeCodeModal(){ const m=document.getElementById('code-modal'); if(m) m.style.display='none'; }
+async function copyCurrentSourceCode(){ const ta=document.getElementById('code-modal-textarea'); const btn=document.getElementById('copy-code-action-btn'); if(!ta) return; try{ await navigator.clipboard.writeText(ta.value); }catch(_){ ta.select(); document.execCommand('copy'); } if(btn){ btn.textContent='Copiado!'; setTimeout(()=>{btn.textContent='Copiar Código';},2000); } }
 (function initIntro(){
   const overlay=document.getElementById('intro-overlay'); if(!overlay) return;
   try{ if(sessionStorage.getItem('acetech_intro_seen')==='true'){ overlay.style.display='none'; overlay.style.pointerEvents='none'; return; } }catch(_){}
   const canvas=document.getElementById('intro-canvas'); if(!canvas) return;
   const ctx=canvas.getContext('2d'); if(!ctx) return;
-  let w=window.innerWidth, h=window.innerHeight;
+  let w=window.innerWidth,h=window.innerHeight;
   const resize=()=>{ w=canvas.width=window.innerWidth; h=canvas.height=window.innerHeight; };
   resize(); window.addEventListener('resize',resize);
   const colors=['rgba(0,180,230,0.6)','rgba(230,0,126,0.6)','rgba(255,214,0,0.6)','rgba(20,24,36,0.8)'];
@@ -329,8 +291,7 @@ function enterApp(){ try{ sessionStorage.setItem('acetech_intro_seen','true'); }
     requestAnimationFrame(loop);
   } loop();
 })();
-
 loadState();
-initFirestoreLotes();
+initFirestore();
 renderAll();
 renderLoteSelect();
