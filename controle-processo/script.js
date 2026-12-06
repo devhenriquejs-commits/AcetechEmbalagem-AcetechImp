@@ -12,33 +12,33 @@ let currentFichaId = null;
 let db = null;
 
 const BASE_CATALOG = [
-  {id:"lm-am-bz",category:"COR ANJO LM",name:"AM-BZ",lot:"202922-10",supplier:"Anjo LM"},
-  {id:"lm-az-ft",category:"COR ANJO LM",name:"AZ-FT",lot:"202922-11",supplier:"Anjo LM"},
-  {id:"lm-laca",category:"COR ANJO LM",name:"LACA",lot:"202922-12",supplier:"Anjo LM"},
-  {id:"lm-rubi",category:"COR ANJO LM",name:"RUBI",lot:"202922-13",supplier:"Anjo LM"},
-  {id:"lm-prata",category:"COR ANJO LM",name:"PRATA",lot:"202276-03",supplier:"Anjo LM"},
-  {id:"lm-rosa",category:"COR ANJO LM",name:"ROSA",lot:"202922-14",supplier:"Anjo LM"},
-  {id:"lm-verde",category:"COR ANJO LM",name:"VERDE",lot:"202718-20",supplier:"Anjo LM"},
-  {id:"lm-violet",category:"COR ANJO LM",name:"VIOLET",lot:"202718-18",supplier:"Anjo LM"},
-  {id:"lm-preto",category:"COR ANJO LM",name:"PRETO",lot:"202922-05",supplier:"Anjo LM"},
-  {id:"lm-branco",category:"COR ANJO LM",name:"BRANCO",lot:"202922-03",supplier:"Anjo LM"},
-  {id:"lm-base-corte",category:"COR ANJO LM",name:"Base de corte",lot:"202922-04",supplier:"Anjo LM"},
-  {id:"inx-branco",category:"COR ANJO LM",name:"BRANCO INX",lot:"3464007",supplier:"INX"},
-  {id:"gl-am-bz",category:"COR ANJO GL",name:"AM-BZ",lot:"197502-02",supplier:"Anjo GL"},
-  {id:"gl-az-ft",category:"COR ANJO GL",name:"AZ-FT",lot:"197502-01",supplier:"Anjo GL"},
-  {id:"gl-laca",category:"COR ANJO GL",name:"LACA",lot:"199136-06",supplier:"Anjo GL"},
-  {id:"gl-rubi",category:"COR ANJO GL",name:"RUBI",lot:"195185-06",supplier:"Anjo GL"},
-  {id:"gl-branco",category:"COR ANJO GL",name:"BRANCO",lot:"197272-0",supplier:"Anjo GL"},
-  {id:"gl-base",category:"COR ANJO GL",name:"Base",lot:"198851-07",supplier:"Anjo GL"},
-  {id:"gl-preto-ch",category:"COR ANJO GL",name:"PRETO CH",lot:"197718-03",supplier:"Anjo GL"},
-  {id:"cromia-lm-am",category:"CROMIAS ANJO LM",name:"AM",lot:"202922-08",supplier:"Anjo LM"},
-  {id:"cromia-lm-cyan",category:"CROMIAS ANJO LM",name:"CYAN",lot:"202922-09",supplier:"Anjo LM"},
-  {id:"cromia-lm-mag",category:"CROMIAS ANJO LM",name:"MAG",lot:"202718-15",supplier:"Anjo LM"},
-  {id:"cromia-lm-preto",category:"CROMIAS ANJO LM",name:"PRETO",lot:"202718-16",supplier:"Anjo LM"},
-  {id:"cromia-gl-am",category:"CROMIAS ANJO GL",name:"AM",lot:"202276-02",supplier:"Anjo GL"},
-  {id:"cromia-gl-cyan",category:"CROMIAS ANJO GL",name:"CYAN",lot:"202276-05",supplier:"Anjo GL"},
-  {id:"cromia-gl-mag",category:"CROMIAS ANJO GL",name:"MAG",lot:"198251-05",supplier:"Anjo GL"},
-  {id:"cromia-gl-preto",category:"CROMIAS ANJO GL",name:"PRETO",lot:"202922-07",supplier:"Anjo GL"},
+  {id:"lm-am-bz",category:"COR ANJOCROMIA LM",name:"AM-BZ",lot:"202922-10",supplier:"Anjocromia LM"},
+  {id:"lm-az-ft",category:"COR ANJOCROMIA LM",name:"AZ-FT",lot:"202922-11",supplier:"Anjocromia LM"},
+  {id:"lm-laca",category:"COR ANJOCROMIA LM",name:"LACA",lot:"202922-12",supplier:"Anjocromia LM"},
+  {id:"lm-rubi",category:"COR ANJOCROMIA LM",name:"RUBI",lot:"202922-13",supplier:"Anjocromia LM"},
+  {id:"lm-prata",category:"COR ANJOCROMIA LM",name:"PRATA",lot:"202276-03",supplier:"Anjocromia LM"},
+  {id:"lm-rosa",category:"COR ANJOCROMIA LM",name:"ROSA",lot:"202922-14",supplier:"Anjocromia LM"},
+  {id:"lm-verde",category:"COR ANJOCROMIA LM",name:"VERDE",lot:"202718-20",supplier:"Anjocromia LM"},
+  {id:"lm-violet",category:"COR ANJOCROMIA LM",name:"VIOLET",lot:"202718-18",supplier:"Anjocromia LM"},
+  {id:"lm-preto",category:"COR ANJOCROMIA LM",name:"PRETO",lot:"202922-05",supplier:"Anjocromia LM"},
+  {id:"lm-branco",category:"COR ANJOCROMIA LM",name:"BRANCO",lot:"202922-03",supplier:"Anjocromia LM"},
+  {id:"lm-base-corte",category:"COR ANJOCROMIA LM",name:"Base de corte",lot:"202922-04",supplier:"Anjocromia LM"},
+  {id:"inx-branco",category:"COR ANJOCROMIA LM",name:"BRANCO INX",lot:"3464007",supplier:"INX"},
+  {id:"gl-am-bz",category:"COR ANJOCROMIA GL",name:"AM-BZ",lot:"197502-02",supplier:"Anjocromia GL"},
+  {id:"gl-az-ft",category:"COR ANJOCROMIA GL",name:"AZ-FT",lot:"197502-01",supplier:"Anjocromia GL"},
+  {id:"gl-laca",category:"COR ANJOCROMIA GL",name:"LACA",lot:"199136-06",supplier:"Anjocromia GL"},
+  {id:"gl-rubi",category:"COR ANJOCROMIA GL",name:"RUBI",lot:"195185-06",supplier:"Anjocromia GL"},
+  {id:"gl-branco",category:"COR ANJOCROMIA GL",name:"BRANCO",lot:"197272-0",supplier:"Anjocromia GL"},
+  {id:"gl-base",category:"COR ANJOCROMIA GL",name:"Base",lot:"198851-07",supplier:"Anjocromia GL"},
+  {id:"gl-preto-ch",category:"COR ANJOCROMIA GL",name:"PRETO CH",lot:"197718-03",supplier:"Anjocromia GL"},
+  {id:"cromia-lm-am",category:"CROMIAS ANJOCROMIA LM",name:"AM",lot:"202922-08",supplier:"Anjocromia LM"},
+  {id:"cromia-lm-cyan",category:"CROMIAS ANJOCROMIA LM",name:"CYAN",lot:"202922-09",supplier:"Anjocromia LM"},
+  {id:"cromia-lm-mag",category:"CROMIAS ANJOCROMIA LM",name:"MAG",lot:"202718-15",supplier:"Anjocromia LM"},
+  {id:"cromia-lm-preto",category:"CROMIAS ANJOCROMIA LM",name:"PRETO",lot:"202718-16",supplier:"Anjocromia LM"},
+  {id:"cromia-gl-am",category:"CROMIAS ANJOCROMIA GL",name:"AM",lot:"202276-02",supplier:"Anjocromia GL"},
+  {id:"cromia-gl-cyan",category:"CROMIAS ANJOCROMIA GL",name:"CYAN",lot:"202276-05",supplier:"Anjocromia GL"},
+  {id:"cromia-gl-mag",category:"CROMIAS ANJOCROMIA GL",name:"MAG",lot:"198251-05",supplier:"Anjocromia GL"},
+  {id:"cromia-gl-preto",category:"CROMIAS ANJOCROMIA GL",name:"PRETO",lot:"202922-07",supplier:"Anjocromia GL"},
   {id:"wk-am-cromia",category:"WIKOFF",name:"AM CROMIA",lot:"75914-26",supplier:"Wikoff"},
   {id:"wk-mg",category:"WIKOFF",name:"MG",lot:"75792-26",supplier:"Wikoff"},
   {id:"wk-cyan",category:"WIKOFF",name:"CYAN",lot:"76259-26",supplier:"Wikoff"},
@@ -49,7 +49,7 @@ const BASE_CATALOG = [
   {id:"wk-branco",category:"WIKOFF",name:"Branco",lot:"75941-26",supplier:"Wikoff"},
   {id:"wk-verniz",category:"WIKOFF",name:"Verniz",lot:"75791-26",supplier:"Wikoff"}
 ];
-const GRUPO_PARA_CATEGORIA = {'COR LM':'COR ANJO LM','COR GL':'COR ANJO GL','CROMIAS LM':'CROMIAS ANJO LM','CROMIAS GL':'CROMIAS ANJO GL','WIKOFF':'WIKOFF'};
+const GRUPO_PARA_CATEGORIA = {'COR LM':'COR ANJOCROMIA LM','COR GL':'COR ANJOCROMIA GL','CROMIAS LM':'CROMIAS ANJOCROMIA LM','CROMIAS GL':'CROMIAS ANJOCROMIA GL','WIKOFF':'WIKOFF'};
 
 function initFirestore(){
   try{
@@ -138,11 +138,11 @@ function setActive(n,e){ if(e&&e.target&&e.target.closest&&e.target.closest('inp
 function pickInk(id){ const ink=getCatalog().find(x=>x.id===id); if(!ink) return; const st=stations[activeStation-1]; st.inks.push({...ink}); if(!st.cor.trim()) st.cor=ink.name; st.fornecedor=[...new Set(st.inks.map(x=>x.supplier))].join(' / '); renderAll(); }
 function removeInk(sIdx,iIdx,e){ if(e) e.stopPropagation(); const st=stations[sIdx]; st.inks.splice(iIdx,1); st.fornecedor=[...new Set(st.inks.map(x=>x.supplier))].join(' / '); renderAll(); }
 function clearStation(sIdx,e){ if(e) e.stopPropagation(); stations[sIdx]=createEmptyStation(sIdx+1); renderAll(); }
-// ===== CMYK AUTOMATICO - LM / GL / WIKOFF =====
-// 1 = AM, 3 = CYAN, 5 = MAG, 7 = PRETO
+// ===== CMYK AUTOMATICO - ANJOCROMIA LM / ANJOCROMIA GL / WIKOFF =====
+// ORDEM CERTA: 1 = AM, 3 = CYAN, 5 = MAG, 7 = PRETO
 // Wikoff: AM CROMIA, CYAN, MG, PT
 function applyCmyk(preset){
-  const categoria = preset === 'WIKOFF' ? 'WIKOFF' : preset === 'CROMIAS GL' ? 'CROMIAS ANJO GL' : 'CROMIAS ANJO LM';
+  const categoria = preset === 'WIKOFF' ? 'WIKOFF' : preset === 'CROMIAS GL' ? 'CROMIAS ANJOCROMIA GL' : 'CROMIAS ANJOCROMIA LM';
   let nomes;
   if (preset === 'WIKOFF') {
     nomes = { 1:['Amarelo','AM CROMIA'], 3:['Cyan','CYAN'], 5:['Magenta','MG'], 7:['Preto','PT'] };
@@ -157,6 +157,8 @@ function applyCmyk(preset){
       st.cor = label;
       st.fornecedor = found.supplier;
       st.inks = [{...found}];
+    } else {
+      console.log('CMYK nao achou:', categoria, name);
     }
   });
   renderAll();
@@ -199,7 +201,7 @@ function renderAll(){
 function setCategoryFilter(c){ selectedCategory=c; renderCatalog(); }
 function renderCatalog(){
   const q=(document.getElementById('ink-search').value||'').trim().toLowerCase();
-  const catEl=document.getElementById('cat-filters'); if(catEl){ const filters=[{key:'TODAS',label:'Todas'},{key:'COR ANJO LM',label:'Anjo LM'},{key:'COR ANJO GL',label:'Anjo GL'},{key:'CROMIAS ANJO LM',label:'Cromia LM'},{key:'CROMIAS ANJO GL',label:'Cromia GL'},{key:'WIKOFF',label:'Wikoff'},{key:'INX',label:'INX'}]; catEl.innerHTML=filters.map(c=>'<button type="button" class="cat-filter-btn '+(selectedCategory===c.key?'active':'')+'" onclick="setCategoryFilter(\''+c.key+'\')">'+c.label+'</button>').join(''); }
+  const catEl=document.getElementById('cat-filters'); if(catEl){ const filters=[{key:'TODAS',label:'Todas'},{key:'COR ANJOCROMIA LM',label:'Anjocromia LM'},{key:'COR ANJOCROMIA GL',label:'Anjocromia GL'},{key:'CROMIAS ANJOCROMIA LM',label:'Cromia LM'},{key:'CROMIAS ANJOCROMIA GL',label:'Cromia GL'},{key:'WIKOFF',label:'Wikoff'},{key:'INX',label:'INX'}]; catEl.innerHTML=filters.map(c=>'<button type="button" class="cat-filter-btn '+(selectedCategory===c.key?'active':'')+'" onclick="setCategoryFilter(\''+c.key+'\')">'+c.label+'</button>').join(''); }
   const list=getCatalog().filter(i=>{ if(selectedCategory==='INX'){ if(i.supplier.toUpperCase()!=='INX') return false; } else if(selectedCategory!=='TODAS'){ if(i.category!==selectedCategory) return false; } if(!q) return true; return i.name.toLowerCase().includes(q)||i.lot.toLowerCase().includes(q)||i.supplier.toLowerCase().includes(q)||i.category.toLowerCase().includes(q); });
   const countEl=document.getElementById('cat-count'); if(countEl) countEl.textContent=list.length+(list.length===1?' tinta encontrada':' tintas encontradas');
   document.getElementById('ink-catalog').innerHTML=list.map(i=>'<button type="button" class="ink-btn" onclick="pickInk(\''+i.id+'\')"><div><b>'+escAttr(i.name)+'</b></div><div style="font-family:monospace;color:#475569;">'+escAttr(i.lot)+' · '+escAttr(i.supplier)+'</div></button>').join('');
@@ -207,7 +209,7 @@ function renderCatalog(){
 function saveState(){
   try{
     const g=(id)=>{ const el=document.getElementById(id); return el?el.value:''; };
-    localStorage.setItem('acetech_standalone_v1', JSON.stringify({cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo,recursoUtilizado,processExtras,stations,bobHoras,bobDatas,inspectionValues}));
+    localStorage.setItem('acetech_standalone_v1', JSON.stringify({cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo:impressaoTipo,recursoUtilizado:recursoUtilizado,processExtras:processExtras,stations:stations,bobHoras:bobHoras,bobDatas:bobDatas,inspectionValues:inspectionValues}));
   }catch(_){}
 }
 function loadState(){
@@ -231,7 +233,7 @@ function loadState(){
 }
 function coletarFicha(){
   const g=(id)=>{ const el=document.getElementById(id); return el?el.value:''; };
-  return {cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo,recursoUtilizado,processExtras,stations,bobHoras,bobDatas,inspectionValues,atualizadoEm:new Date().toISOString(),dataHora:new Date().toISOString(),status:'salvo'};
+  return {cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo:impressaoTipo,recursoUtilizado:recursoUtilizado,processExtras:processExtras,stations:stations,bobHoras:bobHoras,bobDatas:bobDatas,inspectionValues:inspectionValues,atualizadoEm:new Date().toISOString(),dataHora:new Date().toISOString(),status:'salvo'};
 }
 async function salvarFichaFirestore(){
   if(!db){ alert('Firestore não conectado. Recarregue a página e veja o Console (F12).'); return; }
