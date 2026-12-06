@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acetech Embalagens — Casa de Tintas e Operação de Impressão</title>
+    <meta
+      name="description"
+      content="Portal corporativo de acesso aos sistemas da Casa de Tintas, Operação de Impressão e Controle de Estoque da Acetech Embalagens."
+    />
+    <meta property="og:title" content="Acetech Embalagens — Casa de Tintas e Operação de Impressão" />
+    <meta
+      property="og:description"
+      content="Portal corporativo de acesso aos sistemas da Casa de Tintas, Operação de Impressão e Controle de Estoque da Acetech Embalagens."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://media.licdn.com/dms/image/v2/D4D03AQHMgYbFm6BM1w/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1704388713579?e=2147483647&v=beta&t=bWHVHgSWVFxSYgIdqttU0X9SE0RwOekJWbq7G-BCLNE"
+    />
+    <link
+      rel="shortcut icon"
+      href="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="https://media.licdn.com/dms/image/v2/D4D03AQHMgYbFm6BM1w/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1704388713579?e=2147483647&v=beta&t=bWHVHgSWVFxSYgIdqttU0X9SE0RwOekJWbq7G-BCLNE"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#top" class="brand-slot" aria-label="Acetech Embalagens">
+          <img
+            id="header-logo"
+            class="brand-logo-img"
+            src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
+            alt="Logo Acetech Embalagens"
+            referrerpolicy="no-referrer"
+          />
+          <span id="header-logo-fallback" class="brand-logo-fallback">
+            ACETECH <span>Embalagens</span>
+          </span>
+        </a>
+
+        <div class="header-center-title">CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</div>
+
+        <div class="header-actions" id="header-actions">
+          <button type="button" class="btn-header-login" id="btn-header-login">LOGIN</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Painel de Entrada (Protegido por Senha) -->
+      <section class="entry-section" id="entry-section" aria-label="Acesso ao Portal">
+        <canvas id="interactive-bg" aria-hidden="true"></canvas>
+
+        <div class="entry-card">
+          <div class="entry-logo-wrap">
+            <img
+              id="entry-logo"
+              class="entry-logo-img"
+              src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
+              alt="Logo oficial Acetech Embalagens"
+              referrerpolicy="no-referrer"
+            />
+            <span id="entry-logo-fallback" class="entry-logo-fallback">ACETECH EMBALAGENS</span>
+          </div>
+
+          <h1 class="entry-heading">Acesso ao Portal</h1>
+          <p class="entry-subheading">Identifique-se para acessar os menus operacionais</p>
+
+          <form class="auth-form" id="general-login-form" novalidate>
+            <div class="field-group">
+              <label class="field-label" for="general-user">Usuário</label>
+              <div class="input-wrap">
+                <input
+                  id="general-user"
+                  name="username"
+                  type="text"
+                  class="field-input no-toggle"
+                  placeholder="Digite seu usuário"
+                  autocomplete="username"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="general-pass">Senha</label>
+              <div class="input-wrap">
+                <input
+                  id="general-pass"
+                  name="password"
+                  type="password"
+                  class="field-input"
+                  placeholder="Digite sua senha"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-password-btn"
+                  data-toggle-target="general-pass"
+                  aria-label="Mostrar ou ocultar senha"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-error" id="general-login-error" role="alert" aria-live="polite">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <span id="general-login-error-text"></span>
+            </div>
+
+            <button type="submit" class="btn-primary-submit">Entrar</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Menu Principal (Visível após Login Geral) -->
+      <section class="portal-section" id="portal-section" hidden aria-label="Menu Principal">
+        <div class="portal-intro">
+          <p class="portal-kicker">Casa de Tintas e Operação de Impressão</p>
+          <h1 class="portal-headline">Selecione onde você deseja acessar</h1>
+        </div>
+
+        <!-- MENU PRINCIPAL 1 - CASA DE TINTAS -->
+        <div class="menu-group">
+          <div class="menu-group-header">
+            <h2 class="menu-group-title">Casa de Tintas</h2>
+            <span class="menu-group-meta">04 módulos</span>
+          </div>
+
+          <ul class="menu-list">
+            <li class="menu-item">
+              <a class="menu-link" href="./rat/index.html">
+                <div class="menu-link-main">
+                  <span class="menu-index">01</span>
+                  <div class="menu-text-wrap">
+                    <span class="menu-title">RAT</span>
+                    <span class="menu-sep" aria-hidden="true">|</span>
+                    <span class="menu-subtitle">Registro de Acompanhamento Técnico</span>
+                  </div>
+                </div>
+                <div class="menu-trailing">
+                  <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </div>
+              </a>
+            </li>
+
+            <li class="menu-item">
+              <a class="menu-link" href="./controle-processo/index.html">
+                <div class="menu-link-main">
+                  <span class="menu-index">02</span>
+                  <div class="menu-text-wrap">
+                    <span class="menu-title">CONTROLE DE PROCESSO E INSPEÇÃO</span>
+                    <span class="menu-sep" aria-hidden="true">|</span>
+                    <span class="menu-subtitle">CONTROLE DE ACOMPANHAMENTO CASA DE TINTA E OPERACIONAL</span>
+                  </div>
+                </div>
+                <div class="menu-trailing">
+                  <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </div>
+              </a>
+            </li>
+
+            <li class="menu-item">
+              <a
+                class="menu-link"
+                id="performance-link"
+                href="./performance/index.html"
+                data-restricted="true"
+                data-restricted-title="Relatório Performance"
+                data-restricted-desc="Digite o usuário e a senha da liderança para acessar os indicadores de performance da Casa de Tintas."
+              >
+                <div class="menu-link-main">
+                  <span class="menu-index">03</span>
+                  <div class="menu-text-wrap">
+                    <span class="menu-title">RELATÓRIO PERFORMANCE CASA DE TINTAS</span>
+                    <span class="menu-sep" aria-hidden="true">|</span>
+                    <span class="menu-subtitle">Indicadores e Performance</span>
+                  </div>
+                </div>
+                <div class="menu-trailing">
+                  <span class="lock-indicator js-leadership-lock">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span class="lock-label-text">Restrito</span>
+                  </span>
+                  <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </div>
+              </a>
+            </li>
+
+            <li class="menu-item">
+              <a class="menu-link" href="./lotes/index.html">
+                <div class="menu-link-main">
+                  <span class="menu-index">04</span>
+                  <div class="menu-text-wrap">
+                    <span class="menu-title">LOTES DE TINTAS</span>
+                    <span class="menu-sep" aria-hidden="true">|</span>
+                    <span class="menu-subtitle">Consulta e Controle de Lotes</span>
+                  </div>
+                </div>
+                <div class="menu-trailing">
+                  <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </div>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- MENU PRINCIPAL 2 - CONTROLE DE ESTOQUE -->
+        <div class="menu-group">
+          <div class="menu-group-header">
+            <h2 class="menu-group-title">CONTROLE DE ESTOQUE</h2>
+            <span class="menu-group-meta">02 módulos</span>
+          </div>
+
+          <ul class="menu-list">
+            <li class="menu-item">
+              <a
+                class="menu-link"
+                href="./estoque-tintas/index.html"
+                data-restricted="true"
+                data-restricted-title="Estoque de Tintas"
+                data-restricted-desc="Digite o usuário e a senha da liderança para acessar o Controle de Estoque de Tintas."
+              >
+                <div class="menu-link-main">
+                  <span class="menu-index">01</span>
+                  <div class="menu-text-wrap">
+                    <span class="menu-title">ESTOQUE DE TINTAS</span>
+                  </div>
+                </div>
+                <div class="menu-trailing">
+                  <span class="lock-indicator js-leadership-lock">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span class="lock-label-text">Restrito</span>
+                  </span>
+                  <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </div>
+              </a>
+            </li>
+
+            <li class="menu-item">
+              <a
+                class="menu-link"
+                href="./estoque-entrada/index.html"
+                data-restricted="true"
+                data-restricted-title="Entrada de Mercadoria"
+                data-restricted-desc="Digite o usuário e a senha da liderança para acessar o módulo de Entrada de Mercadoria."
+              >
+                <div class="menu-link-main">
+                  <span class="menu-index">02</span>
+                  <div class="menu-text-wrap">
+                    <span class="menu-title">ENTRADA DE MERCADORIA</span>
+                  </div>
+                </div>
+                <div class="menu-trailing">
+                  <span class="lock-indicator js-leadership-lock">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span class="lock-label-text">Restrito</span>
+                  </span>
+                  <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </div>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-text">Acetech Embalagens - Casa de Tintas e Operação de Impressão</p>
+      </div>
+    </footer>
+
+    <!-- Modal de Login da Liderança (Performance e Controle de Estoque) -->
+    <div
+      class="modal-backdrop"
+      id="performance-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="performance-modal-title"
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <span class="modal-kicker">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              Acesso Restrito
+            </span>
+            <h2 class="modal-title" id="performance-modal-title">Relatório Performance</h2>
+          </div>
+          <button
+            type="button"
+            class="modal-close-btn"
+            id="modal-close-btn"
+            aria-label="Fechar janela de autenticação"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <p class="modal-desc" id="performance-modal-desc">
+          Digite o usuário e a senha da liderança para acessar este módulo restrito.
+        </p>
+
+        <form class="auth-form" id="performance-login-form" novalidate>
+          <div class="field-group">
+            <label class="field-label" for="perf-user">Usuário</label>
+            <div class="input-wrap">
+              <input
+                id="perf-user"
+                name="perf-username"
+                type="text"
+                class="field-input no-toggle"
+                placeholder="Usuário da liderança"
+                autocomplete="off"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="perf-pass">Senha</label>
+            <div class="input-wrap">
+              <input
+                id="perf-pass"
+                name="perf-password"
+                type="password"
+                class="field-input"
+                placeholder="Senha da liderança"
+                autocomplete="off"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-password-btn"
+                data-toggle-target="perf-pass"
+                aria-label="Mostrar ou ocultar senha"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-error" id="performance-login-error" role="alert" aria-live="polite">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span id="performance-login-error-text"></span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" id="modal-cancel-btn">Cancelar</button>
+            <button type="submit" class="btn-modal-submit">Acessar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- FIREBASE - CONEXÃO DO PORTAL PRINCIPAL -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script>
+      // Teste de conexão - aparece no F12 > Console
+      if (typeof db !== 'undefined') {
+        db.collection('lotes').limit(1).get()
+          .then(() => console.log('✅ PORTAL CONECTADO NO FIREBASE - acetech-modelo'))
+          .catch((e) => console.log('❌ Erro Firebase:', e.message));
+      } else {
+        console.log('❌ firebase-config.js não carregou - verifique se está na pasta principal');
+      }
+    </script>
+    <script src="script.js"></script>
+  </body>
+</html>
