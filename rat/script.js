@@ -44,16 +44,47 @@ async function excluirFicha(fichaId){
   try{ await db.collection('fichas_controle').doc(fichaId).delete(); showNotice('success','Ficha excluída!'); }
   catch(e){ showNotice('error','Erro ao excluir ficha: '+e.message); }
 }
+function _normKey(k){ return String(k||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); }
+function _pick(obj, ...names){ if(!obj||typeof obj!=='object') return ''; const wanted=names.map(_normKey); for(const key of Object.keys(obj)){ if(wanted.includes(_normKey(key))){ const v=obj[key]; if(v!==undefined&&v!==null&&String(v).trim()!=='') return v; } } return ''; }
+function _pickTemp(ficha, ...names){ let v=_pick(ficha.temperaturas||{}, ...names); if(v!=='') return v; v=_pick(ficha.temperatura||{}, ...names); if(v!=='') return v; v=_pick(ficha.temps||{}, ...names); if(v!=='') return v; return _pick(ficha, ...names); }
+function _pickStation(st, ...names){ return _pick(st||{}, ...names); }
 function selecionarFicha(fichaId){
   const ficha=fichasList.find(f=>f.id===fichaId); if(!ficha) return;
+  console.log('FICHA CRUA QUE CHEGOU:', JSON.parse(JSON.stringify(ficha)));
   const existing=ratsList.find(r=>r.fichaId===fichaId); if(existing){ carregarRatSalvo(existing.id,true); showNotice('success','RAT já existente carregado.'); return; }
   currentRatId=null; currentPdfDataUrl=''; const next=initialState(); next.fichaId=ficha.id; next.fichaOriginal=JSON.parse(JSON.stringify(ficha));
-  next.data=ficha.data||formatFirestoreDate(ficha.dataHora)||todayBr(); next.cliente=ficha.cliente||ficha.clienteNome||''; next.produto=ficha.produto||ficha.item||''; next.op=ficha.op||''; next.turno=ficha.turno||''; next.operador=ficha.operador||''; next.maquina=ficha.maquina||ficha.impressora||ficha.impressoraNo||''; next.impressoraNo=next.maquina; next.corFicha=getFichaCor(ficha)==='—'?'':getFichaCor(ficha); next.loteFicha=getFichaLote(ficha)==='—'?'':getFichaLote(ficha); next.viscosidadeFicha=getFichaVisc(ficha); next.hora=ficha.hora||''; next.umidade=ficha.umidade||''; next.temperatura=ficha.temperatura||''; next.estrutura=ficha.estrutura||''; next.velMaquina=ficha.velMaquina||ficha.velocidade||ficha.velocidadeMaquina||ficha.vel||''; next.adesivo=ficha.adesivo||''; next.gramatura=ficha.gramatura||''; next.substrato=ficha.substrato||''; next.processo=ficha.processo||''; next.deltas=ficha.deltas||''; next.observacoes=ficha.observacoes||'';
-  if(ficha.temperaturas&&typeof ficha.temperaturas==='object') next.temperaturas={...next.temperaturas,...ficha.temperaturas};
-  if(ficha.tempEntreCores) next.temperaturas.entreCores=ficha.tempEntreCores; if(ficha.tempFinal) next.temperaturas.final=ficha.tempFinal; if(ficha.tempCalandra) next.temperaturas.calandra=ficha.tempCalandra; if(ficha.tempBobina) next.temperaturas.bobina=ficha.tempBobina; if(ficha.tempVerso) next.temperaturas.verso=ficha.tempVerso;
-  if(Array.isArray(ficha.stations)&&ficha.stations.length){ next.stations=next.stations.map((s,i)=>{ const f=ficha.stations[i]||{}; return { numero:i+1, cor:f.cor||f.corNome||'', lote:f.lote||f.loteTinta||'', viscosidade:f.viscosidade||f.visc||'', secagem:f.secagem||f.seca||'', aniloxCodigo:f.aniloxCodigo||f.anilox||f.aniloxCod||'', aniloxLinhas:f.aniloxLinhas||f.linhas||f.lpi||'', aniloxBcm:f.aniloxBcm||f.bcm||'', fitaDuplaFace:f.fitaDuplaFace||f.fita||f.duplaFace||'', clicheEspessura:f.clicheEspessura||f.cliche||f.espessura||'', clicheLinhas:f.clicheLinhas||f.clicheLpi||'' }; }); }
-  else if(Array.isArray(ficha.cores)&&ficha.cores.length){ ficha.cores.slice(0,9).forEach((c,i)=>{ if(typeof c==='string') next.stations[i].cor=c; else if(c&&typeof c==='object'){ next.stations[i]={...next.stations[i],cor:c.cor||'',lote:c.lote||'',viscosidade:c.viscosidade||c.visc||'',secagem:c.secagem||'',aniloxCodigo:c.aniloxCodigo||c.anilox||'',aniloxLinhas:c.aniloxLinhas||'',aniloxBcm:c.aniloxBcm||'',fitaDuplaFace:c.fitaDuplaFace||c.fita||'',clicheEspessura:c.clicheEspessura||'',clicheLinhas:c.clicheLinhas||''}; } }); }
-  else { next.stations[0].cor=next.corFicha; next.stations[0].lote=next.loteFicha; next.stations[0].viscosidade=next.viscosidadeFicha; next.stations[0].secagem=ficha.secagem||''; next.stations[0].aniloxCodigo=ficha.aniloxCodigo||ficha.anilox||''; next.stations[0].aniloxLinhas=ficha.aniloxLinhas||''; next.stations[0].aniloxBcm=ficha.aniloxBcm||''; next.stations[0].fitaDuplaFace=ficha.fitaDuplaFace||ficha.fita||''; }
+  next.data=_pick(ficha,'data','dataFicha')||formatFirestoreDate(ficha.dataHora)||todayBr();
+  next.cliente=_pick(ficha,'cliente','clienteNome','nomeCliente')||'';
+  next.produto=_pick(ficha,'produto','item','nomeProduto')||'';
+  next.op=_pick(ficha,'op','ordemProducao','ordem')||'';
+  next.turno=_pick(ficha,'turno')||'';
+  next.operador=_pick(ficha,'operador','operadorNome')||'';
+  next.maquina=_pick(ficha,'maquina','impressora','impressoraNo','impressoraNumero')||''; next.impressoraNo=next.maquina;
+  next.corFicha=getFichaCor(ficha)==='—'?'':getFichaCor(ficha);
+  next.loteFicha=getFichaLote(ficha)==='—'?'':getFichaLote(ficha);
+  next.viscosidadeFicha=getFichaVisc(ficha);
+  next.hora=_pick(ficha,'hora','horario')||'';
+  next.umidade=_pick(ficha,'umidade','umidadeRelativa')||'';
+  next.temperatura=_pick(ficha,'temperatura','temperaturaAmbiente')||'';
+  next.estrutura=_pick(ficha,'estrutura')||'';
+  next.velMaquina=_pick(ficha,'velMaquina','velocidade','velocidadeMaquina','vel','velocidadeDaMaquina')||'';
+  next.adesivo=_pick(ficha,'adesivo')||'';
+  next.gramatura=_pick(ficha,'gramatura')||'';
+  next.substrato=_pick(ficha,'substrato','material')||'';
+  next.deltas=_pick(ficha,'deltas','delta','deltaE')||'';
+  let procRaw=String(_pick(ficha,'processo','tipo','tipoProcesso','tipoDeProcesso','origem','local')||'').toUpperCase();
+  if(procRaw.includes('INTER')) next.processo='INTERNO'; else if(procRaw.includes('EXTER')) next.processo='EXTERNO'; else if(ficha.processoInterno===true||ficha.interno===true) next.processo='INTERNO'; else if(ficha.processoExterno===true||ficha.externo===true) next.processo='EXTERNO'; else next.processo='';
+  next.observacoes=_pick(ficha,'observacoes','observacao','obs','nota','notas','observacaoGeral','comentario','comentarios')||'';
+  next.temperaturas={ entreCores:_pickTemp(ficha,'entreCores','entre cores','entre_cores','entrecores','temperaturaEntreCores','tempEntreCores')||'', final:_pickTemp(ficha,'final','tempFinal','temperaturaFinal','temperatura final')||'', calandra:_pickTemp(ficha,'calandra','tempCalandra','temperaturaCalandra','temperatura calandra')||'', bobina:_pickTemp(ficha,'bobina','tempBobina','temperaturaBobina','temperatura bobina')||'', verso:_pickTemp(ficha,'verso','tempVerso','temperaturaVerso','temperatura verso')||'' };
+  if(Array.isArray(ficha.temperaturas)&&ficha.temperaturas.length>=5){ next.temperaturas={ entreCores:ficha.temperaturas[0]||'', final:ficha.temperaturas[1]||'', calandra:ficha.temperaturas[2]||'', bobina:ficha.temperaturas[3]||'', verso:ficha.temperaturas[4]||'' }; }
+  const listaEstacoes=ficha.stations||ficha.estacoes||ficha.cores||null;
+  if(Array.isArray(listaEstacoes)&&listaEstacoes.length){
+    next.stations=next.stations.map((s,i)=>{ const f=listaEstacoes[i]||{}; if(typeof f==='string') return {...s,cor:f}; return { numero:i+1, cor:_pickStation(f,'cor','corNome','nomeCor')||'', lote:_pickStation(f,'lote','loteTinta','loteCor')||'', viscosidade:_pickStation(f,'viscosidade','visc','viscosidadeTinta')||'', secagem:_pickStation(f,'secagem','seca','secagemTinta','tempoSecagem')||'', aniloxCodigo:_pickStation(f,'aniloxCodigo','anilox','aniloxCod','codigoAnilox','aniloxCodigoNumero')||'', aniloxLinhas:_pickStation(f,'aniloxLinhas','linhas','linhasAnilox','lpi','lpiAnilox','lineatura')||'', aniloxBcm:_pickStation(f,'aniloxBcm','bcm','bcmAnilox','volumeAnilox')||'', fitaDuplaFace:_pickStation(f,'fitaDuplaFace','fita','duplaFace','fitaDupla','tipoFita')||'', clicheEspessura:_pickStation(f,'clicheEspessura','cliche','espessura','espessuraCliche','espessuraDoCliche')||'', clicheLinhas:_pickStation(f,'clicheLinhas','clicheLpi','linhasCliche','lpiCliche')||'' }; });
+  } else {
+    next.stations[0].cor=next.corFicha; next.stations[0].lote=next.loteFicha; next.stations[0].viscosidade=next.viscosidadeFicha;
+    next.stations[0].secagem=_pick(ficha,'secagem','seca')||''; next.stations[0].aniloxCodigo=_pick(ficha,'aniloxCodigo','anilox')||''; next.stations[0].aniloxLinhas=_pick(ficha,'aniloxLinhas','linhas','linhasAnilox','lpi')||''; next.stations[0].aniloxBcm=_pick(ficha,'aniloxBcm','bcm')||''; next.stations[0].fitaDuplaFace=_pick(ficha,'fitaDuplaFace','fita','duplaFace')||''; next.stations[0].clicheEspessura=_pick(ficha,'clicheEspessura','cliche','espessura')||''; next.stations[0].clicheLinhas=_pick(ficha,'clicheLinhas','linhasCliche')||'';
+  }
+  if(Array.isArray(ficha.tempoAcerto)&&ficha.tempoAcerto.length){ next.tempoAcerto=next.tempoAcerto.map((t,i)=>{ const f=ficha.tempoAcerto[i]||{}; return { inicio:_pick(f,'inicio','horaInicio','horaInicial')||t.inicio, termino:_pick(f,'termino','fim','horaFim','horaFinal')||t.termino, codMotivo:_pick(f,'codMotivo','codigo','motivo','cod')||t.codMotivo }; }); }
   state=next; renderRat(); renderFichasList(); document.getElementById('aba-rat').scrollIntoView({behavior:'smooth'}); showNotice('success','Ficha carregada com análise completa!');
 }
 function carregarRatSalvo(ratId,scroll=true){
@@ -99,6 +130,7 @@ function buildPdfHtml(d){
   +'<p><b>COR:</b> '+esc(d.cor||d.corFicha)+' | <b>LOTE:</b> '+esc(d.lote||d.loteFicha)+' | <b>VISC:</b> '+esc(d.viscosidade||d.viscosidadeFicha)+' | <b>DELTAS:</b> '+esc(d.deltas)+'</p>'
   +'<table style="width:100%;border-collapse:collapse;font-size:11px;"><tr style="background:#e2e8f0;"><th style="border:1px solid #000;padding:4px;">Nº</th><th style="border:1px solid #000;padding:4px;">COR</th><th style="border:1px solid #000;padding:4px;">LOTE</th><th style="border:1px solid #000;padding:4px;">VISC</th><th style="border:1px solid #000;padding:4px;">SECAGEM</th><th style="border:1px solid #000;padding:4px;">ANILOX</th></tr>'+rows.map(s=>'<tr><td style="border:1px solid #000;padding:4px;text-align:center;">'+s.numero+'</td><td style="border:1px solid #000;padding:4px;">'+esc(s.cor)+'</td><td style="border:1px solid #000;padding:4px;text-align:center;">'+esc(s.lote)+'</td><td style="border:1px solid #000;padding:4px;text-align:center;">'+esc(s.viscosidade)+'</td><td style="border:1px solid #000;padding:4px;text-align:center;">'+esc(s.secagem)+'</td><td style="border:1px solid #000;padding:4px;text-align:center;">'+esc([s.aniloxCodigo,s.aniloxLinhas,s.aniloxBcm].filter(Boolean).join(' / '))+'</td></tr>').join('')+'</table>'
   +'<p><b>TEMPERATURAS:</b> Entre Cores '+esc(t.entreCores)+' | Final '+esc(t.final)+' | Calandra '+esc(t.calandra)+' | Bobina '+esc(t.bobina)+' | Verso '+esc(t.verso)+'</p>'
+  +'<p><b>VELOCIDADE:</b> '+esc(d.velMaquina)+' | <b>UMIDADE:</b> '+esc(d.umidade)+' | <b>PROCESSO:</b> '+esc(d.processo)+'</p>'
   +'<p><b>OBS:</b> '+esc(d.observacoes)+'</p>'
   +'<h3>ANÁLISE TÉCNICA</h3><p><b>Análise:</b> '+esc(d.analiseTecnica)+'</p><p><b>Causa Raiz:</b> '+esc(d.causaRaiz)+'</p><p><b>Corretiva:</b> '+esc(d.acaoCorretiva)+'</p><p><b>Preventiva:</b> '+esc(d.acaoPreventiva)+'</p><p><b>Verificação:</b> '+esc(d.verificacaoEficacia)+'</p>'
   +'<p><b>Responsável:</b> '+esc(d.responsavel)+' | <b>Prazo:</b> '+esc(d.prazo)+' | <b>RESULTADO:</b> '+esc(res)+'</p>'
