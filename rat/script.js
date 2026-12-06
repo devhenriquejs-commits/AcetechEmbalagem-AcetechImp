@@ -23,9 +23,9 @@ function renderRat(){
 }
 function initFirestore(){ try{ if(typeof window.db!=='undefined'&&window.db){ db=window.db; return db; } if(typeof firebase!=='undefined'){ if(!firebase.apps.length && typeof firebaseConfig!=='undefined') firebase.initializeApp(firebaseConfig); if(firebase.apps.length){ db=firebase.firestore(); return db; } } }catch(e){ console.error(e); } return null; }
 function formatFirestoreDate(val){ if(!val) return ''; if(typeof val==='string') return val; if(typeof val.toDate==='function'){ const d=val.toDate(); return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+d.getFullYear(); } return ''; }
-function getFichaCor(d){ if(d.cor) return d.cor; if(d.corNome) return d.corNome; if(Array.isArray(d.cores)&&d.cores.length){ return d.cores.map(c=>typeof c==='string'?c:(c.cor||'')).filter(Boolean).join(', '); } if(Array.isArray(d.stations)&&d.stations.length){ return d.stations.map(s=>s.cor||'').filter(Boolean).join(', '); } return '—'; }
-function getFichaLote(d){ if(d.lote) return d.lote; if(d.loteTinta) return d.loteTinta; if(Array.isArray(d.stations)&&d.stations.length){ return d.stations.map(s=>s.lote||'').filter(Boolean).join(', '); } return '—'; }
-function getFichaVisc(d){ if(d.viscosidade) return d.viscosidade; if(d.visc) return d.visc; if(Array.isArray(d.stations)&&d.stations.length){ return d.stations.map(s=>s.viscosidade||'').filter(Boolean).join(', '); } return ''; }
+function getFichaCor(d){ if(d.cor) return d.cor; if(d.corNome) return d.corNome; if(Array.isArray(d.cores)&&d.cores.length){ return d.cores.map(c=>typeof c==='string'?c:(c.cor||'')).filter(Boolean).join(', '); } if(Array.isArray(d.stations)&&d.stations.length){ return d.stations.map(s=>s.cor||'').filter(Boolean).join(', '); } if(Array.isArray(d.tintas)&&d.tintas.length){ return d.tintas.map(s=>s.cor||'').filter(Boolean).join(', '); } return '—'; }
+function getFichaLote(d){ if(d.lote) return d.lote; if(d.loteTinta) return d.loteTinta; if(Array.isArray(d.stations)&&d.stations.length){ return d.stations.map(s=>s.lote||s.loteTinta||'').filter(Boolean).join(', '); } if(Array.isArray(d.tintas)&&d.tintas.length){ return d.tintas.map(s=>s.lote||s.loteTinta||'').filter(Boolean).join(', '); } return '—'; }
+function getFichaVisc(d){ if(d.viscosidade) return d.viscosidade; if(d.visc) return d.visc; if(Array.isArray(d.stations)&&d.stations.length){ return d.stations.map(s=>s.viscosidade||'').filter(Boolean).join(', '); } if(Array.isArray(d.tintas)&&d.tintas.length){ return d.tintas.map(s=>s.viscosidade||'').filter(Boolean).join(', '); } return ''; }
 function formatStatus(raw){ const s=String(raw||'').toLowerCase(); if(s==='aprovado') return ['Aprovado','st-aprovado']; if(s==='reprovado') return ['Reprovado','st-reprovado']; if(s.includes('rat')) return ['RAT Concluído','st-concluido']; return ['Aguardando','st-aguardando']; }
 function startRealtimeListeners(){
   if(!db){ document.getElementById('fichas-tbody').innerHTML='<tr><td colspan="7" class="empty-state">Firebase não conectado.</td></tr>'; return; }
@@ -45,46 +45,98 @@ async function excluirFicha(fichaId){
   catch(e){ showNotice('error','Erro ao excluir ficha: '+e.message); }
 }
 function _normKey(k){ return String(k||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); }
-function _pick(obj, ...names){ if(!obj||typeof obj!=='object') return ''; const wanted=names.map(_normKey); for(const key of Object.keys(obj)){ if(wanted.includes(_normKey(key))){ const v=obj[key]; if(v!==undefined&&v!==null&&String(v).trim()!=='') return v; } } return ''; }
-function _pickTemp(ficha, ...names){ let v=_pick(ficha.temperaturas||{}, ...names); if(v!=='') return v; v=_pick(ficha.temperatura||{}, ...names); if(v!=='') return v; v=_pick(ficha.temps||{}, ...names); if(v!=='') return v; return _pick(ficha, ...names); }
-function _pickStation(st, ...names){ return _pick(st||{}, ...names); }
+function _pick(obj, ...names){ if(!obj||typeof obj!=='object'||Array.isArray(obj)) return ''; const wanted=names.map(_normKey); for(const key of Object.keys(obj)){ if(wanted.includes(_normKey(key))){ const v=obj[key]; if(v!==undefined&&v!==null&&String(v).trim()!=='') return v; } } return ''; }
+function _pickDeep(obj, ...names){ let v=_pick(obj, ...names); if(v!=='') return v; if(obj&&typeof obj==='object'){ for(const k of Object.keys(obj)){ const child=obj[k]; if(child&&typeof child==='object'&&!Array.isArray(child)){ v=_pick(child, ...names); if(v!=='') return v; } } } return ''; }
+function _parseTemperaturas(ficha){
+  const out={entreCores:'',final:'',calandra:'',bobina:'',verso:'',tamborCentral:''};
+  const setFromLabel=(label, valor)=>{ const n=_normKey(label); if(n.includes('entrecores')) out.entreCores=valor; else if(n.includes('final')) out.final=valor; else if(n.includes('calandra')) out.calandra=valor; else if(n.includes('bobina')) out.bobina=valor; else if(n.includes('verso')) out.verso=valor; else if(n.includes('tamborcentral')||n.includes('tambor')) out.tamborCentral=valor; };
+  const lists=[ficha.temperaturas, ficha.temperatura, ficha.temps, ficha.listaTemperaturas, ficha.valoresTemperatura];
+  for(const list of lists){
+    if(Array.isArray(list)){
+      for(const item of list){
+        if(item&&typeof item==='object'){
+          const label=_pick(item,'label','nome','descricao','tipo','local','ponto','titulo')||item.label||item.nome||'';
+          const valor=_pick(item,'valor','valorEncontrado','temperatura','temp','value','resultado')||item.valor||item.valorEncontrado||'';
+          if(label&&valor!=='') setFromLabel(label, valor);
+        }
+      }
+    } else if(list&&typeof list==='object'){
+      for(const k of Object.keys(list)){ setFromLabel(k, list[k]); }
+    }
+  }
+  if(!out.entreCores) out.entreCores=_pickDeep(ficha,'entreCores','tempEntreCores','temperaturaEntreCores')||'';
+  if(!out.final) out.final=_pickDeep(ficha,'final','tempFinal','temperaturaFinal')||'';
+  if(!out.calandra) out.calandra=_pickDeep(ficha,'calandra','tempCalandra','temperaturaCalandra')||'';
+  if(!out.bobina) out.bobina=_pickDeep(ficha,'bobina','tempBobina','temperaturaBobina')||'';
+  if(!out.verso) out.verso=_pickDeep(ficha,'verso','tempVerso','temperaturaVerso')||'';
+  return out;
+}
+function _parseObservacoes(ficha){
+  const parts=[];
+  const add=(v)=>{ const s=String(v||'').trim(); if(s&&!parts.includes(s)) parts.push(s); };
+  if(Array.isArray(ficha.observacoes)) ficha.observacoes.forEach(add);
+  else add(ficha.observacoes);
+  add(ficha.observacao); add(ficha.obs); add(ficha.obs1); add(ficha.obs2); add(ficha.observacao1); add(ficha.observacao2); add(ficha.nota); add(ficha.notas); add(ficha.comentario); add(ficha.comentarios);
+  if(Array.isArray(ficha.obsList)) ficha.obsList.forEach(add);
+  if(Array.isArray(ficha.observacoesLista)) ficha.observacoesLista.forEach(add);
+  if(ficha.observacoesObj&&typeof ficha.observacoesObj==='object'){ Object.values(ficha.observacoesObj).forEach(add); }
+  return parts.join(' | ');
+}
+function _parseStations(ficha){
+  const raw=ficha.stations||ficha.estacoes||ficha.tintas||ficha.cores||ficha.linhas||null;
+  if(!Array.isArray(raw)||!raw.length) return null;
+  return raw.slice(0,9).map((f,i)=>{
+    if(typeof f==='string') return { numero:i+1, cor:f, lote:'', viscosidade:'', secagem:'', aniloxCodigo:'', aniloxLinhas:'', aniloxBcm:'', fitaDuplaFace:'', clicheEspessura:'', clicheLinhas:'' };
+    const lote=_pick(f,'lote','loteTinta','loteCor','tintaLote')||'';
+    const deltaCasa=_pick(f,'deltaCasaTinta','deltaCasa','deltaTinta','deltaE Casa','deltaCasaTintaValor')||'';
+    const deltaMaq=_pick(f,'deltaMaquina','deltaMaq','deltaMaquinaValor')||'';
+    return { numero:i+1, cor:_pick(f,'cor','corNome','nomeCor')||'', lote:lote, viscosidade:_pick(f,'viscosidade','visc','viscosidadeTinta')||'', secagem:_pick(f,'secagem','seca','secagemTinta','tempoSecagem','tempo')||'', aniloxCodigo:_pick(f,'aniloxCodigo','anilox','aniloxCod','codigoAnilox')||'', aniloxLinhas:_pick(f,'aniloxLinhas','linhas','linhasAnilox','lpi','lpiAnilox','lineatura')||'', aniloxBcm:_pick(f,'aniloxBcm','bcm','bcmAnilox','volumeAnilox')||'', fitaDuplaFace:_pick(f,'fitaDuplaFace','fita','duplaFace','fitaDupla','dupla','tipoFita')||'', clicheEspessura:_pick(f,'clicheEspessura','cliche','espessura','espessuraCliche')||'', clicheLinhas:_pick(f,'clicheLinhas','clicheLpi','linhasCliche','lpiCliche')||'', _deltaCasa:deltaCasa, _deltaMaq:deltaMaq };
+  });
+}
 function selecionarFicha(fichaId){
   const ficha=fichasList.find(f=>f.id===fichaId); if(!ficha) return;
   console.log('FICHA CRUA QUE CHEGOU:', JSON.parse(JSON.stringify(ficha)));
   const existing=ratsList.find(r=>r.fichaId===fichaId); if(existing){ carregarRatSalvo(existing.id,true); showNotice('success','RAT já existente carregado.'); return; }
   currentRatId=null; currentPdfDataUrl=''; const next=initialState(); next.fichaId=ficha.id; next.fichaOriginal=JSON.parse(JSON.stringify(ficha));
-  next.data=_pick(ficha,'data','dataFicha')||formatFirestoreDate(ficha.dataHora)||todayBr();
-  next.cliente=_pick(ficha,'cliente','clienteNome','nomeCliente')||'';
-  next.produto=_pick(ficha,'produto','item','nomeProduto')||'';
-  next.op=_pick(ficha,'op','ordemProducao','ordem')||'';
-  next.turno=_pick(ficha,'turno')||'';
-  next.operador=_pick(ficha,'operador','operadorNome')||'';
-  next.maquina=_pick(ficha,'maquina','impressora','impressoraNo','impressoraNumero')||''; next.impressoraNo=next.maquina;
+  next.data=_pickDeep(ficha,'data','dataFicha','dataEmissao')||formatFirestoreDate(ficha.dataHora)||todayBr();
+  next.cliente=_pickDeep(ficha,'cliente','clienteNome','nomeCliente')||'';
+  next.produto=_pickDeep(ficha,'produto','item','nomeProduto')||'';
+  next.op=_pickDeep(ficha,'op','ordemProducao','ordem','opNumero')||'';
+  next.turno=_pickDeep(ficha,'turno')||'';
+  next.operador=_pickDeep(ficha,'operador','operadorNome','nomeOperador')||'';
+  next.maquina=_pickDeep(ficha,'maquina','impressora','impressoraNo','impressoraNumero')||''; next.impressoraNo=next.maquina;
   next.corFicha=getFichaCor(ficha)==='—'?'':getFichaCor(ficha);
   next.loteFicha=getFichaLote(ficha)==='—'?'':getFichaLote(ficha);
   next.viscosidadeFicha=getFichaVisc(ficha);
-  next.hora=_pick(ficha,'hora','horario')||'';
-  next.umidade=_pick(ficha,'umidade','umidadeRelativa')||'';
-  next.temperatura=_pick(ficha,'temperatura','temperaturaAmbiente')||'';
-  next.estrutura=_pick(ficha,'estrutura')||'';
-  next.velMaquina=_pick(ficha,'velMaquina','velocidade','velocidadeMaquina','vel','velocidadeDaMaquina')||'';
-  next.adesivo=_pick(ficha,'adesivo')||'';
-  next.gramatura=_pick(ficha,'gramatura')||'';
-  next.substrato=_pick(ficha,'substrato','material')||'';
-  next.deltas=_pick(ficha,'deltas','delta','deltaE')||'';
-  let procRaw=String(_pick(ficha,'processo','tipo','tipoProcesso','tipoDeProcesso','origem','local')||'').toUpperCase();
-  if(procRaw.includes('INTER')) next.processo='INTERNO'; else if(procRaw.includes('EXTER')) next.processo='EXTERNO'; else if(ficha.processoInterno===true||ficha.interno===true) next.processo='INTERNO'; else if(ficha.processoExterno===true||ficha.externo===true) next.processo='EXTERNO'; else next.processo='';
-  next.observacoes=_pick(ficha,'observacoes','observacao','obs','nota','notas','observacaoGeral','comentario','comentarios')||'';
-  next.temperaturas={ entreCores:_pickTemp(ficha,'entreCores','entre cores','entre_cores','entrecores','temperaturaEntreCores','tempEntreCores')||'', final:_pickTemp(ficha,'final','tempFinal','temperaturaFinal','temperatura final')||'', calandra:_pickTemp(ficha,'calandra','tempCalandra','temperaturaCalandra','temperatura calandra')||'', bobina:_pickTemp(ficha,'bobina','tempBobina','temperaturaBobina','temperatura bobina')||'', verso:_pickTemp(ficha,'verso','tempVerso','temperaturaVerso','temperatura verso')||'' };
-  if(Array.isArray(ficha.temperaturas)&&ficha.temperaturas.length>=5){ next.temperaturas={ entreCores:ficha.temperaturas[0]||'', final:ficha.temperaturas[1]||'', calandra:ficha.temperaturas[2]||'', bobina:ficha.temperaturas[3]||'', verso:ficha.temperaturas[4]||'' }; }
-  const listaEstacoes=ficha.stations||ficha.estacoes||ficha.cores||null;
-  if(Array.isArray(listaEstacoes)&&listaEstacoes.length){
-    next.stations=next.stations.map((s,i)=>{ const f=listaEstacoes[i]||{}; if(typeof f==='string') return {...s,cor:f}; return { numero:i+1, cor:_pickStation(f,'cor','corNome','nomeCor')||'', lote:_pickStation(f,'lote','loteTinta','loteCor')||'', viscosidade:_pickStation(f,'viscosidade','visc','viscosidadeTinta')||'', secagem:_pickStation(f,'secagem','seca','secagemTinta','tempoSecagem')||'', aniloxCodigo:_pickStation(f,'aniloxCodigo','anilox','aniloxCod','codigoAnilox','aniloxCodigoNumero')||'', aniloxLinhas:_pickStation(f,'aniloxLinhas','linhas','linhasAnilox','lpi','lpiAnilox','lineatura')||'', aniloxBcm:_pickStation(f,'aniloxBcm','bcm','bcmAnilox','volumeAnilox')||'', fitaDuplaFace:_pickStation(f,'fitaDuplaFace','fita','duplaFace','fitaDupla','tipoFita')||'', clicheEspessura:_pickStation(f,'clicheEspessura','cliche','espessura','espessuraCliche','espessuraDoCliche')||'', clicheLinhas:_pickStation(f,'clicheLinhas','clicheLpi','linhasCliche','lpiCliche')||'' }; });
+  next.hora=_pickDeep(ficha,'hora','horario')||'';
+  next.umidade=_pickDeep(ficha,'umidade','umidadeRelativa')||'';
+  next.temperatura=_pickDeep(ficha,'temperatura','temperaturaAmbiente')||'';
+  next.estrutura=_pickDeep(ficha,'estrutura')||'';
+  next.velMaquina=_pickDeep(ficha,'velMaquina','velocidade','velocidadeMaquina','vel','velocidadeDaMaquina','velocTrabalho','velTrabalho','velocidadeTrabalho')||'';
+  next.adesivo=_pickDeep(ficha,'adesivo')||'';
+  next.gramatura=_pickDeep(ficha,'gramatura')||'';
+  next.substrato=_pickDeep(ficha,'substrato','material')||'';
+  let procRaw=String(_pickDeep(ficha,'processo','tipo','tipoProcesso','tipoDeProcesso','origem','local','impressao','tipoImpressao')||'').toUpperCase();
+  if(procRaw.includes('INTER')) next.processo='INTERNO'; else if(procRaw.includes('EXTER')) next.processo='EXTERNO'; else if(ficha.processoInterno===true||ficha.interno===true||ficha.impressaoInterna===true) next.processo='INTERNO'; else if(ficha.processoExterno===true||ficha.externo===true||ficha.impressaoExterna===true) next.processo='EXTERNO'; else next.processo='';
+  next.observacoes=_parseObservacoes(ficha);
+  const temps=_parseTemperaturas(ficha);
+  next.temperaturas={ entreCores:temps.entreCores||'', final:temps.final||'', calandra:temps.calandra||'', bobina:temps.bobina||'', verso:temps.verso||'' };
+  const parsed=_parseStations(ficha);
+  if(parsed){
+    next.stations=next.stations.map((s,i)=>{ const p=parsed[i]; if(!p) return s; const { _deltaCasa, _deltaMaq, ...rest }=p; return rest; });
+    const deltasArr=parsed.map(p=>{ const a=[p._deltaCasa,p._deltaMaq].filter(Boolean); return a.length?a.join(' / '):''; }).filter(Boolean);
+    const deltaCasaGeral=_pickDeep(ficha,'deltaCasaTinta','deltaCasa')||'';
+    const deltaMaqGeral=_pickDeep(ficha,'deltaMaquina','deltaMaq')||'';
+    if(deltasArr.length) next.deltas=deltasArr.join(' | ');
+    else if(deltaCasaGeral||deltaMaqGeral) next.deltas=[deltaCasaGeral?('Casa: '+deltaCasaGeral):'', deltaMaqGeral?('Maq: '+deltaMaqGeral):''].filter(Boolean).join(' / ');
+    else next.deltas=_pickDeep(ficha,'deltas','delta','deltaE')||'';
   } else {
     next.stations[0].cor=next.corFicha; next.stations[0].lote=next.loteFicha; next.stations[0].viscosidade=next.viscosidadeFicha;
-    next.stations[0].secagem=_pick(ficha,'secagem','seca')||''; next.stations[0].aniloxCodigo=_pick(ficha,'aniloxCodigo','anilox')||''; next.stations[0].aniloxLinhas=_pick(ficha,'aniloxLinhas','linhas','linhasAnilox','lpi')||''; next.stations[0].aniloxBcm=_pick(ficha,'aniloxBcm','bcm')||''; next.stations[0].fitaDuplaFace=_pick(ficha,'fitaDuplaFace','fita','duplaFace')||''; next.stations[0].clicheEspessura=_pick(ficha,'clicheEspessura','cliche','espessura')||''; next.stations[0].clicheLinhas=_pick(ficha,'clicheLinhas','linhasCliche')||'';
+    next.stations[0].secagem=_pickDeep(ficha,'secagem','seca')||''; next.stations[0].aniloxCodigo=_pickDeep(ficha,'aniloxCodigo','anilox')||''; next.stations[0].aniloxLinhas=_pickDeep(ficha,'aniloxLinhas','linhas')||''; next.stations[0].aniloxBcm=_pickDeep(ficha,'aniloxBcm','bcm')||''; next.stations[0].fitaDuplaFace=_pickDeep(ficha,'fitaDuplaFace','fita')||'';
+    next.deltas=_pickDeep(ficha,'deltas','delta','deltaE')||'';
   }
-  if(Array.isArray(ficha.tempoAcerto)&&ficha.tempoAcerto.length){ next.tempoAcerto=next.tempoAcerto.map((t,i)=>{ const f=ficha.tempoAcerto[i]||{}; return { inicio:_pick(f,'inicio','horaInicio','horaInicial')||t.inicio, termino:_pick(f,'termino','fim','horaFim','horaFinal')||t.termino, codMotivo:_pick(f,'codMotivo','codigo','motivo','cod')||t.codMotivo }; }); }
+  if(Array.isArray(ficha.tempoAcerto)&&ficha.tempoAcerto.length){ next.tempoAcerto=next.tempoAcerto.map((t,i)=>{ const f=ficha.tempoAcerto[i]||{}; return { inicio:_pick(f,'inicio','horaInicio')||t.inicio, termino:_pick(f,'termino','fim','horaFim')||t.termino, codMotivo:_pick(f,'codMotivo','codigo','motivo','cod')||t.codMotivo }; }); }
+  else { const ta=_pickDeep(ficha,'tempoAcerto','tempoDeAcerto'); if(ta) next.tempoAcerto[0].inicio=ta; const taj=_pickDeep(ficha,'tempoAjuste','tempoDeAjuste'); if(taj) next.tempoAcerto[0].termino=taj; }
   state=next; renderRat(); renderFichasList(); document.getElementById('aba-rat').scrollIntoView({behavior:'smooth'}); showNotice('success','Ficha carregada com análise completa!');
 }
 function carregarRatSalvo(ratId,scroll=true){
