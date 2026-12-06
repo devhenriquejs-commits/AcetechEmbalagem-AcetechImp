@@ -55,11 +55,10 @@ function switchTab(tab) {
 function openTutorialModal() { const m = document.getElementById('tutorial-modal'); if (m) m.style.display = 'flex'; }
 function closeTutorialModal() { const m = document.getElementById('tutorial-modal'); if (m) m.style.display = 'none'; }
 
-// ===== REGRAS QUE VOCÊ DEFINIU =====
 const ACETECH_LOGO_URL = 'https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3';
-const DELTA_E_LIMIT = 3.0; // Delta tem que ser ABAIXO de 3
+const DELTA_E_LIMIT = 3.0;
 const DELTA_ESTACAO_LIMIT = 3.0;
-const TEMPO_ACERTO_META = 30; // Acerto de cor tem que demorar 30 min
+const TEMPO_ACERTO_META = 30;
 const VISC_LIMIT = 30;
 
 let fichas = [];
@@ -155,10 +154,7 @@ function getTodayIsoLocal() {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 }
-
-// ===== CORREÇÃO PRINCIPAL: LÊ A FICHA REAL DO CONTROLE =====
 function normalizeStations(raw) {
-  // Ficha real: stations = [{cor, visc, sec, delta, deltaMaquina, inks:[{lot}]}]
   const list = raw.stations || raw.estacoes || raw.tintas || [];
   if (!Array.isArray(list)) return [];
   return list.map((item, idx) => {
@@ -177,13 +173,10 @@ function normalizeStations(raw) {
     };
   });
 }
-
 function normalizeFichaDoc(doc) {
   const d = doc.data() || {};
-  const dtInfo = parseDateValue(d.dataHora, d.data || d.dataRegistro || d.criadoEm || d.dataCriacao);
+  const dtInfo = parseDateValue(d.atualizadoEm || d.dataHora, d.data || d.dataRegistro || d.criadoEm || d.dataCriacao);
   const stations = normalizeStations(d);
-
-  // Delta da ficha = maior delta entre as estações (Casa ou Máquina)
   let deltaE = parseNum(d.deltaE ?? d.delta_e);
   if (deltaE === null && stations.length) {
     const vals = [];
@@ -196,37 +189,30 @@ function normalizeFichaDoc(doc) {
   const deltaL = parseNum(d.deltaL ?? d.delta_l);
   const deltaA = parseNum(d.deltaA ?? d.delta_a);
   const deltaB = parseNum(d.deltaB ?? d.delta_b);
-
-  // Tempo de acerto = acertoMin + ajusteMin (campos reais da ficha)
   const tempoSetupMin = parseMinutes(d.acertoMin ?? d.tempoAcerto ?? d.tempoSetup ?? d.setupMin ?? 0);
   const tempoAjusteMin = parseMinutes(d.ajusteMin ?? d.tempoAjuste ?? d.ajuste ?? 0);
   const tempoAcertoTotal = tempoSetupMin + tempoAjusteMin;
   const tempoProducaoMin = parseMinutes(d.tempoProducao ?? d.producaoMin ?? d.tempoImpressao ?? 0);
   const tempoParadoMin = parseMinutes(d.tempoParado ?? d.paradoMin ?? d.tempoParada ?? 0);
   const tempoTotalMin = tempoAcertoTotal + tempoProducaoMin + tempoParadoMin;
-
   const corFromStations = stations.map(s => s.cor).filter(Boolean).join(', ');
   const loteFromStations = stations.map(s => s.loteTinta).filter(Boolean).join(', ');
   const cor = d.cor || d.nomeCor || corFromStations || 'Não informado';
   const lote = d.lote || d.loteTinta || loteFromStations || '—';
-  // COLORISTA, não operador
   const operador = d.colorista || d.coloristaNome || d.operador || d.responsavel || 'Não informado';
   const maquina = d.maquina || d.impressora || 'Não informada';
   const op = d.op || d.ordemProducao || 'S/N';
   const cliente = d.cliente || 'Não informado';
   const produto = d.produto || 'Não informado';
   const turno = normalizeTurno(d.turno);
-
   const rawStatus = String(d.status || '').trim().toLowerCase();
   let status = 'pendente';
   if (rawStatus === 'aprovado' || rawStatus === 'aprovada') status = 'aprovado';
   else if (rawStatus === 'reprovado' || rawStatus === 'reprovada') status = 'reprovado';
-
   const observacaoLider = d.observacaoLider || d.obsLider || '';
   const observacoes = d.observacoes || d.obs || d.ajusteCores || '';
   const analiseInfo = parseDateValue(d.dataAnaliseLider || d.dataAnaliseIso, null);
   const deltaStatus = deltaE === null ? 'sem_medicao' : (deltaE >= DELTA_E_LIMIT ? 'reprovado' : 'aprovado');
-
   const alerts = [];
   if (deltaE !== null && deltaE >= DELTA_E_LIMIT) alerts.push({ severidade: 'Crítico', msg: `Delta ${deltaE.toFixed(2)} ALTO (limite abaixo de 3) na cor ${cor} (Lote ${lote})` });
   stations.forEach(s => {
@@ -235,7 +221,6 @@ function normalizeFichaDoc(doc) {
     if (s.viscosidade !== null && s.viscosidade >= VISC_LIMIT) alerts.push({ severidade: 'Crítico', msg: `Estação ${s.estacao} (${s.cor || 'Tinta'}) Viscosidade ${s.viscosidade}s (>= 30)` });
   });
   if (tempoAcertoTotal > TEMPO_ACERTO_META) alerts.push({ severidade: 'Atenção', msg: `Acerto de cor demorou ${tempoAcertoTotal} min (meta 30 min) na OP ${op}` });
-
   return {
     id: doc.id, raw: d, op, cliente, produto, cor, lote, operador, maquina, turno,
     dataBr: dtInfo.br, dataHoraBr: dtInfo.horaBr || dtInfo.br, dataIso: dtInfo.iso, mesLabel: dtInfo.mesLabel, ts: dtInfo.ts,
@@ -246,7 +231,6 @@ function normalizeFichaDoc(doc) {
     stations, alerts, pdfSalvoField: d.pdfSalvo || null
   };
 }
-
 function getFirestoreDb() {
   try { if (typeof db !== 'undefined' && db) return db; } catch (_) {}
   if (window.firebase) {
@@ -257,22 +241,26 @@ function getFirestoreDb() {
   }
   return null;
 }
-
 function iniciarListenersFirestore() {
   const firestore = getFirestoreDb();
-  if (!firestore) { showFeedback('Conexão Firebase não encontrada. Verifique ../firebase-config.js', 'warn'); renderApp(); return; }
+  if (!firestore) { showFeedback('Conexão Firebase não encontrada. Verifique ../firebase-config.js', 'warn'); console.log('PERFORMANCE: sem firestore'); renderApp(); return; }
   if (unsubscribeFichas) unsubscribeFichas();
   if (unsubscribePdfs) unsubscribePdfs();
   const processar = (snapshot) => {
+    console.log('PERFORMANCE: fichas recebidas =', snapshot.size);
     const lista = [];
     snapshot.forEach(doc => lista.push(normalizeFichaDoc(doc)));
     lista.sort((a, b) => (b.ts || 0) - (a.ts || 0));
     fichas = lista;
     syncFilterOptions();
     renderApp();
+    if (!lista.length) showFeedback('Conectado, mas coleção fichas_controle veio vazia. Salve uma ficha nova no Controle.', 'warn');
+    else showFeedback(`Conectado! ${lista.length} ficha(s) carregada(s) da coleção fichas_controle.`, 'ok');
   };
-  unsubscribeFichas = firestore.collection('fichas_controle').orderBy('dataHora', 'desc').onSnapshot(processar, () => {
-    unsubscribeFichas = firestore.collection('fichas_controle').onSnapshot(processar, (err2) => showFeedback('Erro ao ler fichas_controle: ' + esc(err2.message), 'error'));
+  // SEM orderBy - busca tudo e ordena no JS. É o que nunca falha.
+  unsubscribeFichas = firestore.collection('fichas_controle').onSnapshot(processar, (err) => {
+    console.log('PERFORMANCE ERRO:', err);
+    showFeedback('Erro ao ler fichas_controle: ' + esc(err.message), 'error');
   });
   unsubscribePdfs = firestore.collection('pdfs').onSnapshot((snapshot) => {
     const nextMap = {};
@@ -281,7 +269,6 @@ function iniciarListenersFirestore() {
     renderApp();
   }, () => {});
 }
-
 function syncFilterOptions() {
   const fill = (id, vals, def) => {
     const el = document.getElementById(id);
@@ -295,7 +282,6 @@ function syncFilterOptions() {
   fill('filter-maquina', fichas.map(f => f.maquina), 'Todas as Máquinas');
   fill('filter-mes', fichas.map(f => f.mesLabel), 'Todos os Meses');
 }
-
 function getFiltered() {
   const q = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
   const t = document.getElementById('filter-turno')?.value || 'TODOS';
@@ -316,7 +302,6 @@ function getFiltered() {
     return true;
   });
 }
-
 function calcularIndicadores(list) {
   const total = list.length;
   const comDelta = list.filter(f => f.deltaE !== null);
@@ -333,7 +318,6 @@ function calcularIndicadores(list) {
   const pctAprovadas = total ? ((aprovadas / total) * 100).toFixed(1) : '0.0';
   return { total, aprovadas, pctAprovadas, mediaDeltaE, deltaBaixo, deltaAlto, pctDeltaOk, tempoOk, tempoDemorou, mediaAcerto, mediaProducao, mediaParado };
 }
-
 function hasSavedPdf(f) {
   if (pdfsMap[f.id] && pdfsMap[f.id].pdfBase64) return true;
   if (typeof f.pdfSalvoField === 'string' && f.pdfSalvoField.length > 50) return true;
@@ -358,8 +342,6 @@ function renderLeaderStatusBadge(status) {
   if (status === 'reprovado') return '<span class="badge badge-danger">REPROVADO (Líder)</span>';
   return '<span class="badge badge-warn">PENDENTE</span>';
 }
-
-// ===== APAGAR FICHA =====
 async function excluirFicha(fichaId) {
   if (!confirm('Apagar esta ficha da Performance? Isso apaga também da lista de fichas. A RAT já salva NÃO será apagada.')) return;
   const firestore = getFirestoreDb();
@@ -369,7 +351,6 @@ async function excluirFicha(fichaId) {
     showFeedback('Ficha apagada!', 'ok');
   } catch (e) { showFeedback('Erro ao apagar: ' + esc(e.message), 'error'); }
 }
-
 function renderApp() {
   const list = getFiltered();
   const ov = document.getElementById('tab-overview');
@@ -381,7 +362,6 @@ function renderApp() {
   const kpis = calcularIndicadores(list);
   const deltaMediaNum = parseNum(kpis.mediaDeltaE);
   const deltaMediaCls = deltaMediaNum === null ? '' : (deltaMediaNum >= DELTA_E_LIMIT ? 'text-danger' : 'text-ok');
-
   ov.innerHTML = `
     <div class="kpi-grid">
       <div class="card"><div class="kpi-title">Total de Fichas</div><div class="kpi-value">${kpis.total}</div><div class="kpi-sub">Tempo real (fichas_controle)</div></div>
@@ -425,7 +405,6 @@ function renderApp() {
         }).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:24px;">Nenhuma ficha encontrada no Firestore (fichas_controle).</td></tr>'}
       </tbody></table></div>
     </div>`;
-
   const buildShiftStats = (src) => ['1º Turno', '2º Turno', '3º Turno'].map(t => {
     const sub = src.filter(f => f.turno === t);
     const avgAcerto = sub.length ? +(sub.reduce((s, f) => s + f.tempoAcertoMin, 0) / sub.length).toFixed(1) : 0;
@@ -440,7 +419,6 @@ function renderApp() {
     const slow = [...sub].sort((a, b) => b.tempoTotalMin - a.tempoTotalMin)[0];
     return { t, ops: sub.length, avgAcerto, avgProd, avgTotal, deltaAlto, deltaBaixo, tempoDemorou, tempoOk, maxDelta, slow };
   });
-
   const buildOperatorPerf = (src) => {
     const map = new Map();
     src.forEach(f => {
@@ -463,7 +441,6 @@ function renderApp() {
     const slowest = byFastest.length > 1 ? byFastest[byFastest.length - 1] : null;
     return arr.map(x => ({ ...x, isFastest: Boolean(fastest && fastest.turno === x.turno && fastest.operador === x.operador), isSlowest: Boolean(slowest && slowest.turno === x.turno && slowest.operador === x.operador && !(fastest && fastest.turno === x.turno && fastest.operador === x.operador)) }));
   };
-
   const renderOperatorSvg = (perfs, chartId) => {
     if (!perfs.length) return '<p style="color:var(--muted);">Sem dados de coloristas.</p>';
     const w = Math.max(560, perfs.length * 95 + 60), h = 215, pL = 38, pB = 50, pT = 30, pH = h - pT - pB;
@@ -481,7 +458,6 @@ function renderApp() {
     }).join('')}</svg></div>
     <div class="no-print" style="margin-top:8px;display:flex;justify-content:flex-end;"><button type="button" class="btn btn-blue" onclick="exportStandaloneSvgPng('${chartId}', 'desempenho-turnos-coloristas.png')">Exportar Gráfico (PNG)</button></div>`;
   };
-
   const renderDeltaSvg = (sh) => {
     const w = 580, h = 200, pL = 38, pB = 45, pT = 24, pH = h - pT - pB;
     const maxD = Math.max(4, ...sh.map(s => s.maxDelta + 0.8));
@@ -496,7 +472,6 @@ function renderApp() {
         `<text x="${cx}" y="${pT + pH + 27}" text-anchor="middle" font-size="9" fill="#dc2626">${s.deltaAlto} alto(s) / ${s.deltaBaixo} baixo(s)</text>`;
     }).join('') + `<line x1="${pL}" y1="${limY}" x2="${w - 10}" y2="${limY}" stroke="#dc2626" stroke-dasharray="5 3" /><text x="${w - 14}" y="${limY - 4}" text-anchor="end" font-size="9" font-family="monospace" fill="#dc2626">LIMITE Δ &lt; 3.0</text></svg></div>`;
   };
-
   const shifts = buildShiftStats(list);
   const perfs = buildOperatorPerf(list);
   const machines = [...new Set(list.map(f => f.maquina))];
@@ -509,7 +484,6 @@ function renderApp() {
     });
     return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>${esc(mq)}</strong><span class="mono">Produção Média: <b>${avgProd}m</b></span></div><div class="table-scroll"><table><thead><tr><th>Colorista / Turno</th><th>Fichas</th><th>Acerto Médio</th><th>Prod. Média</th><th>Parado Médio</th><th>Total Médio</th></tr></thead><tbody>${cols.map(c => `<tr><td>${esc(c.k)}</td><td class="mono">${c.ops}</td><td class="mono">${c.acerto}m</td><td class="mono">${c.prod}m</td><td class="mono text-warn">${c.parado}m</td><td class="mono"><b>${c.tot}m</b></td></tr>`).join('')}</tbody></table></div></div>`;
   }).join('');
-
   tr.innerHTML = `
     <div class="kpi-grid">${shifts.map(s => `
       <div class="card"><strong>${s.t}</strong>
@@ -521,14 +495,11 @@ function renderApp() {
     <div class="card"><strong>Coloristas por Turno — Tempo Total Médio</strong>${renderOperatorSvg(perfs, 'svg-turnos-coloristas')}</div>
     <div class="card"><strong>Máximo Delta por Turno (Limite &lt; 3.0)</strong>${renderDeltaSvg(shifts)}</div>
     ${machineCards}`;
-
   const alertsHtml = list.flatMap(f => f.alerts.map(a => `<div class="alert-card"><strong class="${a.severidade === 'Crítico' ? 'text-danger' : 'text-warn'}">${a.severidade} · ${esc(f.cor)} (Lote ${esc(f.lote)} · ${esc(f.turno)})</strong><div style="margin-top:4px;">${esc(a.msg)}</div></div>`)).join('');
   const deltaRows = list.map(f => `<tr><td class="mono">${esc(f.dataBr)}</td><td>${esc(f.cor)}</td><td class="mono">${esc(f.lote)}</td><td>${esc(f.maquina)}</td><td class="mono">${f.deltaE !== null ? f.deltaE.toFixed(2) : '—'}</td><td class="mono">${f.deltaL !== null ? f.deltaL.toFixed(2) : '—'}</td><td class="mono">${f.deltaA !== null ? f.deltaA.toFixed(2) : '—'}</td><td class="mono">${f.deltaB !== null ? f.deltaB.toFixed(2) : '—'}</td><td>${renderDeltaBadge(f)}</td></tr>`).join('');
-
   es.innerHTML = `
     <div class="card"><strong>Alertas Automáticos</strong><div class="alert-grid" style="margin-top:10px;">${alertsHtml || '<div class="text-ok">Nenhum alerta ativo.</div>'}</div></div>
     <div class="card"><strong>Detalhamento de Deltas (Critério Delta &lt; 3.0)</strong><div class="table-scroll" style="margin-top:10px;"><table><thead><tr><th>Data</th><th>Cor</th><th>Lote</th><th>Máquina</th><th>Delta</th><th>Delta L</th><th>Delta a</th><th>Delta b</th><th>Classificação</th></tr></thead><tbody>${deltaRows || '<tr><td colspan="9">Sem medições registradas.</td></tr>'}</tbody></table></div></div>`;
-
   const cols = [...new Set(list.map(f => f.operador))];
   if (!cols.includes(selectedColorista)) selectedColorista = cols[0] || '';
   const cList = list.filter(f => f.operador === selectedColorista);
@@ -543,7 +514,6 @@ function renderApp() {
       <div class="table-scroll"><table><thead><tr><th>Data</th><th>Cor</th><th>Lote</th><th>Máquina</th><th>Δ</th><th>Acerto</th><th>Produção</th><th>Parado</th><th>Status</th></tr></thead>
       <tbody>${cList.length ? cList.map(f => `<tr><td class="mono">${esc(f.dataBr)}</td><td>${esc(f.cor)}</td><td class="mono">${esc(f.lote)}</td><td>${esc(f.maquina)}</td><td class="mono">${f.deltaE !== null ? f.deltaE.toFixed(2) : '—'}</td><td class="mono">${f.tempoAcertoMin}m</td><td class="mono">${f.tempoProducaoMin}m</td><td class="mono">${f.tempoParadoMin}m</td><td>${renderLeaderStatusBadge(f.status)}</td></tr>`).join('') : '<tr><td colspan="9">Sem fichas para este colorista.</td></tr>'}</tbody></table></div>
     </div>`;
-
   const pList = fichas.filter(f => {
     const iso = f.dataIso || '';
     if (periodDateFrom && iso < periodDateFrom) return false;
@@ -554,7 +524,6 @@ function renderApp() {
   const pShifts = buildShiftStats(pList);
   const pPerfs = buildOperatorPerf(pList);
   const pKpis = calcularIndicadores(pList);
-
   me.innerHTML = `
     <div class="card no-print"><div class="period-controls">
       <div><label>Do dia</label><input type="date" value="${esc(periodDateFrom)}" onchange="periodDateFrom=this.value;renderApp()" /></div>
@@ -570,7 +539,6 @@ function renderApp() {
       <div style="margin-top:16px;padding-top:10px;border-top:1px solid var(--border);text-align:center;font-size:11px;color:var(--muted);">Sistema desenvolvido por Henrique Pereira Lima</div>
     </div>`;
 }
-
 async function salvarDecisaoLider(fichaId, novoStatus) {
   const firestore = getFirestoreDb();
   if (!firestore) { showFeedback('Firebase não conectado.', 'error'); return; }
@@ -581,7 +549,6 @@ async function salvarDecisaoLider(fichaId, novoStatus) {
     showFeedback(`Ficha atualizada para <b>${novoStatus.toUpperCase()}</b>.`, 'ok');
   } catch (e) { showFeedback('Erro ao atualizar: ' + esc(e.message), 'error'); }
 }
-
 async function obterLogoSeguraParaCanvas() {
   if (cachedLogoDataUrl) return cachedLogoDataUrl;
   try {
@@ -593,7 +560,6 @@ async function obterLogoSeguraParaCanvas() {
     cachedLogoDataUrl = dataUrl; return dataUrl;
   } catch (_) { return null; }
 }
-
 async function gerarESalvarPdf(ficha) {
   const firestore = getFirestoreDb();
   if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) throw new Error('jsPDF ou html2canvas não carregaram.');
@@ -631,7 +597,6 @@ async function gerarESalvarPdf(ficha) {
   }
   return pdfDataUri;
 }
-
 function pdfDataUriParaBlobUrl(dataUri) {
   const base64Part = dataUri.includes(',') ? dataUri.split(',')[1] : dataUri;
   const binStr = atob(base64Part);
