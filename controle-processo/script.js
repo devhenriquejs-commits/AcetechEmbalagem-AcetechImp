@@ -1,6 +1,4 @@
-// ACETECH - FR-032 Rev.09 - Controle de Processo - CORRIGIDO
-// Lotes: SOMENTE LEITURA em tempo real da colecao 'lotes'
-// Nao edita lote aqui, nao pede e-mail, nao manda e-mail
+// ACETECH - FR-032 Rev.09 - Controle de Processo
 const PAGE_TITLE = 'ACETECH EMBALAGENS — Controle de Processo e Inspeção - Impressão';
 let activeStation = 1;
 let selectedCategory = 'TODAS';
@@ -140,7 +138,29 @@ function setActive(n,e){ if(e&&e.target&&e.target.closest&&e.target.closest('inp
 function pickInk(id){ const ink=getCatalog().find(x=>x.id===id); if(!ink) return; const st=stations[activeStation-1]; st.inks.push({...ink}); if(!st.cor.trim()) st.cor=ink.name; st.fornecedor=[...new Set(st.inks.map(x=>x.supplier))].join(' / '); renderAll(); }
 function removeInk(sIdx,iIdx,e){ if(e) e.stopPropagation(); const st=stations[sIdx]; st.inks.splice(iIdx,1); st.fornecedor=[...new Set(st.inks.map(x=>x.supplier))].join(' / '); renderAll(); }
 function clearStation(sIdx,e){ if(e) e.stopPropagation(); stations[sIdx]=createEmptyStation(sIdx+1); renderAll(); }
-function applyCmyk(preset){ const map=preset==='WIKOFF'?{1:['Amarelo','AM CROMIA'],3:['Cyan','CYAN'],5:['Magenta','MG'],7:['Preto','PT']}:{1:['Amarelo','AM'],3:['Cyan','CYAN'],5:['Magenta','MAG'],7:['Preto','PRETO']}; const catalog=getCatalog(); Object.entries(map).forEach(([num,[label,name]])=>{ const found=catalog.find(x=>x.category===preset&&x.name.toUpperCase()===name); if(found){ const st=stations[Number(num)-1]; st.cor=label; st.fornecedor=found.supplier; st.inks=[{...found}]; } }); renderAll(); }
+// ===== CMYK AUTOMATICO - LM / GL / WIKOFF =====
+// 1 = AM, 3 = CYAN, 5 = MAG, 7 = PRETO
+// Wikoff: AM CROMIA, CYAN, MG, PT
+function applyCmyk(preset){
+  const categoria = preset === 'WIKOFF' ? 'WIKOFF' : preset === 'CROMIAS GL' ? 'CROMIAS ANJO GL' : 'CROMIAS ANJO LM';
+  let nomes;
+  if (preset === 'WIKOFF') {
+    nomes = { 1:['Amarelo','AM CROMIA'], 3:['Cyan','CYAN'], 5:['Magenta','MG'], 7:['Preto','PT'] };
+  } else {
+    nomes = { 1:['Amarelo','AM'], 3:['Cyan','CYAN'], 5:['Magenta','MAG'], 7:['Preto','PRETO'] };
+  }
+  const catalog = getCatalog();
+  Object.entries(nomes).forEach(([num, [label, name]]) => {
+    const found = catalog.find(x => x.category === categoria && x.name.toUpperCase() === name);
+    if (found) {
+      const st = stations[Number(num)-1];
+      st.cor = label;
+      st.fornecedor = found.supplier;
+      st.inks = [{...found}];
+    }
+  });
+  renderAll();
+}
 function toggleInspPair(k,opt){ inspectionValues[k]=inspectionValues[k]===opt?'':opt; renderVersoRows(); saveState(); }
 function formatHoraMasked(prev,raw){ const d=raw.replace(/\D/g,'').slice(0,4); if(!d) return ''; const del=raw.length<prev.length; if(d.length<=2) return del?d:(d.length===2?d+':':d); return d.slice(0,2)+':'+d.slice(2,4); }
 function formatDataMasked(prev,raw){ const d=raw.replace(/\D/g,'').slice(0,8); if(!d) return ''; const del=raw.length<prev.length; if(d.length<=2) return del?d:(d.length===2?d+'/':d); if(d.length<=4) return del?d.slice(0,2)+'/'+d.slice(2,4):(d.length===4?d.slice(0,2)+'/'+d.slice(2,4)+'/':d.slice(0,2)+'/'+d.slice(2,4)); return d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4,8); }
@@ -184,13 +204,10 @@ function renderCatalog(){
   const countEl=document.getElementById('cat-count'); if(countEl) countEl.textContent=list.length+(list.length===1?' tinta encontrada':' tintas encontradas');
   document.getElementById('ink-catalog').innerHTML=list.map(i=>'<button type="button" class="ink-btn" onclick="pickInk(\''+i.id+'\')"><div><b>'+escAttr(i.name)+'</b></div><div style="font-family:monospace;color:#475569;">'+escAttr(i.lot)+' · '+escAttr(i.supplier)+'</div></button>').join('');
 }
-// ===== CONEXAO CONTROLE -> PERFORMANCE (unica parte adicionada) =====
-// O Controle envia a ficha para a colecao 'fichas_controle'.
-// A Performance le exatamente essa mesma colecao. Nenhum outro comportamento foi alterado.
 function saveState(){
   try{
     const g=(id)=>{ const el=document.getElementById(id); return el?el.value:''; };
-    localStorage.setItem('acetech_standalone_v1', JSON.stringify({cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo:impressaoTipo,recursoUtilizado:recursoUtilizado,processExtras:processExtras,stations:stations,bobHoras:bobHoras,bobDatas:bobDatas,inspectionValues:inspectionValues}));
+    localStorage.setItem('acetech_standalone_v1', JSON.stringify({cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo,recursoUtilizado,processExtras,stations,bobHoras,bobDatas,inspectionValues}));
   }catch(_){}
 }
 function loadState(){
@@ -214,7 +231,7 @@ function loadState(){
 }
 function coletarFicha(){
   const g=(id)=>{ const el=document.getElementById(id); return el?el.value:''; };
-  return {cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),colorista:g('colorista'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),obs:g('obs'),observacoes:g('obs'),impressaoTipo:impressaoTipo,recursoUtilizado:recursoUtilizado,processExtras:JSON.parse(JSON.stringify(processExtras)),stations:JSON.parse(JSON.stringify(stations)),bobHoras:JSON.parse(JSON.stringify(bobHoras)),bobDatas:JSON.parse(JSON.stringify(bobDatas)),inspectionValues:JSON.parse(JSON.stringify(inspectionValues)),atualizadoEm:new Date().toISOString(),dataHora:new Date().toISOString(),status:'salvo'};
+  return {cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo,recursoUtilizado,processExtras,stations,bobHoras,bobDatas,inspectionValues,atualizadoEm:new Date().toISOString(),dataHora:new Date().toISOString(),status:'salvo'};
 }
 async function salvarFichaFirestore(){
   if(!db){ alert('Firestore não conectado. Recarregue a página e veja o Console (F12).'); return; }
@@ -233,6 +250,7 @@ function novaFicha(){
   ['cliente','produto','op','acerto-min','acerto-cores','ajuste-min','ajuste-cores','colorista','obs','v-operador'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   Object.keys(processExtras).forEach(k=>{ processExtras[k]=''; }); impressaoTipo=''; recursoUtilizado='';
   Object.keys(bobHoras).forEach(k=>delete bobHoras[k]); Object.keys(bobDatas).forEach(k=>delete bobDatas[k]); Object.keys(inspectionValues).forEach(k=>delete inspectionValues[k]);
+  zerarCronometro('acerto'); zerarCronometro('ajuste');
   renderAll();
 }
 function carregarFicha(id,dados){
@@ -294,8 +312,8 @@ async function copyCurrentSourceCode(){ const ta=document.getElementById('code-m
     requestAnimationFrame(loop);
   } loop();
 })();
-// ===== CRONOMETRO ACERTO / AJUSTE - UNICA MUDANCA NO SCRIPT =====
-// Um cronometro independente pra cada campo. INICIAR comeca/continua, PARAR pausa e joga o tempo exato no campo, ZERAR limpa tudo.
+// ===== CRONOMETRO ACERTO / AJUSTE =====
+// INICIAR depois de PARAR CONTINUA, nunca reinicia. Só ZERAR volta pro zero.
 const cronometros = {
   acerto: { rodando:false, inicio:0, acumulado:0, interval:null },
   ajuste: { rodando:false, inicio:0, acumulado:0, interval:null }
@@ -321,12 +339,17 @@ function atualizarCronoDisplay(tipo){
   if (el) { el.textContent = formatarCronoDisplay(agora); el.classList.toggle('rodando', c.rodando); }
   const btnIniciar = document.getElementById('crono-' + tipo + '-iniciar');
   const btnParar = document.getElementById('crono-' + tipo + '-parar');
-  if (btnIniciar) btnIniciar.disabled = c.rodando;
+  if (btnIniciar) {
+    btnIniciar.disabled = c.rodando;
+    btnIniciar.textContent = c.acumulado > 0 ? '▶ CONTINUAR' : '▶ INICIAR';
+  }
   if (btnParar) btnParar.disabled = !c.rodando;
 }
 function iniciarCronometro(tipo){
-  const c = cronometros[tipo]; if (!c || c.rodando) return;
-  c.rodando = true; c.inicio = Date.now();
+  const c = cronometros[tipo];
+  if (!c || c.rodando) return;
+  c.rodando = true;
+  c.inicio = Date.now();
   clearInterval(c.interval);
   c.interval = setInterval(function(){ atualizarCronoDisplay(tipo); }, 250);
   atualizarCronoDisplay(tipo);
@@ -336,7 +359,6 @@ function pararCronometro(tipo){
   c.acumulado += Date.now() - c.inicio;
   c.rodando = false; clearInterval(c.interval); c.interval = null;
   atualizarCronoDisplay(tipo);
-  // Joga o tempo exato no campo Tempo (min) correspondente
   const campoId = tipo === 'acerto' ? 'acerto-min' : 'ajuste-min';
   const campo = document.getElementById(campoId);
   if (campo) { campo.value = formatarTempoCampo(c.acumulado); }
