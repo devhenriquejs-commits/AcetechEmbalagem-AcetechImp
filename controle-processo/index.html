@@ -355,17 +355,14 @@ onerror="this.style.display='none';document.getElementById('header-logo-fallback
 <p class="panel-desc">Lotes atualizados em tempo real via Firestore. Selecione o bico e clique na tinta para adicionar.</p>
 </div>
 </div>
-<div id="gmail-box" class="gmail-box"></div>
-<div id="report-success-banner" class="report-banner" style="display:none;"></div>
-<div id="lot-bulk-bar" class="lot-bulk-bar" style="display:none;"></div>
-<div id="add-ink-bar" class="lot-bulk-bar" style="display:none;"></div>
+<div id="lot-sync-status" style="padding:8px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:4px;margin-bottom:8px;font-size:11px;color:#065f46;">
+  ✅ Lotes sincronizados em tempo real com o painel de Lotes.
+</div>
 <div class="quick-print-box">
 <div class="quick-print-label">Ações Rápidas</div>
 <div class="quick-print-grid">
 <button type="button" class="btn btn-outline" onclick="applyCmyk('CROMIAS LM')">CMYK Anjo LM</button>
 <button type="button" class="btn btn-outline" onclick="applyCmyk('WIKOFF')">CMYK Wikoff</button>
-<button type="button" id="edit-lots-btn" class="btn btn-outline" onclick="toggleLotEditMode()">Alterar Lotes</button>
-<button type="button" class="btn btn-outline" onclick="toggleAddInkForm()">+ Nova Tinta</button>
 </div>
 </div>
 <label>Bico / Estação Ativa</label>
@@ -376,7 +373,6 @@ onerror="this.style.display='none';document.getElementById('header-logo-fallback
 <div id="ink-catalog" class="ink-grid"></div>
 </aside>
 </main>
-<div id="lot-confirm-modal" class="code-modal-backdrop no-print" style="display:none;">
 <div class="code-modal-card">
 <div class="code-modal-head">
 <strong>Confirmar Alteração de Lotes (Firestore)</strong>
