@@ -294,6 +294,64 @@ async function copyCurrentSourceCode(){ const ta=document.getElementById('code-m
     requestAnimationFrame(loop);
   } loop();
 })();
+// ===== CRONOMETRO ACERTO / AJUSTE - UNICA MUDANCA NO SCRIPT =====
+// Um cronometro independente pra cada campo. INICIAR comeca/continua, PARAR pausa e joga o tempo exato no campo, ZERAR limpa tudo.
+const cronometros = {
+  acerto: { rodando:false, inicio:0, acumulado:0, interval:null },
+  ajuste: { rodando:false, inicio:0, acumulado:0, interval:null }
+};
+function formatarCronoDisplay(ms){
+  const totalSeg = Math.floor(ms / 1000);
+  const min = Math.floor(totalSeg / 60);
+  const seg = totalSeg % 60;
+  return String(min).padStart(2,'0') + ':' + String(seg).padStart(2,'0');
+}
+function formatarTempoCampo(ms){
+  const totalSeg = Math.floor(ms / 1000);
+  const min = Math.floor(totalSeg / 60);
+  const seg = totalSeg % 60;
+  if (min === 0) return seg + 's';
+  if (seg === 0) return min + ' min';
+  return min + ' min ' + String(seg).padStart(2,'0') + 's';
+}
+function atualizarCronoDisplay(tipo){
+  const c = cronometros[tipo];
+  const agora = c.rodando ? (Date.now() - c.inicio + c.acumulado) : c.acumulado;
+  const el = document.getElementById('crono-' + tipo + '-display');
+  if (el) { el.textContent = formatarCronoDisplay(agora); el.classList.toggle('rodando', c.rodando); }
+  const btnIniciar = document.getElementById('crono-' + tipo + '-iniciar');
+  const btnParar = document.getElementById('crono-' + tipo + '-parar');
+  if (btnIniciar) btnIniciar.disabled = c.rodando;
+  if (btnParar) btnParar.disabled = !c.rodando;
+}
+function iniciarCronometro(tipo){
+  const c = cronometros[tipo]; if (!c || c.rodando) return;
+  c.rodando = true; c.inicio = Date.now();
+  clearInterval(c.interval);
+  c.interval = setInterval(function(){ atualizarCronoDisplay(tipo); }, 250);
+  atualizarCronoDisplay(tipo);
+}
+function pararCronometro(tipo){
+  const c = cronometros[tipo]; if (!c || !c.rodando) return;
+  c.acumulado += Date.now() - c.inicio;
+  c.rodando = false; clearInterval(c.interval); c.interval = null;
+  atualizarCronoDisplay(tipo);
+  // Joga o tempo exato no campo Tempo (min) correspondente
+  const campoId = tipo === 'acerto' ? 'acerto-min' : 'ajuste-min';
+  const campo = document.getElementById(campoId);
+  if (campo) { campo.value = formatarTempoCampo(c.acumulado); }
+  try { saveState(); } catch(_){}
+}
+function zerarCronometro(tipo){
+  const c = cronometros[tipo]; if (!c) return;
+  c.rodando = false; c.acumulado = 0; c.inicio = 0;
+  clearInterval(c.interval); c.interval = null;
+  atualizarCronoDisplay(tipo);
+  const campoId = tipo === 'acerto' ? 'acerto-min' : 'ajuste-min';
+  const campo = document.getElementById(campoId);
+  if (campo) { campo.value = ''; }
+  try { saveState(); } catch(_){}
+}
 loadState();
 initFirestore();
 renderAll();
