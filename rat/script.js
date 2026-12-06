@@ -45,99 +45,87 @@ async function excluirFicha(fichaId){
   catch(e){ showNotice('error','Erro ao excluir ficha: '+e.message); }
 }
 function _normKey(k){ return String(k||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''); }
-function _pick(obj, ...names){ if(!obj||typeof obj!=='object'||Array.isArray(obj)) return ''; const wanted=names.map(_normKey); for(const key of Object.keys(obj)){ if(wanted.includes(_normKey(key))){ const v=obj[key]; if(v!==undefined&&v!==null&&String(v).trim()!=='') return v; } } return ''; }
-function _pickDeep(obj, ...names){ let v=_pick(obj, ...names); if(v!=='') return v; if(obj&&typeof obj==='object'){ for(const k of Object.keys(obj)){ const child=obj[k]; if(child&&typeof child==='object'&&!Array.isArray(child)){ v=_pick(child, ...names); if(v!=='') return v; } } } return ''; }
-function _parseTemperaturas(ficha){
-  const out={entreCores:'',final:'',calandra:'',bobina:'',verso:'',tamborCentral:''};
-  const setFromLabel=(label, valor)=>{ const n=_normKey(label); if(n.includes('entrecores')) out.entreCores=valor; else if(n.includes('final')) out.final=valor; else if(n.includes('calandra')) out.calandra=valor; else if(n.includes('bobina')) out.bobina=valor; else if(n.includes('verso')) out.verso=valor; else if(n.includes('tamborcentral')||n.includes('tambor')) out.tamborCentral=valor; };
-  const lists=[ficha.temperaturas, ficha.temperatura, ficha.temps, ficha.listaTemperaturas, ficha.valoresTemperatura];
-  for(const list of lists){
-    if(Array.isArray(list)){
-      for(const item of list){
-        if(item&&typeof item==='object'){
-          const label=_pick(item,'label','nome','descricao','tipo','local','ponto','titulo')||item.label||item.nome||'';
-          const valor=_pick(item,'valor','valorEncontrado','temperatura','temp','value','resultado')||item.valor||item.valorEncontrado||'';
-          if(label&&valor!=='') setFromLabel(label, valor);
-        }
-      }
-    } else if(list&&typeof list==='object'){
-      for(const k of Object.keys(list)){ setFromLabel(k, list[k]); }
-    }
-  }
-  if(!out.entreCores) out.entreCores=_pickDeep(ficha,'entreCores','tempEntreCores','temperaturaEntreCores')||'';
-  if(!out.final) out.final=_pickDeep(ficha,'final','tempFinal','temperaturaFinal')||'';
-  if(!out.calandra) out.calandra=_pickDeep(ficha,'calandra','tempCalandra','temperaturaCalandra')||'';
-  if(!out.bobina) out.bobina=_pickDeep(ficha,'bobina','tempBobina','temperaturaBobina')||'';
-  if(!out.verso) out.verso=_pickDeep(ficha,'verso','tempVerso','temperaturaVerso')||'';
+function _walk(obj, cb, path, seen){ if(!obj||typeof obj!=='object') return; if(seen.has(obj)) return; seen.add(obj); if(Array.isArray(obj)){ obj.forEach((v,i)=>{ cb(path+'['+i+']', i, v, obj); _walk(v, cb, path+'['+i+']', seen); }); } else { Object.keys(obj).forEach(k=>{ const v=obj[k]; cb(path+'.'+k, k, v, obj); _walk(v, cb, path+'.'+k, seen); }); } }
+function _findAll(ficha, needles){ const out=[]; const ns=needles.map(_normKey); _walk(ficha, (path,key,val)=>{ const nk=_normKey(key); if(ns.some(n=>nk.includes(n))){ if(val!==null&&val!==undefined&&String(val).trim()!==''&&typeof val!=='object') out.push({path:path, key:key, val:String(val)}); } }, 'ficha', new Set()); return out; }
+function _findFirst(ficha, needles){ const a=_findAll(ficha, needles); return a.length?a[0].val:''; }
+function _findInStation(st, needles){ if(!st||typeof st!=='object') return ''; const ns=needles.map(_normKey); for(const k of Object.keys(st)){ if(ns.some(n=>_normKey(k).includes(n))){ const v=st[k]; if(v!==null&&v!==undefined&&String(v).trim()!==''&&typeof v!=='object') return String(v); } } return ''; }
+function _getStationsRaw(ficha){ const cands=[ficha.stations, ficha.estacoes, ficha.tintas, ficha.cores, ficha.linhas, ficha.coresTinta, ficha.itens]; for(const c of cands){ if(Array.isArray(c)&&c.length) return c; if(c&&typeof c==='object'&&!Array.isArray(c)){ const vals=Object.values(c); if(vals.length&&typeof vals[0]==='object') return vals; } } return null; }
+function _parseTemperaturasDeep(ficha){
+  const out={entreCores:'',final:'',calandra:'',bobina:'',verso:''};
+  const found=_findAll(ficha, ['temperatura','temp','calandra','bobina','verso','entrecores','entre cores']);
+  const byLabel={};
+  _walk(ficha, (path,key,val)=>{ if(val&&typeof val==='object'){ const label=_normKey(val.label||val.nome||val.descricao||val.tipo||val.local||val.ponto||val.titulo||''); const valor=val.valor||val.valorEncontrado||val.temperatura||val.temp||val.value||val.resultado; if(label&&valor!==undefined&&valor!==null&&String(valor).trim()!=='') byLabel[label]=String(valor); } }, 'ficha', new Set());
+  for(const k of Object.keys(byLabel)){ if(k.includes('entrecores')) out.entreCores=byLabel[k]; else if(k.includes('final')) out.final=byLabel[k]; else if(k.includes('calandra')) out.calandra=byLabel[k]; else if(k.includes('bobina')) out.bobina=byLabel[k]; else if(k.includes('verso')) out.verso=byLabel[k]; }
+  if(!out.entreCores) out.entreCores=_findFirst(ficha, ['entreCores','entrecores','tempEntreCores'])||'';
+  if(!out.final){ const f=found.find(x=>_normKey(x.key).includes('final')||_normKey(x.key).includes('tempfinal')); if(f) out.final=f.val; }
+  if(!out.calandra){ const f=found.find(x=>_normKey(x.key).includes('calandra')); if(f) out.calandra=f.val; }
+  if(!out.bobina){ const f=found.find(x=>_normKey(x.key).includes('bobina')); if(f) out.bobina=f.val; }
+  if(!out.verso){ const f=found.find(x=>_normKey(x.key).includes('verso')); if(f) out.verso=f.val; }
+  if(ficha.temperaturas&&typeof ficha.temperaturas==='object'&&!Array.isArray(ficha.temperaturas)){ for(const k of Object.keys(ficha.temperaturas)){ const nk=_normKey(k); const v=ficha.temperaturas[k]; if(v===''||v===null||v===undefined) continue; if(nk.includes('entrecores')) out.entreCores=String(v); else if(nk.includes('final')) out.final=String(v); else if(nk.includes('calandra')) out.calandra=String(v); else if(nk.includes('bobina')) out.bobina=String(v); else if(nk.includes('verso')) out.verso=String(v); } }
   return out;
 }
-function _parseObservacoes(ficha){
-  const parts=[];
-  const add=(v)=>{ const s=String(v||'').trim(); if(s&&!parts.includes(s)) parts.push(s); };
-  if(Array.isArray(ficha.observacoes)) ficha.observacoes.forEach(add);
-  else add(ficha.observacoes);
-  add(ficha.observacao); add(ficha.obs); add(ficha.obs1); add(ficha.obs2); add(ficha.observacao1); add(ficha.observacao2); add(ficha.nota); add(ficha.notas); add(ficha.comentario); add(ficha.comentarios);
-  if(Array.isArray(ficha.obsList)) ficha.obsList.forEach(add);
-  if(Array.isArray(ficha.observacoesLista)) ficha.observacoesLista.forEach(add);
-  if(ficha.observacoesObj&&typeof ficha.observacoesObj==='object'){ Object.values(ficha.observacoesObj).forEach(add); }
+function _parseObservacoesDeep(ficha){
+  const parts=[]; const add=(v)=>{ const s=String(v||'').trim(); if(s&&!parts.includes(s)) parts.push(s); };
+  _walk(ficha, (path,key,val)=>{ const nk=_normKey(key); if((nk.includes('obs')||nk.includes('nota')||nk.includes('comentario')||nk.includes('observacao'))&&typeof val==='string') add(val); if((nk.includes('obs')||nk.includes('nota'))&&Array.isArray(val)) val.forEach(add); }, 'ficha', new Set());
   return parts.join(' | ');
 }
-function _parseStations(ficha){
-  const raw=ficha.stations||ficha.estacoes||ficha.tintas||ficha.cores||ficha.linhas||null;
-  if(!Array.isArray(raw)||!raw.length) return null;
-  return raw.slice(0,9).map((f,i)=>{
-    if(typeof f==='string') return { numero:i+1, cor:f, lote:'', viscosidade:'', secagem:'', aniloxCodigo:'', aniloxLinhas:'', aniloxBcm:'', fitaDuplaFace:'', clicheEspessura:'', clicheLinhas:'' };
-    const lote=_pick(f,'lote','loteTinta','loteCor','tintaLote')||'';
-    const deltaCasa=_pick(f,'deltaCasaTinta','deltaCasa','deltaTinta','deltaE Casa','deltaCasaTintaValor')||'';
-    const deltaMaq=_pick(f,'deltaMaquina','deltaMaq','deltaMaquinaValor')||'';
-    return { numero:i+1, cor:_pick(f,'cor','corNome','nomeCor')||'', lote:lote, viscosidade:_pick(f,'viscosidade','visc','viscosidadeTinta')||'', secagem:_pick(f,'secagem','seca','secagemTinta','tempoSecagem','tempo')||'', aniloxCodigo:_pick(f,'aniloxCodigo','anilox','aniloxCod','codigoAnilox')||'', aniloxLinhas:_pick(f,'aniloxLinhas','linhas','linhasAnilox','lpi','lpiAnilox','lineatura')||'', aniloxBcm:_pick(f,'aniloxBcm','bcm','bcmAnilox','volumeAnilox')||'', fitaDuplaFace:_pick(f,'fitaDuplaFace','fita','duplaFace','fitaDupla','dupla','tipoFita')||'', clicheEspessura:_pick(f,'clicheEspessura','cliche','espessura','espessuraCliche')||'', clicheLinhas:_pick(f,'clicheLinhas','clicheLpi','linhasCliche','lpiCliche')||'', _deltaCasa:deltaCasa, _deltaMaq:deltaMaq };
-  });
+function verDadosFicha(){
+  if(!state.fichaOriginal){ alert('Selecione uma ficha primeiro.'); return; }
+  const w=window.open('','_blank'); w.document.write('<pre style="font-family:monospace;white-space:pre-wrap;word-break:break-all;">'+esc(JSON.stringify(state.fichaOriginal,null,2))+'</pre>'); w.document.title='Dados da ficha - '+state.fichaId;
+}
+function copiarDadosFicha(){
+  if(!state.fichaOriginal){ showNotice('error','Selecione uma ficha primeiro.'); return; }
+  const txt=JSON.stringify(state.fichaOriginal,null,2);
+  if(navigator.clipboard) navigator.clipboard.writeText(txt).then(()=>showNotice('success','Dados da ficha copiados! Cole aqui no chat.')).catch(()=>{ prompt('Copie os dados da ficha:', txt); });
+  else prompt('Copie os dados da ficha:', txt);
 }
 function selecionarFicha(fichaId){
   const ficha=fichasList.find(f=>f.id===fichaId); if(!ficha) return;
   console.log('FICHA CRUA QUE CHEGOU:', JSON.parse(JSON.stringify(ficha)));
   const existing=ratsList.find(r=>r.fichaId===fichaId); if(existing){ carregarRatSalvo(existing.id,true); showNotice('success','RAT já existente carregado.'); return; }
   currentRatId=null; currentPdfDataUrl=''; const next=initialState(); next.fichaId=ficha.id; next.fichaOriginal=JSON.parse(JSON.stringify(ficha));
-  next.data=_pickDeep(ficha,'data','dataFicha','dataEmissao')||formatFirestoreDate(ficha.dataHora)||todayBr();
-  next.cliente=_pickDeep(ficha,'cliente','clienteNome','nomeCliente')||'';
-  next.produto=_pickDeep(ficha,'produto','item','nomeProduto')||'';
-  next.op=_pickDeep(ficha,'op','ordemProducao','ordem','opNumero')||'';
-  next.turno=_pickDeep(ficha,'turno')||'';
-  next.operador=_pickDeep(ficha,'operador','operadorNome','nomeOperador')||'';
-  next.maquina=_pickDeep(ficha,'maquina','impressora','impressoraNo','impressoraNumero')||''; next.impressoraNo=next.maquina;
-  next.corFicha=getFichaCor(ficha)==='—'?'':getFichaCor(ficha);
-  next.loteFicha=getFichaLote(ficha)==='—'?'':getFichaLote(ficha);
-  next.viscosidadeFicha=getFichaVisc(ficha);
-  next.hora=_pickDeep(ficha,'hora','horario')||'';
-  next.umidade=_pickDeep(ficha,'umidade','umidadeRelativa')||'';
-  next.temperatura=_pickDeep(ficha,'temperatura','temperaturaAmbiente')||'';
-  next.estrutura=_pickDeep(ficha,'estrutura')||'';
-  next.velMaquina=_pickDeep(ficha,'velMaquina','velocidade','velocidadeMaquina','vel','velocidadeDaMaquina','velocTrabalho','velTrabalho','velocidadeTrabalho')||'';
-  next.adesivo=_pickDeep(ficha,'adesivo')||'';
-  next.gramatura=_pickDeep(ficha,'gramatura')||'';
-  next.substrato=_pickDeep(ficha,'substrato','material')||'';
-  let procRaw=String(_pickDeep(ficha,'processo','tipo','tipoProcesso','tipoDeProcesso','origem','local','impressao','tipoImpressao')||'').toUpperCase();
-  if(procRaw.includes('INTER')) next.processo='INTERNO'; else if(procRaw.includes('EXTER')) next.processo='EXTERNO'; else if(ficha.processoInterno===true||ficha.interno===true||ficha.impressaoInterna===true) next.processo='INTERNO'; else if(ficha.processoExterno===true||ficha.externo===true||ficha.impressaoExterna===true) next.processo='EXTERNO'; else next.processo='';
-  next.observacoes=_parseObservacoes(ficha);
-  const temps=_parseTemperaturas(ficha);
+  next.data=_findFirst(ficha, ['data'])||formatFirestoreDate(ficha.dataHora)||todayBr();
+  next.cliente=_findFirst(ficha, ['cliente'])||'';
+  next.produto=_findFirst(ficha, ['produto','item'])||'';
+  next.op=_findFirst(ficha, ['op','ordemproducao'])||'';
+  next.turno=_findFirst(ficha, ['turno'])||'';
+  next.operador=_findFirst(ficha, ['operador'])||'';
+  next.maquina=_findFirst(ficha, ['maquina','impressora'])||''; next.impressoraNo=next.maquina;
+  next.hora=_findFirst(ficha, ['hora','horario'])||'';
+  next.umidade=_findFirst(ficha, ['umidade'])||'';
+  next.temperatura=_findFirst(ficha, ['temperaturaambiente'])||'';
+  next.estrutura=_findFirst(ficha, ['estrutura'])||'';
+  next.velMaquina=_findFirst(ficha, ['velmaquina','velocidade','veloc','vel','veltrabalho','veloctrabalho'])||'';
+  next.adesivo=_findFirst(ficha, ['adesivo'])||'';
+  next.gramatura=_findFirst(ficha, ['gramatura'])||'';
+  next.substrato=_findFirst(ficha, ['substrato','material'])||'';
+  let procRaw=String(_findFirst(ficha, ['processo','tipo','tipoProcesso','origem','local'])||'').toUpperCase();
+  if(procRaw.includes('INTER')) next.processo='INTERNO'; else if(procRaw.includes('EXTER')) next.processo='EXTERNO'; else next.processo='';
+  next.observacoes=_parseObservacoesDeep(ficha);
+  const temps=_parseTemperaturasDeep(ficha);
   next.temperaturas={ entreCores:temps.entreCores||'', final:temps.final||'', calandra:temps.calandra||'', bobina:temps.bobina||'', verso:temps.verso||'' };
-  const parsed=_parseStations(ficha);
-  if(parsed){
-    next.stations=next.stations.map((s,i)=>{ const p=parsed[i]; if(!p) return s; const { _deltaCasa, _deltaMaq, ...rest }=p; return rest; });
-    const deltasArr=parsed.map(p=>{ const a=[p._deltaCasa,p._deltaMaq].filter(Boolean); return a.length?a.join(' / '):''; }).filter(Boolean);
-    const deltaCasaGeral=_pickDeep(ficha,'deltaCasaTinta','deltaCasa')||'';
-    const deltaMaqGeral=_pickDeep(ficha,'deltaMaquina','deltaMaq')||'';
+  const rawStations=_getStationsRaw(ficha);
+  if(rawStations){
+    next.stations=next.stations.map((s,i)=>{
+      const f=rawStations[i]||{}; if(typeof f==='string') return {...s,cor:f};
+      const lote=_findInStation(f, ['lote','lotetinta'])||'';
+      const deltaCasa=_findInStation(f, ['deltacasa','deltacasatinta'])||'';
+      const deltaMaq=_findInStation(f, ['deltamaquina','deltamaq'])||'';
+      return { numero:i+1, cor:_findInStation(f, ['cor','cornome'])||'', lote:lote, viscosidade:_findInStation(f, ['viscosidade','visc'])||'', secagem:_findInStation(f, ['secagem','seca','temposecagem'])||'', aniloxCodigo:_findInStation(f, ['aniloxcodigo','anilox','aniloxcod'])||'', aniloxLinhas:_findInStation(f, ['aniloxlinhas','linhas','lpi','lineatura'])||'', aniloxBcm:_findInStation(f, ['aniloxbcm','bcm'])||'', fitaDuplaFace:_findInStation(f, ['fitaduplaface','fita','duplaface','dupla'])||'', clicheEspessura:_findInStation(f, ['clicheespessura','cliche','espessura'])||'', clicheLinhas:_findInStation(f, ['clichelinhas','clicheLpi','linhascliche'])||'', _deltaCasa:deltaCasa, _deltaMaq:deltaMaq };
+    });
+    next.corFicha=next.stations.map(s=>s.cor).filter(Boolean).join(', ');
+    next.loteFicha=next.stations.map(s=>s.lote).filter(Boolean).join(', ');
+    next.viscosidadeFicha=next.stations.map(s=>s.viscosidade).filter(Boolean).join(', ');
+    const deltasArr=next.stations.map(s=>{ const a=[s._deltaCasa,s._deltaMaq].filter(Boolean); return a.length?a.join(' / '):''; }).filter(Boolean);
     if(deltasArr.length) next.deltas=deltasArr.join(' | ');
-    else if(deltaCasaGeral||deltaMaqGeral) next.deltas=[deltaCasaGeral?('Casa: '+deltaCasaGeral):'', deltaMaqGeral?('Maq: '+deltaMaqGeral):''].filter(Boolean).join(' / ');
-    else next.deltas=_pickDeep(ficha,'deltas','delta','deltaE')||'';
+    else next.deltas=_findFirst(ficha, ['deltas','delta','deltae'])||'';
+    next.stations=next.stations.map(({_deltaCasa,_deltaMaq,...rest})=>rest);
   } else {
-    next.stations[0].cor=next.corFicha; next.stations[0].lote=next.loteFicha; next.stations[0].viscosidade=next.viscosidadeFicha;
-    next.stations[0].secagem=_pickDeep(ficha,'secagem','seca')||''; next.stations[0].aniloxCodigo=_pickDeep(ficha,'aniloxCodigo','anilox')||''; next.stations[0].aniloxLinhas=_pickDeep(ficha,'aniloxLinhas','linhas')||''; next.stations[0].aniloxBcm=_pickDeep(ficha,'aniloxBcm','bcm')||''; next.stations[0].fitaDuplaFace=_pickDeep(ficha,'fitaDuplaFace','fita')||'';
-    next.deltas=_pickDeep(ficha,'deltas','delta','deltaE')||'';
+    next.corFicha=getFichaCor(ficha)==='—'?'':getFichaCor(ficha); next.loteFicha=getFichaLote(ficha)==='—'?'':getFichaLote(ficha); next.viscosidadeFicha=getFichaVisc(ficha);
+    next.deltas=_findFirst(ficha, ['deltas','delta','deltae'])||'';
   }
-  if(Array.isArray(ficha.tempoAcerto)&&ficha.tempoAcerto.length){ next.tempoAcerto=next.tempoAcerto.map((t,i)=>{ const f=ficha.tempoAcerto[i]||{}; return { inicio:_pick(f,'inicio','horaInicio')||t.inicio, termino:_pick(f,'termino','fim','horaFim')||t.termino, codMotivo:_pick(f,'codMotivo','codigo','motivo','cod')||t.codMotivo }; }); }
-  else { const ta=_pickDeep(ficha,'tempoAcerto','tempoDeAcerto'); if(ta) next.tempoAcerto[0].inicio=ta; const taj=_pickDeep(ficha,'tempoAjuste','tempoDeAjuste'); if(taj) next.tempoAcerto[0].termino=taj; }
-  state=next; renderRat(); renderFichasList(); document.getElementById('aba-rat').scrollIntoView({behavior:'smooth'}); showNotice('success','Ficha carregada com análise completa!');
+  if(Array.isArray(ficha.tempoAcerto)&&ficha.tempoAcerto.length){ next.tempoAcerto=next.tempoAcerto.map((t,i)=>{ const f=ficha.tempoAcerto[i]||{}; return { inicio:_findInStation(f, ['inicio','horainicio'])||t.inicio, termino:_findInStation(f, ['termino','fim','horafim'])||t.termino, codMotivo:_findInStation(f, ['codmotivo','codigo','motivo','cod'])||t.codMotivo }; }); }
+  state=next; renderRat(); renderFichasList(); document.getElementById('aba-rat').scrollIntoView({behavior:'smooth'}); showNotice('success','Ficha carregada! Se ainda faltar algo, clique em VER DADOS DA FICHA e me mande o print.');
 }
 function carregarRatSalvo(ratId,scroll=true){
   const rat=ratsList.find(r=>r.id===ratId); if(!rat) return; const base=initialState();
