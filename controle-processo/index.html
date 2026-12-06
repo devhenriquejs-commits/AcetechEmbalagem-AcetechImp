@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ACETECH EMBALAGENS — Controle de Processo e Inspeção - Impressão</title>
+<meta name="description" content="Planilha FR-032 Rev.09 de controle de processo, acompanhamento casa de tinta e inspeção de impressão (frente e verso A4 paisagem) para ACETECH Embalagens." />
+<meta property="og:title" content="ACETECH EMBALAGENS — Controle de Processo e Inspeção - Impressão" />
+<meta property="og:description" content="Planilha FR-032 Rev.09 de controle de processo, acompanhamento casa de tinta e inspeção de impressão (frente e verso A4 paisagem) para ACETECH Embalagens." />
+<meta property="og:type" content="website" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="intro-overlay" class="intro-overlay">
+<canvas id="intro-canvas" class="intro-canvas"></canvas>
+<div class="intro-scrim"></div>
+<div class="intro-content">
+<div class="intro-emblem">
+<img
+src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
+alt="ACETECH Embalagens"
+onerror="this.style.display='none';this.nextElementSibling.style.display='block';"
+/>
+<span class="intro-logo-fallback">ACETECH Embalagens</span>
+</div>
+<h1 class="intro-title">ACETECH <span>EMBALAGENS</span></h1>
+<div class="intro-divider"></div>
+<p class="intro-subtitle">CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</p>
+<div class="intro-action">
+<button type="button" class="intro-enter-btn" onclick="enterApp()">ENTRAR</button>
+</div>
+</div>
+</div>
+<header class="toolbar no-print">
+<div class="brand-lockup">
+<img
+class="brand-logo-img"
+src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
+alt="ACETECH Embalagens"
+onerror="this.style.display='none';document.getElementById('header-logo-fallback').style.display='inline-block';"
+/>
+<span id="header-logo-fallback" class="brand-logo-fallback">ACETECH Embalagens</span>
+<div>
+<strong>CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</strong>
+<span>ACETECH Embalagens · FR-032 REV.09 · CONTROLE DE PROCESSO E INSPEÇÃO</span>
+</div>
+</div>
+<div class="toolbar-actions">
+<a href="../index.html" class="btn btn-outline btn-menu-back">← VOLTAR AO PORTAL</a>
+<button type="button" id="btn-salvar-ficha" class="btn btn-green" onclick="salvarFichaFirestore()">💾 SALVAR FICHA</button>
+<button type="button" class="btn btn-blue" onclick="savePdfSheet()">Salvar PDF / Imprimir</button>
+<button type="button" class="btn btn-outline" onclick="printSheet('front')">Imprimir Frente</button>
+<button type="button" class="btn btn-outline" onclick="printSheet('back')">Imprimir Verso</button>
+<button type="button" id="export-pdf-btn" class="btn btn-outline" onclick="exportSavedPdf()">Exportar PDF Salvo</button>
+<button type="button" id="theme-btn" class="btn btn-outline" onclick="toggleDarkMode()">Modo Noturno</button>
+<button type="button" class="btn btn-outline" onclick="clearAllSheet()">Limpar Planilha</button>
+</div>
+</header>
+<main class="layout">
+<div class="sheets-stack">
+<div class="print-page print-page-front">
+<section class="sheet sheet-front">
+<div class="doc-header-table front-doc-header">
+<div class="doc-logo-cell">
+<svg class="acetech-logo-svg" viewBox="0 0 210 48" xmlns="http://www.w3.org/2000/svg" aria-label="ACETECH EMBALAGENS">
+<path d="M8 40L26 8L34 22L22 40H8Z" fill="#B91C1C" />
+<path d="M26 8L44 40H32L24 25L26 8Z" fill="#DC2626" />
+<path d="M5 35C18 28 31 28 46 35C32 32 19 32 5 35Z" fill="#0F172A" />
+<text x="52" y="29" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-style="italic" font-size="22" letter-spacing="0.5" fill="#0F172A">ACETECH</text>
+<text x="115" y="40" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="8.5" letter-spacing="2.2" fill="#334155">EMBALAGENS</text>
+</svg>
+</div>
+<div class="doc-title-cell">
+<h2>CONTROLE DE ACOMPANHAMENTO CASA DE TINTA E OPERACIONAL</h2>
+<div id="head-summary" class="head-summary no-print"></div>
+</div>
+<div class="doc-code-cell">
+<strong>FR-032</strong>
+<span>Pág 2/2</span>
+</div>
+</div>
+<div class="grid-header">
+<div>
+<label for="cliente">Cliente:</label>
+<input id="cliente" placeholder="Nome do cliente" oninput="syncAll()" />
+</div>
+<div>
+<label for="data">Data:</label>
+<input id="data" type="date" oninput="syncAll()" />
+</div>
+<div>
+<label for="produto">Produto:</label>
+<input id="produto" placeholder="Nome do produto" oninput="syncAll()" />
+</div>
+<div>
+<label for="op">O.P:</label>
+<input id="op" placeholder="Nº da OP" oninput="syncAll()" />
+</div>
+</div>
+<div class="front-turno-row">
+<div>
+<label for="turno">Turno:</label>
+<select id="turno" onchange="syncAll()">
+<option value="1º Turno">1º Turno</option>
+<option value="2º Turno">2º Turno</option>
+<option value="3º Turno">3º Turno</option>
+<option value="Geral">Geral</option>
+</select>
+</div>
+<div class="front-impressora-box">
+<label for="maquina">Impressora:</label>
+<div class="impressora-controls">
+<select id="maquina" class="no-print" onchange="syncAll()">
+<option value="Comexi 01 Grandes Formatos">Comexi Grandes Formatos</option>
+<option value="Comexi 02 Imp">Comexi</option>
+</select>
+<div class="impressora-checks">
+<button type="button" id="f-maq-gf" class="inline-check-btn" onclick="selectMaquina('Comexi 01 Grandes Formatos')">[ ] COMEXI GRANDES FORMATOS</button>
+<button type="button" id="f-maq-02" class="inline-check-btn" onclick="selectMaquina('Comexi 02 Imp')">[ ] COMEXI</button>
+</div>
+</div>
+</div>
+</div>
+<div class="front-lote-row no-print">
+<div>
+<label for="select-lote">Lote da Tinta (Tempo Real):</label>
+<select id="select-lote" onchange="onSelectLoteChange(this)">
+<option value="">Carregando lotes em tempo real...</option>
+</select>
+</div>
+<button type="button" class="btn btn-blue" style="height:26px;padding:0 10px;font-size:10.5px;" onclick="aplicarLoteSelecionadoNaEstacao()">+ Aplicar no Bico Ativo</button>
+</div>
+<table class="front-ink-table">
+<thead>
+<tr>
+<th rowspan="2" style="width:4%;text-align:center;">Nº</th>
+<th rowspan="2" style="width:9.5%;">COR</th>
+<th rowspan="2" style="width:9.5%;">FORNECEDOR</th>
+<th rowspan="2" style="width:22%;">LOTE TINTA</th>
+<th rowspan="2" style="width:6.5%;text-align:center;">DELTA CASA TINTA</th>
+<th rowspan="2" style="width:6.5%;text-align:center;">DELTA MÁQUINA</th>
+<th rowspan="2" style="width:6.5%;text-align:center;">VISCOSIDADE</th>
+<th rowspan="2" style="width:6.5%;text-align:center;">SECAGEM</th>
+<th colspan="4" style="width:26%;text-align:center;">REPOSIÇÃO</th>
+<th rowspan="2" class="no-print" style="width:3%;text-align:center;">×</th>
+</tr>
+<tr>
+<th style="width:6.5%;text-align:center;">VISCOSIDADE</th>
+<th style="width:6.5%;text-align:center;">SECAGEM</th>
+<th style="width:6.5%;text-align:center;">VISCOSIDADE</th>
+<th style="width:6.5%;text-align:center;">SECAGEM</th>
+</tr>
+</thead>
+<tbody id="main-rows"></tbody>
+</table>
+<div class="timing-box">
+<div class="grid-2">
+<div class="timing-card">
+<div class="section-subtitle">Tempo de Acerto</div>
+<div class="timing-row-split">
+<input id="acerto-min" placeholder="Tempo (min)" />
+<input id="acerto-cores" placeholder="Cores / Observação do acerto" />
+</div>
+</div>
+<div class="timing-card">
+<div class="section-subtitle">Tempo de Ajuste</div>
+<div class="timing-row-split">
+<input id="ajuste-min" placeholder="Tempo (min)" />
+<input id="ajuste-cores" placeholder="Cores / Observação do ajuste" />
+</div>
+</div>
+</div>
+</div>
+<div class="footer-grid">
+<div class="sign-box">
+<input id="colorista" style="border:none;border-bottom:1px solid #64748b;border-radius:0;background:transparent;text-align:center;height:18px;padding:0;" />
+<span>Colorista</span>
+</div>
+<div>
+<label for="obs">Observações</label>
+<input id="obs" />
+</div>
+<div class="sign-box">
+<div class="sign-line"></div>
+<span>Líder / Responsável</span>
+</div>
+</div>
+<table class="iso-footer-table">
+<thead>
+<tr>
+<th style="width:21%;">Elaborado por:</th>
+<th style="width:19%;">Revisado por:</th>
+<th style="width:23%;">Aprovado por:</th>
+<th style="width:13%;">Data de emissão:</th>
+<th style="width:13%;">Data de revisão:</th>
+<th style="width:11%;">Revisão:</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Henrique Pereira Lima</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+<td>&nbsp;</td>
+</tr>
+</tbody>
+</table>
+<div class="credit-bar no-print">
+<span>ACETECH EMBALAGENS · FR-032 Rev.09</span>
+<span id="dev-credit-trigger" onclick="registerDevCodeTap()">Desenvolvido por Henrique Pereira Lima</span>
+</div>
+</section>
+</div>
+<div class="print-page print-page-back">
+<section class="sheet sheet-back">
+<div class="doc-header-table verso-doc-header">
+<div class="doc-logo-cell">
+<svg class="acetech-logo-svg" viewBox="0 0 210 48" xmlns="http://www.w3.org/2000/svg" aria-label="ACETECH EMBALAGENS">
+<path d="M8 40L26 8L34 22L22 40H8Z" fill="#7F1D1D" />
+<path d="M26 8L44 40H32L24 25L26 8Z" fill="#991B1B" />
+<path d="M5 35C18 28 31 28 46 35C32 32 19 32 5 35Z" fill="#333333" />
+<text x="52" y="29" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-style="italic" font-size="22" letter-spacing="0.5" fill="#333333">ACETECH</text>
+<text x="115" y="40" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="8.5" letter-spacing="2.2" fill="#444444">EMBALAGENS</text>
+</svg>
+</div>
+<div class="doc-title-cell">
+<h2>CONTROLE DE PROCESSO E INSPEÇÃO - IMPRESSÃO</h2>
+</div>
+<div class="doc-code-cell">
+<strong>FR-032</strong>
+<span>Pág 1/2</span>
+</div>
+</div>
+<table class="verso-meta-table">
+<tbody>
+<tr>
+<td style="width:13%;"><strong>O.P:</strong> <span id="v-op"></span></td>
+<td style="width:29%;"><strong>CLIENTE:</strong> <span id="v-cliente"></span></td>
+<td style="width:29%;"><strong>ITEM :</strong> <span id="v-produto"></span></td>
+<td style="width:29%;" class="verso-operador-cell"><div class="verso-operador-wrap"><strong>OPERADOR:</strong> <input id="v-operador" placeholder="Nome do operador" /></div></td>
+</tr>
+<tr>
+<td colspan="2" class="verso-maq-row">
+<button type="button" id="v-maq-gf" class="inline-check-btn" onclick="selectMaquina('Comexi 01 Grandes Formatos')">[ ] COMEXI GRANDES FORMATOS</button>
+<button type="button" id="v-maq-02" class="inline-check-btn" onclick="selectMaquina('Comexi 02 Imp')">[ ] COMEXI</button>
+</td>
+<td colspan="2" class="verso-imp-row">
+<strong>IMPRESSÃO:</strong>
+<button type="button" id="btn-imp-int" class="inline-check-btn" onclick="toggleImpressao('INTERNA')">INTERNA [ ]</button>
+<button type="button" id="btn-imp-ext" class="inline-check-btn" onclick="toggleImpressao('EXTERNA')">EXTERNA [ ]</button>
+</td>
+</tr>
+</tbody>
+</table>
+<table class="verso-process-table">
+<colgroup>
+<col style="width:5%;" />
+<col style="width:16%;" />
+<col style="width:11%;" />
+<col style="width:11%;" />
+<col style="width:11%;" />
+<col style="width:9%;" />
+<col style="width:9%;" />
+<col style="width:13%;" />
+<col style="width:15%;" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align:center;">POSIÇÃO</th>
+<th>COR</th>
+<th>ANILOX</th>
+<th>DUPLA FACE</th>
+<th style="text-align:center;">DENSIDADE DELTA E</th>
+<th style="text-align:center;">VISCOSIDADE</th>
+<th style="text-align:center;">SECAGEM</th>
+<th style="text-align:center;">TEMPERATURA</th>
+<th style="text-align:center;">VALOR ENCONTRADO</th>
+</tr>
+</thead>
+<tbody id="verso-process-rows"></tbody>
+</table>
+<table class="verso-inspection">
+<colgroup>
+<col style="width:2.5%;" />
+<col style="width:15.5%;" />
+<col style="width:7%;" />
+<col style="width:7%;" />
+<col style="width:8.5%;" />
+<col style="width:8.5%;" />
+<col style="width:8.5%;" />
+<col style="width:8.5%;" />
+<col style="width:8.5%;" />
+<col style="width:8.5%;" />
+<col style="width:8.5%;" />
+<col style="width:8.5%;" />
+</colgroup>
+<thead id="verso-inspection-head"></thead>
+<tbody id="verso-inspection-rows"></tbody>
+</table>
+<table class="verso-aprovacao">
+<colgroup>
+<col style="width:32%;" />
+<col style="width:8.5%;" />
+<col style="width:8.5%;" />
+<col style="width:8.5%;" />
+<col style="width:8.5%;" />
+<col style="width:8.5%;" />
+<col style="width:8.5%;" />
+<col style="width:8.5%;" />
+<col style="width:8.5%;" />
+</colgroup>
+<tbody id="verso-aprovacao-rows"></tbody>
+</table>
+</section>
+</div>
+<!-- LISTA DE FICHAS JÁ SALVAS NO FIRESTORE (TEMPO REAL) -->
+<section class="saved-fichas-card no-print">
+<div class="saved-fichas-head">
+<div>
+<div class="saved-fichas-title">Fichas Salvas (Tempo Real — Performance &amp; RAT)</div>
+<div class="saved-fichas-sub">Sincronizado automaticamente com Firestore (<code>fichas_controle</code>).</div>
+</div>
+<div style="display:flex;gap:6px;align-items:center;">
+<span id="ficha-atual-badge" style="font-size:10.5px;color:#475569;"></span>
+<button type="button" class="btn btn-outline" onclick="novaFicha()">+ Nova Ficha</button>
+</div>
+</div>
+<div style="overflow-x:auto;">
+<table class="saved-fichas-table">
+<thead>
+<tr>
+<th style="width:16%;">Data</th>
+<th style="width:18%;">Cor</th>
+<th style="width:24%;">Lote</th>
+<th style="width:18%;">Operador</th>
+<th style="width:13%;text-align:center;">Status</th>
+<th style="width:11%;text-align:center;">Ação</th>
+</tr>
+</thead>
+<tbody id="saved-fichas-tbody">
+<tr>
+<td colspan="6" style="text-align:center;color:#64748b;padding:12px;">Conectando ao Firestore...</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+<aside class="panel no-print">
+<div class="panel-head">
+<div>
+<div class="panel-title">Painel de Tintas e Lotes</div>
+<p class="panel-desc">Lotes atualizados em tempo real via Firestore. Selecione o bico e clique na tinta para adicionar.</p>
+</div>
+</div>
+<div id="gmail-box" class="gmail-box"></div>
+<div id="report-success-banner" class="report-banner" style="display:none;"></div>
+<div id="lot-bulk-bar" class="lot-bulk-bar" style="display:none;"></div>
+<div id="add-ink-bar" class="lot-bulk-bar" style="display:none;"></div>
+<div class="quick-print-box">
+<div class="quick-print-label">Ações Rápidas</div>
+<div class="quick-print-grid">
+<button type="button" class="btn btn-outline" onclick="applyCmyk('CROMIAS LM')">CMYK Anjo LM</button>
+<button type="button" class="btn btn-outline" onclick="applyCmyk('WIKOFF')">CMYK Wikoff</button>
+<button type="button" id="edit-lots-btn" class="btn btn-outline" onclick="toggleLotEditMode()">Alterar Lotes</button>
+<button type="button" class="btn btn-outline" onclick="toggleAddInkForm()">+ Nova Tinta</button>
+</div>
+</div>
+<label>Bico / Estação Ativa</label>
+<div id="station-buttons" class="st-grid"></div>
+<input id="ink-search" placeholder="Buscar tinta, lote ou fornecedor..." oninput="renderCatalog()" />
+<div id="cat-filters" class="cat-filter-grid"></div>
+<div id="cat-count" class="cat-count"></div>
+<div id="ink-catalog" class="ink-grid"></div>
+</aside>
+</main>
+<div id="lot-confirm-modal" class="code-modal-backdrop no-print" style="display:none;">
+<div class="code-modal-card">
+<div class="code-modal-head">
+<strong>Confirmar Alteração de Lotes (Firestore)</strong>
+<button type="button" class="btn btn-outline" onclick="closeLotConfirmModal()">Fechar</button>
+</div>
+<div id="lot-confirm-details"></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;">
+<button type="button" class="btn btn-outline" onclick="closeLotConfirmModal()">Cancelar</button>
+<button type="button" id="confirm-send-gmail-btn" class="btn btn-blue" onclick="confirmAndSaveLotesFirestore()">Confirmar e Salvar no Firestore</button>
+</div>
+</div>
+</div>
+<div id="pdf-preview-modal" class="code-modal-backdrop no-print" style="display:none;">
+<div class="code-modal-card" style="width:min(1020px,100%);">
+<div class="code-modal-head">
+<strong id="pdf-preview-title">Visualizar PDF da Ficha</strong>
+<div style="display:flex;gap:6px;">
+<button type="button" id="pdf-download-btn" class="btn btn-blue">Baixar PDF</button>
+<button type="button" class="btn btn-outline" onclick="closePdfPreviewModal()">Fechar</button>
+</div>
+</div>
+<iframe id="pdf-preview-frame" style="width:100%;height:72vh;border:1px solid #cbd5e1;border-radius:4px;background:#f8fafc;"></iframe>
+</div>
+</div>
+<div id="code-modal" class="code-modal-backdrop no-print" style="display:none;">
+<div class="code-modal-card">
+<div class="code-modal-head">
+<strong>Copiar Código Atualizado</strong>
+<button type="button" class="btn btn-outline" onclick="closeCodeModal()">Fechar</button>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:6px;">
+<button type="button" id="copy-code-action-btn" class="btn btn-blue" onclick="copyCurrentSourceCode()">Copiar HTML Completo</button>
+</div>
+<textarea id="code-modal-textarea" class="code-modal-textarea" readonly></textarea>
+</div>
+</div>
+<div id="msg-envio-relatorio" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:9999;display:none"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="../firebase-config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
