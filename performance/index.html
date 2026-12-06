@@ -9,15 +9,11 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 </head>
 <body>
-
 <header>
   <div class="header-brand">
     <img src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="ACETECH Embalagens" class="header-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';" />
     <span class="header-logo-fallback">ACETECH Embalagens</span>
-    <div>
-      <h1>CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</h1>
-      <p>ACETECH Embalagens • Performance em Tempo Real • Sistema desenvolvido por Henrique Pereira Lima</p>
-    </div>
+    <div><h1>CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</h1><p>ACETECH Embalagens • Performance em Tempo Real • Desenvolvido por Henrique Pereira Lima - Colorista</p></div>
   </div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;">
     <a href="../index.html" class="btn">← VOLTAR AO PORTAL</a>
@@ -27,7 +23,6 @@
     <button type="button" class="btn btn-blue" onclick="baixarBackupDoDia()">💾 BAIXAR BACKUP DO DIA</button>
   </div>
 </header>
-
 <nav class="nav">
   <button type="button" class="nav-tab active" data-tab="overview" onclick="switchTab('overview')">Visão Geral</button>
   <button type="button" class="nav-tab" data-tab="turnos" onclick="switchTab('turnos')">Turnos</button>
@@ -35,7 +30,6 @@
   <button type="button" class="nav-tab" data-tab="coloristas" onclick="switchTab('coloristas')">Coloristas</button>
   <button type="button" class="nav-tab" data-tab="mensal" onclick="switchTab('mensal')">Mensal / Período</button>
 </nav>
-
 <div class="container">
   <div class="filters no-print">
     <input id="filter-search" placeholder="🔍 Buscar Cor, Lote, OP, Colorista..." oninput="renderApp()">
@@ -45,57 +39,22 @@
     <select id="filter-status" onchange="renderApp()"><option value="TODOS">Todos os Status</option><option value="aprovado">Aprovado</option><option value="reprovado">Reprovado</option><option value="pendente">Pendente</option></select>
     <select id="filter-mes" onchange="renderApp()"><option value="TODOS">Todos os Meses</option></select>
   </div>
-
-  <div style="font-size:12px;color:var(--muted);margin-bottom:12px;" class="no-print">Regra: <b>Delta &lt; 3 = OK</b> | <b>Delta ≥ 3 = ALTO</b> | <b>Acerto de cor até 30 min = OK</b> | <b>Acima de 30 min = DEMOROU</b></div>
-
+  <div style="font-size:12px;color:var(--muted);margin-bottom:12px;" class="no-print">Regra: <b>Delta Casa &lt; 3 = OK</b> | <b>Delta Casa ≥ 3 = ALTO</b> | <b>Delta Máquina &lt; 3 = OK</b> | <b>Delta Máquina ≥ 3 = ALTO</b> | <b>Acerto até 30 min = OK</b> | <b>Acima de 30 min = DEMOROU</b> | Delta Casa sem marcação = <b>3.0</b></div>
   <div id="status-feedback" class="feedback-banner"></div>
-
   <div id="tab-overview" class="tab-panel active"></div>
   <div id="tab-turnos" class="tab-panel"></div>
   <div id="tab-estacoes" class="tab-panel"></div>
   <div id="tab-coloristas" class="tab-panel"></div>
   <div id="tab-mensal" class="tab-panel"></div>
 </div>
-
-<!-- AREA DE IMPRESSAO DO PROCESSO COMPLETO COM GRAFICO COMO IMAGEM -->
 <div id="print-processo-area"></div>
-
-<!-- MODAL VISUALIZADOR DE PDF -->
-<div id="modal-pdf-viewer" class="modal">
-  <div class="modal-box">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-      <h3 id="pdf-modal-title" style="margin:0;">Visualização de PDF</h3>
-      <div style="display:flex;gap:8px;">
-        <button type="button" class="btn btn-blue" id="pdf-modal-download-btn">⬇️ Baixar PDF</button>
-        <button type="button" class="btn" onclick="fecharModalPdf()">✕ Fechar</button>
-      </div>
-    </div>
-    <iframe id="pdf-modal-frame" title="Visualizador de PDF" style="width:100%;height:72vh;border:1px solid var(--border);border-radius:8px;background:#fff;"></iframe>
-  </div>
-</div>
-
+<!-- MODAL VER FICHA IGUAL RAT / PDF -->
+<div id="modal-ficha" class="modal"><div class="modal-box" style="width:min(920px,100%);"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;"><h3 id="ficha-modal-title" style="margin:0;">Ficha</h3><div style="display:flex;gap:8px;"><button type="button" class="btn btn-blue" onclick="imprimirFichaModal()">🖨️ Imprimir Ficha</button><button type="button" class="btn" onclick="fecharModalFicha()">✕ Fechar</button></div></div><div id="ficha-modal-body"></div></div></div>
+<!-- MODAL PDF -->
+<div id="modal-pdf-viewer" class="modal"><div class="modal-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;"><h3 id="pdf-modal-title" style="margin:0;">Visualização de PDF</h3><div style="display:flex;gap:8px;"><button type="button" class="btn btn-blue" id="pdf-modal-download-btn">⬇️ Baixar PDF</button><button type="button" class="btn" onclick="fecharModalPdf()">✕ Fechar</button></div></div><iframe id="pdf-modal-frame" title="Visualizador de PDF" style="width:100%;height:72vh;border:1px solid var(--border);border-radius:8px;background:#fff;"></iframe></div></div>
 <!-- MODAL TUTORIAL -->
-<div id="tutorial-modal" class="modal">
-  <div class="modal-box" style="width:min(640px,100%);">
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;">Como usar</h3><button type="button" class="btn" onclick="closeTutorialModal()">✕</button></div>
-    <p style="line-height:1.6;">
-      <b>1. Tempo Real:</b> Todas as fichas salvas no Controle de Processo aparecem automaticamente aqui sem precisar atualizar a página.<br>
-      <b>2. Deltas:</b> Delta &lt; 3 é marcado em verde como <b>OK</b>; Delta ≥ 3 é marcado em vermelho como <b>ALTO</b>.<br>
-      <b>3. Acerto de cor:</b> Até 30 min é <b>OK</b>, acima de 30 min é <b>DEMOROU</b>.<br>
-      <b>4. Análise do Líder:</b> Preencha a observação do líder e clique em <b>APROVAR</b> ou <b>REPROVAR</b> para atualizar a ficha diretamente no banco.<br>
-      <b>5. PDF Salvo:</b> Clique em <b>VER PDF</b> ou <b>BAIXAR PDF</b>. O PDF é salvo no banco para que possa ser revisto dias depois pelo botão <b>REVER PDF SALVO</b>.<br>
-      <b>6. Apagar:</b> Clique em <b>APAGAR</b> na ficha para remover ela da Performance.<br>
-      <b>7. Mensal:</b> Vá em <b>Mensal / Período</b>, escolha o período e clique em <b>Imprimir do Período</b> para imprimir o gráfico dos turnos.<br>
-      <b>8. Imprimir Processo Completo:</b> Clique no botão no topo para imprimir todo o processo com KPIs, totais e gráficos como imagem.<br>
-      <b>9. Backup:</b> Clique em <b>BAIXAR BACKUP DO DIA</b> para exportar um JSON com todas as fichas registradas hoje.
-    </p>
-    <button type="button" class="btn btn-blue" onclick="closeTutorialModal()">Entendi</button>
-  </div>
-</div>
-
-<!-- SANDBOX OCULTO PARA RENDERIZAÇÃO DO PDF VIA HTML2CANVAS + JSPDF -->
+<div id="tutorial-modal" class="modal"><div class="modal-box" style="width:min(640px,100%);"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;">Como usar</h3><button type="button" class="btn" onclick="closeTutorialModal()">✕</button></div><p style="line-height:1.6;"><b>1.</b> Fichas do Controle aparecem aqui em tempo real.<br><b>2.</b> Delta Casa = saiu da casa de tintas. Sem marcação = 3.0. Delta Máquina = chegou na máquina.<br><b>3.</b> Na Visão Geral clique em <b>VER FICHA</b> para ver estação, tinta e lote igual o RAT.<br><b>4.</b> Alertas só aparecem quando Delta Casa ou Delta Máquina passam de 3.0.<br><b>5.</b> Use o filtro de Turno para ver tudo por turno.<br><b>6.</b> Botão <b>IMPRIMIR PROCESSO COMPLETO</b> imprime tudo com logo e campo de aprovação.</p><button type="button" class="btn btn-blue" onclick="closeTutorialModal()">Entendi</button></div></div>
 <div id="pdf-render-sandbox"></div>
-
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <script src="../firebase-config.js"></script>
