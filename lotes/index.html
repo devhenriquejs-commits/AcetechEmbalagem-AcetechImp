@@ -28,12 +28,15 @@
     .page-title-block { max-width: 720px; }
     .page-title { font-size: clamp(1.55rem, 2.4vw, 2.05rem); font-weight: 800; color: var(--acetech-navy); letter-spacing: -0.02em; line-height: 1.15; }
     .page-subtitle { margin: 8px 0 0; font-size: 15px; color: var(--text-muted); font-weight: 500; }
-    .search-toolbar { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 400px; }
+    .search-toolbar { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 560px; }
     .search-input-wrap { position: relative; flex: 1; }
     .search-input { width: 100%; height: 44px; padding: 0 38px 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background-color: #fff; font-size: 14px; color: var(--text-body); }
     .search-input:focus { outline: none; border-color: var(--acetech-navy); box-shadow: 0 0 0 3px rgba(15,42,68,0.12); }
     .btn-clear-search { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: none; background: #e2e8f0; color: #334155; width: 24px; height: 24px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; display: none; align-items: center; justify-content: center; }
     .btn-clear-search.visible { display: inline-flex; }
+    /* BOTAO NOVO - SO ADICIONADO, NADA MAIS MEXIDO */
+    .btn-print-lotes { height: 44px; padding: 0 16px; border: none; border-radius: 10px; background-color: var(--acetech-navy); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-print-lotes:hover { background-color: var(--acetech-navy-hover); }
     .summary-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; font-size: 13.5px; color: var(--text-muted); }
     .summary-stats { display: flex; align-items: center; gap: 10px; }
     .summary-divider { color: #cbd5e1; }
@@ -85,8 +88,34 @@
     .modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
     .btn-modal-cancel { height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border-strong); background-color: #fff; color: var(--text-body); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
     .btn-modal-confirm { height: 38px; padding: 0 16px; border-radius: 8px; border: none; background-color: #dc2626; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+    /* AREA DE IMPRESSAO - SO APARECE NA IMPRESSAO */
+    #print-lotes-area { display: none; }
     @media (max-width: 1120px) { .groups-grid { grid-template-columns: 1fr; } .header-inner { grid-template-columns: 1fr auto; row-gap: 10px; } .header-center { grid-column: 1 / -1; order: 3; text-align: left; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.14); font-size: 12px; } }
-    @media (max-width: 640px) { .main-container { padding: 22px 14px 44px; } .header-inner { padding: 12px 14px; } .brand-name { font-size: 15px; } .add-form { grid-template-columns: 1fr; padding: 14px 16px; } .group-card-header { padding: 16px; } .toast-container { left: 14px; right: 14px; bottom: 14px; } .toast { max-width: none; } }
+    @media (max-width: 640px) { .main-container { padding: 22px 14px 44px; } .header-inner { padding: 12px 14px; } .brand-name { font-size: 15px; } .add-form { grid-template-columns: 1fr; padding: 14px 16px; } .group-card-header { padding: 16px; } .toast-container { left: 14px; right: 14px; bottom: 14px; } .toast { max-width: none; } .search-toolbar { max-width: none; flex-wrap: wrap; } .btn-print-lotes { width: 100%; justify-content: center; } }
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #fff !important; font-size: 10px; }
+      header, main, .toast-container, .modal-backdrop { display: none !important; }
+      #print-lotes-area { display: block !important; padding: 0; color: #000; font-family: 'DM Sans', Arial, sans-serif; }
+      #print-lotes-area * { color: #000 !important; background: #fff !important; border-color: #000 !important; box-shadow: none !important; }
+      #print-lotes-area .print-header { display: flex; gap: 10px; align-items: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 8px; }
+      #print-lotes-area .print-header img { height: 36px; padding: 2px; border: 1px solid #000; }
+      #print-lotes-area .print-header b { font-size: 15px; }
+      #print-lotes-area .print-header span { font-size: 10px; color: #333 !important; }
+      #print-lotes-area .print-meta { font-size: 10px; margin-left: auto; text-align: right; }
+      #print-lotes-area .print-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+      #print-lotes-area .print-group { border: 1px solid #000; border-radius: 6px; overflow: hidden; break-inside: avoid; }
+      #print-lotes-area .print-group h3 { font-size: 11px; margin: 0; padding: 5px 7px; border-bottom: 1px solid #000; background: #eee !important; text-align: center; letter-spacing: .04em; }
+      #print-lotes-area .print-group table { width: 100%; border-collapse: collapse; font-size: 10px; }
+      #print-lotes-area .print-group th { border-bottom: 1px solid #000; padding: 3px 5px; text-align: left; font-size: 8.5px; text-transform: uppercase; }
+      #print-lotes-area .print-group td { border-bottom: 1px solid #ddd; padding: 2.5px 5px; }
+      #print-lotes-area .print-group td:last-child { text-align: right; font-weight: 700; font-family: monospace; }
+      #print-lotes-area .print-group tr:last-child td { border-bottom: none; }
+      #print-lotes-area .print-footer { margin-top: 8px; border-top: 1px solid #000; padding-top: 5px; font-size: 9px; text-align: center; }
+      #print-lotes-area .print-sign { margin-top: 8px; display: flex; gap: 16px; font-size: 10px; }
+      #print-lotes-area .print-sign div { flex: 1; border-bottom: 1px solid #000; padding-bottom: 14px; }
+    }
   </style>
 </head>
 <body>
@@ -114,6 +143,7 @@
           <input type="text" id="searchInput" class="search-input" placeholder="🔍 Pesquisar por cor ou lote..." aria-label="Pesquisar por cor ou lote" autocomplete="off" />
           <button type="button" id="clearSearchBtn" class="btn-clear-search" aria-label="Limpar pesquisa" title="Limpar pesquisa">×</button>
         </div>
+        <button type="button" id="printLotesBtn" class="btn-print-lotes" onclick="imprimirLotes()">🖨️ IMPRIMIR LOTES</button>
       </div>
     </section>
     <div class="summary-bar">
@@ -123,6 +153,7 @@
     <div id="statusBanner" class="status-banner" role="alert"></div>
     <section id="groupsGrid" class="groups-grid" aria-label="Grupos de lotes de tintas"></section>
   </main>
+  <div id="print-lotes-area"></div>
   <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
     <div class="modal-box">
       <h2 id="deleteModalTitle" class="modal-title">Confirmar exclusão</h2>
@@ -227,6 +258,26 @@
       function normalizeText(value) { return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
       function slugify(value) { return normalizeText(value).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, ''); }
       function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+      // FUNCAO NOVA - SO ADICIONADA, NADA MAIS MEXIDO
+      window.imprimirLotes = function () {
+        const area = document.getElementById('print-lotes-area');
+        const dataStr = new Date().toLocaleString('pt-BR');
+        const total = allLotes.length;
+        let groupsHtml = '';
+        GRUPOS_CONFIG.forEach(function (g) {
+          const items = allLotes.filter(function (it) { return it.grupo === g.nome; }).sort(function (a, b) {
+            const oa = typeof a.ordem === 'number' ? a.ordem : 9999;
+            const ob = typeof b.ordem === 'number' ? b.ordem : 9999;
+            if (oa !== ob) return oa - ob;
+            return String(a.cor || '').localeCompare(String(b.cor || ''), 'pt-BR');
+          });
+          const rows = items.length ? items.map(function (it) { return '<tr><td>' + escapeHtml(it.cor) + '</td><td>' + escapeHtml(it.numeroLote) + '</td></tr>'; }).join('') : '<tr><td colspan="2" style="text-align:center;">Sem lotes</td></tr>';
+          groupsHtml += '<div class="print-group"><h3>' + escapeHtml(g.nome) + ' — ' + items.length + ' cores</h3><table><thead><tr><th>COR</th><th style="text-align:right;">Nº DO LOTE</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+        });
+        area.innerHTML = '<div class="print-header"><img src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" /><div><b>ACETECH EMBALAGENS</b><br><span>CASA DE TINTAS • LOTES DE TINTAS - PAINEL MESTRE</span></div><div class="print-meta">' + escapeHtml(dataStr) + '<br>' + total + ' lotes • 5 grupos</div></div><div class="print-grid">' + groupsHtml + '</div><div class="print-sign"><div>Conferido por: ___________________</div><div>Data: ___/___/___</div><div>Assinatura: ___________________</div></div><div class="print-footer">Desenvolvido por Henrique Pereira Lima - Colorista • Alterou aqui, altera em todos os setores automaticamente</div>';
+        window.print();
+      };
+      document.getElementById('printLotesBtn').addEventListener('click', function () { window.imprimirLotes(); });
       async function seedInitialLotesIfEmpty() {
         if (!firestoreDb || seedInProgress) return;
         seedInProgress = true;
