@@ -594,7 +594,6 @@ function renderRatsList() {
       '<button type="button" class="mini-btn mini-btn-outline" onclick="carregarRatSalvo(\'' + esc(r.id) + '\',true)">ABRIR</button>' +
       '<button type="button" class="mini-btn mini-btn-green" onclick="baixarPdfDoRat(\'' + esc(r.id) + '\')">BAIXAR PDF</button>' +
       '<button type="button" class="mini-btn mini-btn-yellow" onclick="imprimirRat(\'' + esc(r.id) + '\')">IMPRIMIR</button>' +
-      '<button type="button" class="mini-btn mini-btn-red" onclick="excluirRat(\'' + esc(r.id) + '\')">EXCLUIR</button>' +
       '</div></td></tr>'
     );
   }).join('');
@@ -605,7 +604,8 @@ async function imprimirRat(ratId) { carregarRatSalvo(ratId, true); setTimeout(()
 
 async function excluirRat(ratId) {
   if (!db) return;
-  if (!confirm('Excluir esta RAT? A ficha original NÃO será apagada.')) return;
+
+  
   try {
     const rat = ratsList.find((r) => r.id === ratId);
     const fid = rat ? rat.fichaId : null;
