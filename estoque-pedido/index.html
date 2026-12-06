@@ -1,1 +1,61 @@
-
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ACETECH - Pedido de Tintas</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f1f5f9;color:#0f172a}
+.top{background:#fff;border-bottom:1px solid #e2e8f0;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;position:sticky;top:0;z-index:10;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.brand{display:flex;align-items:center;gap:12px}.brand img{height:42px;background:#fff;border-radius:6px;padding:2px}.brand b{font-size:18px;letter-spacing:.08em}.brand span{display:block;font-size:10px;letter-spacing:.2em;color:#64748b;font-weight:700}
+.btn{border:none;padding:10px 16px;border-radius:999px;font-weight:800;cursor:pointer;font-size:13px}.btn-blue{background:#1d4ed8;color:#fff}.btn-green{background:#16a34a;color:#fff}.btn-outline{background:#fff;border:1px solid #cbd5e1}
+.wrap{max-width:1000px;margin:18px auto;padding:0 14px}.cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px}.card{background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:14px;box-shadow:0 4px 14px rgba(0,0,0,.04)}.card small{color:#64748b;font-weight:700;letter-spacing:.1em}.card b{font-size:26px;display:block;margin-top:4px}
+.group{background:#fff;border:1px solid #e2e8f0;border-radius:14px;overflow:hidden;margin-bottom:14px;box-shadow:0 4px 14px rgba(0,0,0,.04)}.group h2{margin:0;padding:13px 16px;font-size:14px;letter-spacing:.08em}.g-lm h2{background:#eff6ff;color:#1e40af}.g-gl h2{background:#f0fdf4;color:#166534}.g-wk h2{background:#fefce8;color:#854d0e}
+table{width:100%;border-collapse:collapse}th{font-size:11px;text-align:left;color:#64748b;padding:10px 12px;border-top:1px solid #e2e8f0}td{padding:9px 12px;border-top:1px solid #f1f5f9;font-size:14px}td:nth-child(2),td:nth-child(3),td:nth-child(4),td:nth-child(5){text-align:center}th:nth-child(2),th:nth-child(3),th:nth-child(4),th:nth-child(5){text-align:center}
+.qty{display:inline-flex;align-items:center;gap:6px}.qbtn{width:28px;height:28px;border-radius:50%;border:1px solid #cbd5e1;background:#fff;font-weight:900;cursor:pointer;font-size:16px}.qbtn:disabled{opacity:.35}.kg-input{width:70px;text-align:center;padding:6px;border:1px solid #cbd5e1;border-radius:8px;font-weight:800}.kg-input:disabled{background:#f8fafc;border-color:transparent}
+.resumo{background:#0f172a;color:#fff;border-radius:14px;padding:16px;margin:14px 0}.resumo b{font-size:15px;display:block;line-height:1.7}.footer{margin:18px 0 30px;text-align:center;color:#64748b;font-size:12px}.footer b{color:#0f172a}
+.edit-bar{display:none;background:#fffbe6;border:1px solid #fcd34d;border-radius:12px;padding:12px;margin-bottom:12px;gap:8px;flex-wrap:wrap}.edit-bar.on{display:flex}.add-box{display:none;background:#f8fafc;border:1px dashed #94a3b8;border-radius:12px;padding:12px;margin-bottom:12px;gap:8px;flex-wrap:wrap}.add-box.on{display:flex}.add-box input,.add-box select{padding:9px;border:1px solid #cbd5e1;border-radius:8px}
+@media print{@page{size:A4;margin:10mm}body{background:#fff}.no-print{display:none!important}.wrap{max-width:100%;margin:0;padding:0}.card,.group{box-shadow:none;break-inside:avoid}th,td{padding:5px 6px;font-size:11px}.resumo{background:#fff!important;color:#000!important;border:2px solid #000}}
+</style>
+</head>
+<body>
+<header class="top"><div class="brand"><img src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="ACETECH" onerror="this.style.display='none'"><div><b>ACETECH EMBALAGENS</b><span>PEDIDO DE TINTAS</span></div></div><div class="no-print" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-outline" onclick="window.print()">🖨 Imprimir</button><button id="btnEditar" class="btn btn-blue" onclick="toggleEdit()">✏️ Editar pedido</button></div></header>
+<div class="wrap">
+<div class="cards"><div class="card"><small>ESTOQUE ATUAL</small><b id="totEst">—</b></div><div class="card"><small>NESSE PEDIDO</small><b id="totPed">—</b></div><div class="card"><small>ÚLTIMO PEDIDO</small><b id="ultPed" style="font-size:14px;line-height:1.3">—</b></div></div>
+<div id="editBar" class="edit-bar no-print"><span>✏️ <b>Modo edição</b> - o KG aqui muda também no Estoque.</span><input id="quem" placeholder="Pedido feito por quem? Ex: Henrique" style="flex:1;padding:9px;border:1px solid #cbd5e1;border-radius:8px"><button class="btn btn-green" onclick="salvarTudo()">💾 Salvar pedido</button><button class="btn btn-outline" onclick="cancelar()">Cancelar</button></div>
+<div id="addBox" class="add-box no-print"><input id="nNome" placeholder="Nome da tinta ex: AM"><select id="nForn"><option value="ANJOCROMIA LM">ANJOCROMIA LM</option><option value="ANJOCROMIA GL">ANJOCROMIA GL</option><option value="WIKOFF">WIKOFF</option></select><input id="nUn" type="number" placeholder="Qtd. pedido" style="width:110px"><input id="nKg" type="number" placeholder="KG por balde" style="width:130px"><button class="btn btn-blue" onclick="adicionar()">+ Adicionar balde</button></div>
+<div id="list"></div>
+<div class="resumo"><b id="rEst">ESTOQUE ATUAL: 0 UN x 0 KG : 0 KG</b><b id="rPed">QUANTIDADE FEITA NESSE PEDIDO: 0 UN x 0 KG : 0 KG</b></div>
+<div class="footer">Planilha desenvolvida por <b>Henrique Pereira Lima - Colorista</b><br><span id="footInfo"></span></div>
+</div>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="../firebase-config.js"></script>
+<script>
+let db=null, editando=false, dados=[], rascunho={};
+function init(){ try{ if(window.firebaseConfig && !firebase.apps.length) firebase.initializeApp(window.firebaseConfig); db=firebase.firestore(); db.collection('tintas_estoque').onSnapshot(snap=>{ dados=[]; snap.forEach(d=>dados.push({id:d.id,...d.data()})); render(); }); }catch(e){ console.log(e); } }
+function render(){
+  dados.sort((a,b)=> a.fornecedor.localeCompare(b.fornecedor) || a.nome.localeCompare(b.nome));
+  let estUn=0, estKg=0, pedUn=0, pedKg=0;
+  dados.forEach(d=>{ estUn+=Number(d.unidadesEstoque||0); estKg+=Number(d.unidadesEstoque||0)*Number(d.kgPorUnidade||0); pedUn+=Number(d.unidadesPedido||0); pedKg+=Number(d.unidadesPedido||0)*Number(d.kgPorUnidade||0); });
+  document.getElementById('totEst').textContent=estUn+' baldes • '+estKg.toLocaleString('pt-BR')+' kg'; document.getElementById('totPed').textContent=pedUn+' baldes • '+pedKg.toLocaleString('pt-BR')+' kg';
+  document.getElementById('rEst').textContent=`ESTOQUE ATUAL: ${estUn} UN x ${estKg} KG : ${estKg} KG`;
+  document.getElementById('rPed').textContent=`QUANTIDADE FEITA NESSE PEDIDO: ${pedUn} UN x ${pedKg} KG : ${pedKg} KG`;
+  let ultimo=dados.reduce((a,b)=> (b.atualizadoEm||'')>(a.atualizadoEm||'')?b:a, {});
+  if(ultimo.atualizadoEm){ const dt=new Date(ultimo.atualizadoEm); document.getElementById('ultPed').textContent=dt.toLocaleDateString('pt-BR')+' - '+(ultimo.atualizadoPor||''); document.getElementById('footInfo').textContent='Último pedido: '+dt.toLocaleDateString('pt-BR')+' - por '+(ultimo.atualizadoPor||''); }
+  const grupos=[["ANJOCROMIA LM","ANJOCROMIA LM","g-lm"],["ANJOCROMIA GL","ANJOCROMIA GL","g-gl"],["WIKOFF","WIKOFF","g-wk"]];
+  document.getElementById('list').innerHTML=grupos.map(([forn,titulo,cls])=>{
+    const itens=dados.filter(d=>d.fornecedor===forn);
+    return `<div class="group ${cls}"><h2>${titulo} • ${itens.length} cores</h2><table><tr><th>COR</th><th>ESTOQUE</th><th>KG / BALDE</th><th>PEDIDO</th><th>KG TOTAL PEDIDO</th></tr>${itens.map(d=>{ const ped=editando?(rascunho[d.id]?.ped??d.unidadesPedido):d.unidadesPedido; const kg=editando?(rascunho[d.id]?.kg??d.kgPorUnidade):d.kgPorUnidade; return `<tr><td><b>${d.nome}</b></td><td>${d.unidadesEstoque||0} un</td><td><input class="kg-input" type="number" value="${kg}" ${!editando?'disabled':''} onchange="mudarKg('${d.id}',this.value)"> kg</td><td><span class="qty"><button class="qbtn no-print" ${!editando?'disabled':''} onclick="mudar('${d.id}',-1)">−</button><b>${ped}</b><button class="qbtn no-print" ${!editando?'disabled':''} onclick="mudar('${d.id}',1)">+</button></span></td><td><b>${(ped*kg).toLocaleString('pt-BR')} kg</b></td></tr>`}).join('')}</table></div>`;
+  }).join('');
+}
+function toggleEdit(){ editando=!editando; rascunho={}; dados.forEach(d=>rascunho[d.id]={ped:d.unidadesPedido,kg:d.kgPorUnidade}); document.getElementById('editBar').classList.toggle('on',editando); document.getElementById('addBox').classList.toggle('on',editando); document.getElementById('btnEditar').textContent=editando?'✕ Fechar edição':'✏️ Editar pedido'; render(); }
+function mudar(id,delta){ if(!rascunho[id]) return; rascunho[id].ped=Math.max(0,Number(rascunho[id].ped||0)+delta); render(); }
+function mudarKg(id,v){ if(!rascunho[id]) return; rascunho[id].kg=Number(v||0); render(); }
+function cancelar(){ editando=false; document.getElementById('editBar').classList.remove('on'); document.getElementById('addBox').classList.remove('on'); document.getElementById('btnEditar').textContent='✏️ Editar pedido'; render(); }
+function adicionar(){ const nome=document.getElementById('nNome').value.trim(), forn=document.getElementById('nForn').value, un=Number(document.getElementById('nUn').value||0), kg=Number(document.getElementById('nKg').value||15); if(!nome) return alert('Digite o nome'); const id='novo_'+Date.now(); dados.push({id,nome,fornecedor:forn,kgPorUnidade:kg,unidadesEstoque:0,unidadesPedido:un}); rascunho[id]={ped:un,kg}; document.getElementById('nNome').value=''; document.getElementById('nUn').value=''; document.getElementById('nKg').value=''; render(); }
+async function salvarTudo(){ const quem=document.getElementById('quem').value.trim()||'Não informado'; if(!confirm('Salvar pedido? O KG vai atualizar também no Estoque.')) return; const agora=new Date().toISOString(); for(const d of dados){ const r=rascunho[d.id]; if(!r) continue; const payload={nome:d.nome,fornecedor:d.fornecedor,kgPorUnidade:Number(r.kg||0),unidadesPedido:Number(r.ped||0),atualizadoEm:agora,atualizadoPor:quem}; if(String(d.id).startsWith('novo_')){ const ref=await db.collection('tintas_estoque').add({...payload,unidadesEstoque:0}); d.id=ref.id; } else { await db.collection('tintas_estoque').doc(d.id).set(payload,{merge:true}); } } alert('Pedido salvo!'); cancelar(); }
+init();
+</script>
+</body>
+</html>
