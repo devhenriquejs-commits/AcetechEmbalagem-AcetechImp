@@ -1,23 +1,22 @@
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f1f5f9;color:#0f172a;font-size:12px;user-select:text;-webkit-user-select:text}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:#f1f5f9;color:#0f172a;font-size:12px}
 body.dark{background:#020617;color:#f8fafc}
-input,select,textarea{user-select:text;-webkit-user-select:text;pointer-events:auto}
+input,select,textarea{user-select:text}
 input,textarea{cursor:text}
 select{cursor:pointer}
-button{user-select:none;-webkit-user-select:none}
 .intro-overlay{position:fixed;inset:0;z-index:50;background:#040407;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .intro-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .intro-scrim{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 48%,#04040880,#020204eb)}
 .intro-content{position:relative;z-index:10;text-align:center;padding:24px;color:#fff}
-.intro-emblem{width:96px;height:96px;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;border-radius:16px;border:1px solid rgba(252,211,77,.4);background:#fffffff2;padding:8px;box-shadow:0 0 40px #d4af374d}
+.intro-emblem{width:96px;height:96px;margin:0 auto 20px;display:flex;align-items:center;justify-content:center;border-radius:16px;border:1px solid rgba(252,211,77,.4);background:#fffffff2;padding:8px}
 .intro-emblem img{max-width:100%;max-height:100%;object-fit:contain;display:block}
-.intro-logo-fallback{display:none;font-weight:800;font-size:11px;color:#0f172a;text-align:center;line-height:1.2}
+.intro-logo-fallback{display:none;font-weight:800;font-size:11px;color:#0f172a;text-align:center}
 .intro-title{margin:0;font-size:42px;font-weight:800;letter-spacing:.14em}
 .intro-title span{color:#f4c95d}
 .intro-divider{height:2px;width:180px;margin:14px auto;background:linear-gradient(90deg,#00b4e6,#e6007e,#ffd600,#d4af37)}
 .intro-subtitle{margin:0;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#fef3c7}
 .intro-action{margin-top:34px;min-height:60px;display:flex;justify-content:center;align-items:center}
-.intro-enter-btn{display:inline-flex;align-items:center;justify-content:center;position:relative;z-index:12;pointer-events:auto;border:2px solid #fcd34d;background:linear-gradient(180deg,#fcd34d,#f59e0b);color:#0f172a;font-weight:800;font-size:17px;letter-spacing:.2em;padding:14px 48px;border-radius:8px;cursor:pointer;box-shadow:0 0 32px #f5c45173}
+.intro-enter-btn{display:inline-flex;align-items:center;justify-content:center;border:2px solid #fcd34d;background:linear-gradient(180deg,#fcd34d,#f59e0b);color:#0f172a;font-weight:800;font-size:17px;letter-spacing:.2em;padding:14px 48px;border-radius:8px;cursor:pointer}
 .toolbar{background:#fff;border-bottom:1px solid #cbd5e1;padding:10px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;position:sticky;top:0;z-index:20}
 body.dark .toolbar{background:#0f172a;border-color:#1e293b}
 .brand-lockup{display:flex;align-items:center;gap:10px}
@@ -41,7 +40,7 @@ body.dark .btn-outline{background:#1e293b;color:#f8fafc;border-color:#334155}
 .doc-logo-cell{padding:4px 8px;border-right:1px solid #6b7280;display:flex;align-items:center;justify-content:center;background:#fff}
 .acetech-logo-svg{width:168px;height:34px;display:block}
 .doc-title-cell{padding:4px 10px;border-right:1px solid #6b7280;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.doc-title-cell h2{margin:0;font-size:13.5px;font-weight:800;letter-spacing:.02em;color:#374151}
+.doc-title-cell h2{margin:0;font-size:13.5px;font-weight:800;color:#374151}
 .head-summary{font-family:monospace;font-size:9.5px;color:#64748b;margin-top:2px}
 .doc-code-cell{padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;line-height:1.25;color:#374151}
 .doc-code-cell strong{font-size:10.5px}
@@ -58,7 +57,6 @@ table{width:100%;border-collapse:collapse;table-layout:fixed}
 th{background:#f3f4f6;color:#374151;font-size:8.2px;text-transform:uppercase;padding:3px;border:1px solid #6b7280;text-align:left}
 td{border:1px solid #9ca3af;padding:2px 3px;vertical-align:middle;word-break:break-word}
 td input,td select{border:none;background:transparent;padding:1px 2px;min-height:20px;width:100%;display:block;font-size:10.5px}
-.row-lote-select{border:1px dashed #cbd5e1!important;background:#fff!important;border-radius:2px;font-size:9.5px!important;min-height:18px!important;margin-top:2px;padding:1px 2px!important;color:#334155}
 tr.active-row{background:#eff6ff}
 .section-subtitle{font-size:9px;font-weight:700;text-transform:uppercase;color:#334155}
 .timing-box{padding-top:4px;border-top:1px solid #cbd5e1}
@@ -69,24 +67,20 @@ tr.active-row{background:#eff6ff}
 .sign-line{border-bottom:1px solid #64748b;height:16px}
 .sign-box span{font-size:8px;text-transform:uppercase;color:#64748b;margin-top:2px;text-align:center}
 .iso-footer-table{margin-top:2px}
-.iso-footer-table th{background:#f1f5f9;color:#0f172a;border:1px solid #64748b;font-size:8px;text-transform:none;text-align:center;padding:2px 4px;font-weight:700}
+.iso-footer-table th{background:#f1f5f9;color:#0f172a;border:1px solid #64748b;font-size:8px;text-align:center;padding:2px 4px;font-weight:700}
 .iso-footer-table td{border:1px solid #64748b;font-size:8px;text-align:center;padding:2px 4px;color:#0f172a}
 .credit-bar{display:flex;justify-content:space-between;font-size:9px;color:#64748b;border-top:1px solid #e2e8f0;padding-top:3px}
 .sheet-back{color:#4b5563;border-color:#6b7280;gap:3px}
 .sheet-back .verso-doc-header{border-color:#6b7280}
 .sheet-back .verso-doc-header .doc-logo-cell,.sheet-back .verso-doc-header .doc-title-cell{border-right-color:#6b7280}
 .sheet-back .verso-doc-header .doc-title-cell h2{color:#374151;font-size:13px}
-.sheet-back .verso-doc-header .doc-code-cell{color:#4b5563}
 .sheet-back .verso-meta-table td{border:1px solid #6b7280;font-size:9.5px;color:#4b5563;padding:2px 5px}
 .sheet-back .verso-operador-wrap{display:flex;align-items:center;gap:4px;width:100%}
 .sheet-back .verso-operador-wrap input{flex:1;min-width:0;min-height:16px;height:16px;padding:0 3px;font-size:9.5px;border:none;border-bottom:1px solid #9ca3af;background:transparent;color:#374151}
-.sheet-back .verso-maq-row,.sheet-back .verso-imp-row{font-size:9.5px}
-.sheet-back .verso-maq-row button,.sheet-back .verso-imp-row button{margin-right:10px}
 .sheet-back .verso-process-table th{background:#f3f4f6;color:#374151;border:1px solid #6b7280;font-size:8.5px;padding:2px 3px;text-align:center;font-weight:700}
 .sheet-back .verso-process-table td{border:1px solid #6b7280;color:#4b5563;font-size:9.5px;padding:1px 3px;height:20px}
 .sheet-back .verso-process-table td input{min-height:18px;height:18px;font-size:9.5px;color:#374151;text-align:center}
 .sheet-back .temp-label{background:#f8fafc;font-weight:700;text-align:center;font-size:8.5px;color:#374151}
-.sheet-back .temp-val input{font-weight:600;text-align:center}
 .sheet-back .camisa-cell,.sheet-back .recurso-cell{font-size:9px;font-weight:700;color:#374151;padding:1px 5px}
 .sheet-back .camisa-cell-wrap{display:flex;align-items:center;gap:4px}
 .sheet-back .camisa-cell-wrap input{flex:1;min-height:16px;height:16px;text-align:left;font-weight:600}
@@ -94,7 +88,6 @@ tr.active-row{background:#eff6ff}
 .sheet-back .verso-inspection td{border:1px solid #6b7280;color:#4b5563;font-size:9.5px;line-height:1.08;padding:1px 3px}
 .sheet-back .verso-inspection td:first-child{font-size:10.5px;font-weight:700;text-align:center;color:#374151}
 .sheet-back .verso-inspection td:nth-child(2){font-size:10px;font-weight:700;color:#374151}
-.sheet-back .verso-inspection td:nth-child(3),.sheet-back .verso-inspection td:nth-child(4){font-size:8.5px;line-height:1.02;color:#4b5563}
 .sheet-back .verso-aprovacao td{border:1px solid #6b7280;color:#4b5563;font-size:9.5px;padding:1.5px 3px}
 .subband-th{background:#f1f5f9;color:#374151;font-weight:700;text-align:center;font-size:8.5px}
 .subband-mm{background:#fff;color:#374151;font-weight:700;text-align:center;font-size:8px;padding:0!important}
@@ -119,14 +112,10 @@ body.dark .panel{background:#0f172a;border-color:#1e293b;color:#f8fafc}
 .panel-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
 .panel-title{font-weight:700;font-size:13px}
 .panel-desc{margin:2px 0 0;font-size:11px;color:#64748b}
-.gmail-box{padding:8px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:4px;margin-bottom:8px;font-size:11px;color:#0f172a}
-body.dark .gmail-box{background:#1e293b;border-color:#334155;color:#f8fafc}
 .report-banner{padding:8px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:4px;margin-bottom:8px;font-size:11px;color:#065f46}
-.lot-bulk-bar{padding:8px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:4px;margin-bottom:8px;font-size:11px;color:#0f172a}
 .quick-print-box{margin-bottom:10px;padding:7px 8px;border:1px solid #cbd5e1;border-radius:4px;background:#f8fafc}
 body.dark .quick-print-box{background:#1e293b;border-color:#334155}
-.quick-print-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#475569;margin-bottom:5px}
-body.dark .quick-print-label{color:#cbd5e1}
+.quick-print-label{font-size:10px;font-weight:700;text-transform:uppercase;color:#475569;margin-bottom:5px}
 .quick-print-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .st-grid{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:10px}
 .st-btn{padding:6px 0;border:1px solid #cbd5e1;background:#f1f5f9;font-weight:700;cursor:pointer;border-radius:3px;color:#0f172a}
@@ -137,123 +126,20 @@ body.dark .quick-print-label{color:#cbd5e1}
 .cat-count{margin-top:6px;font-size:10.5px;color:#64748b}
 .ink-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:360px;overflow-y:auto;margin-top:6px}
 .ink-btn{text-align:left;padding:6px;border:1px solid #cbd5e1;background:#fff;color:#0f172a;border-radius:3px;cursor:pointer;font-size:11px}
-.ink-edit-card{padding:6px;border:1px solid #3b82f6;background:#eff6ff;color:#0f172a;border-radius:3px;font-size:11px;display:flex;flex-direction:column;gap:4px}
 .chip{display:inline-flex;align-items:center;gap:4px;background:#f1f5f9;border:1px solid #cbd5e1;padding:1px 4px;border-radius:2px;font-size:9.5px;margin:1px}
 .chip-remove{border:none;background:#e2e8f0;cursor:pointer;font-weight:700;padding:0 3px}
 .saved-fichas-card{background:#fff;border:1px solid #94a3b8;padding:12px 14px;border-radius:4px}
 body.dark .saved-fichas-card{background:#0f172a;border-color:#1e293b;color:#f8fafc}
 .saved-fichas-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .saved-fichas-title{font-size:13px;font-weight:800;color:#0f172a;text-transform:uppercase}
-body.dark .saved-fichas-title{color:#f8fafc}
 .saved-fichas-sub{font-size:11px;color:#64748b}
 .saved-fichas-table th{background:#f1f5f9;color:#334155;font-size:10px;padding:6px 8px;border:1px solid #cbd5e1}
-body.dark .saved-fichas-table th{background:#1e293b;color:#e2e8f0;border-color:#334155}
 .saved-fichas-table td{font-size:11px;padding:6px 8px;border:1px solid #cbd5e1;color:#1e293b}
-body.dark .saved-fichas-table td{border-color:#334155;color:#e2e8f0}
 .status-badge{display:inline-block;padding:2px 7px;border-radius:3px;font-size:10px;font-weight:700;text-transform:uppercase;background:#fef3c7;color:#92400e;border:1px solid #fcd34d}
-.status-badge.status-concluido,.status-badge.status-aprovado{background:#dcfce7;color:#166534;border-color:#86efac}
-.status-badge.status-em_analise{background:#dbeafe;color:#1e40af;border-color:#93c5fd}
+.status-badge.status-concluido{background:#dcfce7;color:#166534;border-color:#86efac}
 .code-modal-backdrop{position:fixed;inset:0;z-index:60;background:#020617b8;display:flex;align-items:center;justify-content:center;padding:16px}
 .code-modal-card{width:min(920px,100%);background:#fff;color:#0f172a;border-radius:8px;border:1px solid #cbd5e1;padding:14px;display:flex;flex-direction:column;gap:10px}
 .code-modal-head{display:flex;justify-content:space-between;align-items:center}
 .code-modal-textarea{width:100%;height:360px;font-family:monospace;font-size:11px;padding:8px;border:1px solid #cbd5e1;border-radius:4px;background:#f8fafc;color:#0f172a;resize:vertical}
-@media(max-width:1024px){.layout{grid-template-columns:1fr}
-}
-@media print{@page{size:A4 landscape;margin:7mm 10mm}
-html,body{width:100%!important;max-width:100%!important;height:auto!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-.no-print,.credit-bar,#intro-overlay,.panel,.toolbar,.saved-fichas-card{display:none!important}
-.print-only,.sec-print{display:block!important}
-.layout,.sheets-stack{display:block!important;margin:0!important;padding:0!important;width:100%!important;max-width:100%!important}
-.print-page-front{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;margin:0!important;padding:0!important;box-sizing:border-box!important;background:#fff!important;page-break-after:always!important;break-after:page!important;page-break-inside:avoid!important;break-inside:avoid!important}
-.print-page-back{display:block!important;width:100%!important;max-width:100%!important;height:auto!important;margin:0!important;padding:0!important;box-sizing:border-box!important;background:#fff!important;page-break-after:auto!important;break-after:auto!important;page-break-inside:avoid!important;break-inside:avoid!important}
-body.print-only-front .print-page-back{display:none!important}
-body.print-only-front .print-page-front{page-break-after:auto!important;break-after:auto!important}
-body.print-only-back .print-page-front{display:none!important}
-.sheet-front{width:100%!important;max-width:100%!important;height:auto!important;min-height:186mm!important;margin:0!important;padding:3mm 3.5mm 2.5mm!important;box-sizing:border-box!important;overflow:visible!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:4px!important;border:1px solid #6b7280!important;color:#374151!important}
-.sheet-front table{width:100%!important;max-width:100%!important;table-layout:fixed!important}
-.sheet-front input::placeholder{color:transparent!important}
-.sheet-front .doc-header-table{width:100%!important;border:1px solid #6b7280!important}
-.sheet-front .doc-logo-cell,.sheet-front .doc-title-cell{border-right:1px solid #6b7280!important}
-.sheet-front .acetech-logo-svg{width:150px!important;height:28px!important}
-.sheet-front .doc-title-cell h2{font-size:13px!important;color:#374151!important}
-.sheet-front label{font-size:8.5px!important;color:#4b5563!important}
-.sheet-front input,.sheet-front select{font-size:10.5px!important;padding:2px 4px!important;color:#374151!important;border-color:#9ca3af!important;background:#fff!important}
-.sheet-front .front-ink-table th{background:#f8fafc!important;color:#374151!important;border:1px solid #6b7280!important;font-size:7.8px!important;padding:2.5px 2px!important;text-align:center!important}
-.sheet-front .front-ink-table td{border:1px solid #6b7280!important;color:#374151!important;font-size:10px!important;padding:2px 3px!important;height:24px!important}
-.sheet-front .front-ink-table td input{min-height:18px!important;font-size:10px!important;border:none!important}
-.sheet-front .sec-print{text-align:center!important;font-size:9.5px!important}
-.sheet-front .impressora-checks{font-size:9px!important;gap:12px!important;color:#374151!important}
-.sheet-front .sign-line{height:15px!important;border-bottom-color:#6b7280!important}
-.sheet-front .iso-footer-table th{background:#f8fafc!important;color:#374151!important;border:1px solid #6b7280!important;font-size:7.5px!important;padding:1.5px 3px!important}
-.sheet-front .iso-footer-table td{border:1px solid #6b7280!important;color:#4b5563!important;font-size:7.5px!important;padding:1.5px 3px!important}
-.sheet-back{width:100%!important;max-width:100%!important;height:auto!important;margin:0!important;padding:2mm 2.5mm!important;box-sizing:border-box!important;overflow:visible!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:2px!important;border:1px solid #6b7280!important;color:#4b5563!important;page-break-inside:avoid!important;break-inside:avoid!important;transform:none!important}
-.sheet-back table{width:100%!important;max-width:100%!important;table-layout:fixed!important}
-.sheet-back input::placeholder{color:transparent!important}
-.sheet-back .verso-doc-header{width:100%!important;grid-template-columns:165px 1fr 78px!important;border:1px solid #6b7280!important}
-.sheet-back .acetech-logo-svg{width:140px!important;height:24px!important}
-.sheet-back .verso-doc-header .doc-logo-cell,.sheet-back .verso-doc-header .doc-title-cell{border-right:1px solid #6b7280!important;padding:2px 6px!important}
-.sheet-back .verso-doc-header .doc-title-cell h2{font-size:11.8px!important;color:#374151!important}
-.sheet-back .verso-doc-header .doc-code-cell{font-size:8.5px!important;padding:1px 4px!important;color:#4b5563!important}
-.sheet-back .verso-meta-table td{border:1px solid #6b7280!important;font-size:8.8px!important;padding:1px 4px!important;height:16px!important;color:#4b5563!important}
-.sheet-back .verso-operador-wrap input{border:none!important;background:transparent!important;font-size:8.8px!important;height:14px!important;min-height:14px!important;color:#374151!important}
-.sheet-back .verso-process-table th{background:#f8fafc!important;color:#374151!important;border:1px solid #6b7280!important;font-size:7.8px!important;font-weight:700!important;padding:0 2px!important;line-height:1.05!important;height:18px!important;overflow-wrap:break-word!important;word-wrap:break-word!important}
-.sheet-back .verso-process-table td{border:1px solid #6b7280!important;color:#4b5563!important;font-size:9.2px!important;padding:0 2px!important;line-height:1.08!important;height:19px!important}
-.sheet-back .verso-process-table td input{font-size:9.2px!important;height:17px!important;min-height:17px!important;padding:0 2px!important;color:#374151!important}
-.sheet-back .temp-label{background:#fff!important;color:#374151!important;font-size:7.8px!important}
-.sheet-back .camisa-cell,.sheet-back .recurso-cell{font-size:8.2px!important;height:18px!important;color:#374151!important}
-.sheet-back .verso-inspection{display:table!important;width:100%!important;max-width:100%!important;page-break-inside:avoid!important;break-inside:avoid!important}
-.sheet-back .verso-inspection th{background:#f8fafc!important;color:#374151!important;border:1px solid #6b7280!important;font-size:8px!important;font-weight:700!important;padding:0 2px!important;line-height:1.05!important;height:15px!important;overflow-wrap:break-word!important;word-wrap:break-word!important}
-.sheet-back .verso-inspection td{border:1px solid #6b7280!important;color:#4b5563!important;font-size:9.2px!important;padding:0 2px!important;line-height:1.05!important;height:18px!important}
-.sheet-back .verso-inspection tr.subband-row td{height:12px!important;padding:0!important;font-size:7.2px!important;line-height:1!important}
-.sheet-back .verso-inspection td:first-child{font-size:9.8px!important;font-weight:700!important;text-align:center!important;color:#374151!important}
-.sheet-back .verso-inspection td:nth-child(2){font-size:9.2px!important;font-weight:700!important;color:#374151!important}
-.sheet-back .verso-inspection td:nth-child(3),.sheet-back .verso-inspection td:nth-child(4){font-size:8px!important;line-height:1.02!important;color:#4b5563!important}
-.sheet-back .subpair-split{font-size:7px!important;color:#374151!important}
-.sheet-back .subpair-split span{padding:0!important}
-.sheet-back .subpair-split span:first-child{border-right:1px solid #6b7280!important}
-.sheet-back .insp-cell{padding:0!important}
-.sheet-back .verso-aprovacao{display:table!important;width:100%!important;max-width:100%!important;margin-top:0!important;page-break-inside:avoid!important;break-inside:avoid!important}
-.sheet-back .verso-aprovacao td{border:1px solid #6b7280!important;color:#4b5563!important;font-size:9.2px!important;padding:0 2px!important;line-height:1.05!important;height:16px!important;vertical-align:middle!important}
-.sheet-back .verso-aprovacao tr.aprovacao-sign-row td{height:24px!important;min-height:24px!important;vertical-align:middle!important}
-.sheet-back .aprovacao-role-cell{background:#fff!important;color:#374151!important;font-size:8.4px!important;font-weight:700!important;text-align:center!important}
-.sheet-back .hora-data-label{background:#fff!important;color:#374151!important;border:1px solid #6b7280!important;font-size:8.2px!important;padding:0 3px!important}
-.sheet-back .hora-data-cell{background:#fff!important;color:#374151!important;border:1px solid #6b7280!important;padding:0 2px!important}
-.sheet-back .hora-data-input{color:#374151!important;background:transparent!important;font-size:8.8px!important;height:14px!important;min-height:14px!important}
-.sheet-back .subband-th{background:#f8fafc!important;color:#374151!important;font-size:7.8px!important}
-.sheet-back .subband-mm{background:#fff!important;color:#374151!important;font-size:7.2px!important}
-.sheet-back .aprovacao-sign-cell{height:24px!important;min-height:24px!important;background:#fff!important}
-.print-pair-empty{display:grid;grid-template-columns:1fr 1fr;width:100%;height:17px;align-items:center}
-.print-pair-empty span:first-child{border-right:1px solid #9ca3af;height:100%}
-.print-filled-val{display:block;text-align:center;font-weight:700;font-size:8.8px}
-.print-filled-ok{color:#15803d}
-.print-filled-nok{color:#b91c1c}
-.print-filled-blue{color:#1e40af}
-.print-free-filled{display:block;text-align:center;font-size:9.2px;font-weight:600;color:#374151}
-.print-free-empty{height:14px}
-}
-body.pdf-export-mode{background:#fff!important;margin:0!important;padding:0!important}
-body.pdf-export-mode .no-print,body.pdf-export-mode .credit-bar,body.pdf-export-mode .saved-fichas-card{display:none!important}
-body.pdf-export-mode .print-only,body.pdf-export-mode .sec-print{display:block!important}
-body.pdf-export-mode .print-page-front{width:297mm!important;height:210mm!important;padding:8mm 10mm!important;box-sizing:border-box!important;background:#fff!important}
-body.pdf-export-mode .print-page-back{width:297mm!important;height:210mm!important;padding:7mm 10mm!important;box-sizing:border-box!important;background:#fff!important}
-body.pdf-export-mode .sheet-front{width:100%!important;height:100%!important;padding:3mm 3.5mm 2.5mm!important;box-sizing:border-box!important;overflow:visible!important;border:1px solid #6b7280!important;display:flex!important;flex-direction:column!important;justify-content:space-between!important;gap:4px!important}
-body.pdf-export-mode .sheet-front table{width:100%!important;max-width:100%!important;table-layout:fixed!important}
-body.pdf-export-mode .sheet-front .front-ink-table th{background:#f8fafc!important;color:#374151!important;border:1px solid #6b7280!important;font-size:7.8px!important;padding:2.5px 2px!important;text-align:center!important}
-body.pdf-export-mode .sheet-front .front-ink-table td{border:1px solid #6b7280!important;color:#374151!important;font-size:10px!important;padding:2px 3px!important;height:24px!important}
-body.pdf-export-mode .sheet-back{width:100%!important;height:auto!important;max-height:100%!important;padding:2mm 2.5mm!important;box-sizing:border-box!important;overflow:visible!important;border:1px solid #6b7280!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:2px!important}
-body.pdf-export-mode .sheet-back table{width:100%!important;max-width:100%!important;table-layout:fixed!important}
-body.pdf-export-mode .sheet-back .verso-doc-header{width:100%!important;grid-template-columns:165px 1fr 78px!important}
-body.pdf-export-mode .sheet-back .verso-process-table th,body.pdf-export-mode .sheet-back .verso-inspection th{background:#f8fafc!important;color:#374151!important;border:1px solid #6b7280!important;font-size:8px!important;overflow-wrap:break-word!important}
-body.pdf-export-mode .sheet-back .verso-process-table td{height:19px!important;border:1px solid #6b7280!important;padding:0 2px!important}
-body.pdf-export-mode .sheet-back .verso-inspection td{height:18px!important;border:1px solid #6b7280!important;padding:0 2px!important}
-body.pdf-export-mode .sheet-back .verso-inspection tr.subband-row td{height:12px!important;padding:0!important}
-body.pdf-export-mode .sheet-back .verso-aprovacao tr.aprovacao-sign-row td,body.pdf-export-mode .sheet-back .aprovacao-sign-cell{height:24px!important}
-body.pdf-export-mode .pdf-text-span{display:inline-block;width:100%;font-size:inherit;font-weight:inherit;color:#374151}
-body.pdf-export-mode .print-pair-empty{display:grid;grid-template-columns:1fr 1fr;width:100%;height:17px;align-items:center}
-body.pdf-export-mode .print-pair-empty span:first-child{border-right:1px solid #9ca3af;height:100%}
-body.pdf-export-mode .print-filled-val{display:block;text-align:center;font-weight:700;font-size:8.8px}
-body.pdf-export-mode .print-filled-ok{color:#15803d}
-body.pdf-export-mode .print-filled-nok{color:#b91c1c}
-body.pdf-export-mode .print-filled-blue{color:#1e40af}
-body.pdf-export-mode .print-free-filled{display:block;text-align:center;font-size:9.2px;font-weight:600;color:#374151}
-body.pdf-export-mode .print-free-empty{height:14px}
+@media(max-width:1024px){.layout{grid-template-columns:1fr}}
+@media print{@page{size:A4 landscape;margin:7mm 10mm} html,body{width:100%!important;max-width:100%!important;height:auto!important;margin:0!important;padding:0!important;background:#fff!important;overflow:visible!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important} .no-print,.credit-bar,#intro-overlay,.panel,.toolbar,.saved-fichas-card{display:none!important} .print-only,.sec-print{display:block!important} .layout,.sheets-stack{display:block!important;margin:0!important;padding:0!important;width:100%!important;max-width:100%!important} .print-page-front{display:block!important;width:100%!important;page-break-after:always!important;break-after:page!important} .print-page-back{display:block!important;width:100%!important} body.print-only-front .print-page-back{display:none!important} body.print-only-back .print-page-front{display:none!important} .sheet-front{width:100%!important;padding:3mm 3.5mm 2.5mm!important;border:1px solid #6b7280!important} .sheet-back{width:100%!important;padding:2mm 2.5mm!important;border:1px solid #6b7280!important} .sheet-front input::placeholder,.sheet-back input::placeholder{color:transparent!important} }
