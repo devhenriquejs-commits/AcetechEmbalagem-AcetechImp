@@ -10,36 +10,9 @@
 </head>
 <body>
 
-<!-- INTRO / PAINEL DE ENTRADA -->
-<div id="intro-overlay">
-  <canvas id="intro-canvas"></canvas>
-  <div style="position:relative;z-index:2;max-width:520px;">
-    <div style="display:flex;justify-content:center;margin-bottom:14px;">
-      <img
-        src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
-        alt="ACETECH Embalagens"
-        style="height:64px;width:auto;object-fit:contain;background:#fff;padding:6px 12px;border-radius:10px;"
-        onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';"
-      />
-      <span style="display:none;font-weight:900;font-size:24px;color:#fff;">ACETECH Embalagens</span>
-    </div>
-    <h1 style="font-size:30px;margin:0;">ACETECH Embalagens</h1>
-    <p style="color:#cbd5e1;margin:8px 0 18px;font-weight:700;letter-spacing:.04em;">CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</p>
-    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-      <button type="button" onclick="enterApp()" style="padding:12px 28px;background:#1d4ed8;color:#fff;border:0;border-radius:8px;font-weight:800;cursor:pointer;">ENTRAR NO RELATÓRIO</button>
-      <a href="../index.html" style="padding:12px 20px;background:#1e293b;color:#fff;border:1px solid #475569;border-radius:8px;font-weight:700;text-decoration:none;">← VOLTAR AO PORTAL</a>
-    </div>
-  </div>
-</div>
-
 <header>
   <div class="header-brand">
-    <img
-      src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
-      alt="ACETECH Embalagens"
-      class="header-logo-img"
-      onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';"
-    />
+    <img src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="ACETECH Embalagens" class="header-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='inline-block';" />
     <span class="header-logo-fallback">ACETECH Embalagens</span>
     <div>
       <h1>CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</h1>
@@ -50,6 +23,7 @@
     <a href="../index.html" class="btn">← VOLTAR AO PORTAL</a>
     <button type="button" class="btn" id="theme-toggle-btn" onclick="toggleDarkMode()">Modo Escuro</button>
     <button type="button" class="btn" onclick="openTutorialModal()">❓ Como usar</button>
+    <button type="button" class="btn btn-blue" onclick="imprimirProcessoCompleto()">🖨️ IMPRIMIR PROCESSO COMPLETO</button>
     <button type="button" class="btn btn-blue" onclick="baixarBackupDoDia()">💾 BAIXAR BACKUP DO DIA</button>
   </div>
 </header>
@@ -83,6 +57,9 @@
   <div id="tab-mensal" class="tab-panel"></div>
 </div>
 
+<!-- AREA DE IMPRESSAO DO PROCESSO COMPLETO COM GRAFICO COMO IMAGEM -->
+<div id="print-processo-area"></div>
+
 <!-- MODAL VISUALIZADOR DE PDF -->
 <div id="modal-pdf-viewer" class="modal">
   <div class="modal-box">
@@ -109,7 +86,8 @@
       <b>5. PDF Salvo:</b> Clique em <b>VER PDF</b> ou <b>BAIXAR PDF</b>. O PDF é salvo no banco para que possa ser revisto dias depois pelo botão <b>REVER PDF SALVO</b>.<br>
       <b>6. Apagar:</b> Clique em <b>APAGAR</b> na ficha para remover ela da Performance.<br>
       <b>7. Mensal:</b> Vá em <b>Mensal / Período</b>, escolha o período e clique em <b>Imprimir do Período</b> para imprimir o gráfico dos turnos.<br>
-      <b>8. Backup:</b> Clique em <b>BAIXAR BACKUP DO DIA</b> para exportar um JSON com todas as fichas registradas hoje.
+      <b>8. Imprimir Processo Completo:</b> Clique no botão no topo para imprimir todo o processo com KPIs, totais e gráficos como imagem.<br>
+      <b>9. Backup:</b> Clique em <b>BAIXAR BACKUP DO DIA</b> para exportar um JSON com todas as fichas registradas hoje.
     </p>
     <button type="button" class="btn btn-blue" onclick="closeTutorialModal()">Entendi</button>
   </div>
