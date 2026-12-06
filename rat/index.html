@@ -54,7 +54,7 @@
           id="filtro-fichas"
           type="text"
           class="search-input"
-          placeholder="Filtrar por cor, lote, operador, OP..."
+          placeholder="Filtrar por cor, lote, colorista, OP..."
           oninput="renderFichasList()"
         />
       </div>
@@ -67,7 +67,7 @@
               <th>Cliente</th>
               <th>Cor</th>
               <th>Lote</th>
-              <th>Operador</th>
+              <th>Colorista</th>
               <th>Status</th>
               <th>Ação</th>
             </tr>
@@ -81,30 +81,11 @@
       </div>
     </section>
 
-    <!-- ================= ENVIAR PDF FR-032 ================= -->
-    <section id="drop-zone" class="upload-card no-print">
-      <div class="upload-info">
-        <div class="upload-icon">PDF</div>
-        <div>
-          <h2 class="upload-title">Enviar PDF do FR-032 (Opcional)</h2>
-          <p class="upload-desc">
-            Clique em uma ficha acima ou envie o PDF do <strong>FR-032</strong>
-            para preencher o <strong>FR-094</strong> automaticamente.
-          </p>
-          <div id="upload-meta" class="upload-meta"></div>
-        </div>
-      </div>
-
-      <button type="button" id="btn-pick-pdf" class="upload-btn" onclick="abrirSeletorPdf()">
-        SELECIONAR PDF FR-032
-      </button>
-    </section>
-
     <!-- ================= ABA RAT ================= -->
     <div id="aba-rat">
       <section class="card">
 
-        <!-- Barra amarela da ficha vinculada + botões de diagnóstico -->
+        <!-- Barra amarela -->
         <div
           id="ficha-vinculada-bar"
           class="no-print"
@@ -115,26 +96,13 @@
           </span>
 
           <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <button
-              type="button"
-              class="mini-btn mini-btn-outline"
-              onclick="verDadosFicha()"
-            >
+            <button type="button" class="mini-btn mini-btn-outline" onclick="verDadosFicha()">
               VER DADOS DA FICHA
             </button>
-
-            <button
-              type="button"
-              class="mini-btn mini-btn-outline"
-              onclick="copiarDadosFicha()"
-            >
+            <button type="button" class="mini-btn mini-btn-outline" onclick="copiarDadosFicha()">
               COPIAR DADOS DA FICHA
             </button>
-
-            <span
-              id="rat-pdf-salvo-badge"
-              style="display:none;background:#15803d;color:#fff;padding:3px 9px;border-radius:6px;font-size:11px;"
-            >
+            <span id="rat-pdf-salvo-badge" style="display:none;background:#15803d;color:#fff;padding:3px 9px;border-radius:6px;font-size:11px;">
               PDF SALVO
             </span>
           </span>
@@ -208,7 +176,7 @@
                   </td>
                 </tr>
 
-                <!-- Turno / Operador / Máquina -->
+                <!-- Turno / COLORISTA / Máquina -->
                 <tr>
                   <td colspan="3">
                     <div class="rat-inline">
@@ -218,7 +186,7 @@
                   </td>
                   <td colspan="4">
                     <div class="rat-inline">
-                      <span>OPERADOR:</span>
+                      <span>COLORISTA:</span>
                       <input id="r-operador" class="rat-input" data-r="operador" />
                     </div>
                   </td>
@@ -337,10 +305,8 @@
                   <td colspan="6" style="padding:0;">
                     <div class="tipo-grid">
                       <div class="tipo-lbl">TIPO DE</div>
-
                       <button type="button" id="r-chk-int" class="tipo-btn" onclick="toggleProcesso('INTERNO')"></button>
                       <button type="button" class="tipo-btn" onclick="toggleProcesso('INTERNO')">INTERNO</button>
-
                       <button type="button" id="r-chk-ext" class="tipo-btn" onclick="toggleProcesso('EXTERNO')"></button>
                       <button type="button" class="tipo-btn" onclick="toggleProcesso('EXTERNO')">EXTERNO</button>
                     </div>
@@ -378,104 +344,24 @@
           </div>
         </div>
 
-        <!-- ================= ANÁLISE TÉCNICA ================= -->
-        <div class="rat-tech-box no-print">
-          <div class="rat-tech-head">
-            <span>ANÁLISE TÉCNICA DO LÍDER &amp; PLANO DE AÇÃO (RAT)</span>
-            <span id="rat-edit-status">Novo RAT</span>
-          </div>
-
-          <div class="rat-tech-grid">
-            <div class="tech-field full">
-              <label>Análise Técnica do Líder</label>
-              <textarea rows="2" data-r="analiseTecnica"></textarea>
-            </div>
-
-            <div class="tech-field">
-              <label>Causa Raiz</label>
-              <textarea rows="2" data-r="causaRaiz"></textarea>
-            </div>
-
-            <div class="tech-field">
-              <label>Ação Corretiva</label>
-              <textarea rows="2" data-r="acaoCorretiva"></textarea>
-            </div>
-
-            <div class="tech-field">
-              <label>Ação Preventiva</label>
-              <textarea rows="2" data-r="acaoPreventiva"></textarea>
-            </div>
-
-            <div class="tech-field">
-              <label>Verificação de Eficácia</label>
-              <textarea rows="2" data-r="verificacaoEficacia"></textarea>
-            </div>
-
-            <div class="tech-field">
-              <label>Responsável</label>
-              <input type="text" data-r="responsavel" />
-            </div>
-
-            <div class="tech-field">
-              <label>Prazo</label>
-              <input type="date" data-r="prazo" />
-            </div>
-
-            <div class="tech-field">
-              <label>Líder (Assinatura)</label>
-              <input type="text" data-r="assinaturaLider" />
-            </div>
-
-            <div class="tech-field">
-              <label>Qualidade (Assinatura)</label>
-              <input type="text" data-r="assinaturaQualidade" />
-            </div>
-
-            <div class="tech-field full">
-              <label>Resultado Final</label>
-              <div class="resultado-group">
-                <button type="button" id="res-btn-aprovado" class="res-opt" onclick="setResultadoFinal('APROVADO')">APROVADO</button>
-                <button type="button" id="res-btn-reprovado" class="res-opt" onclick="setResultadoFinal('REPROVADO')">REPROVADO</button>
-                <button type="button" id="res-btn-restricao" class="res-opt" onclick="setResultadoFinal('LIBERADO COM RESTRIÇÃO')">LIBERADO COM RESTRIÇÃO</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Barra de ações da RAT -->
+        <!-- Barra de ações - SEM VER PDF, SEM ANÁLISE -->
+        <div class="rat-tech-box no-print" style="margin-top:12px;">
           <div class="rat-action-bar">
             <span>Salve o RAT para atualizar a ficha e guardar o PDF.</span>
-
             <div class="rat-action-btns">
               <button type="button" id="btn-salvar-rat" class="mini-btn mini-btn-green" onclick="salvarRat()">
                 SALVAR RAT
               </button>
-
-              <button type="button" class="mini-btn mini-btn-outline" onclick="verDadosFicha()">
-                VER DADOS DA FICHA
-              </button>
-
-              <button type="button" class="mini-btn mini-btn-outline" onclick="copiarDadosFicha()">
-                COPIAR DADOS DA FICHA
-              </button>
-
-              <button type="button" id="btn-rever-pdf-form" class="mini-btn mini-btn-yellow" style="display:none;" onclick="reverPdfRatAtual()">
-                REVER PDF SALVO
-              </button>
-
-              <button type="button" class="mini-btn mini-btn-blue" onclick="verPdfRatAtual()">
-                VER PDF
-              </button>
-
               <button type="button" class="mini-btn mini-btn-outline" onclick="baixarPdfRatAtual()">
                 BAIXAR PDF
               </button>
-
               <button type="button" class="mini-btn mini-btn-yellow" onclick="imprimirRatAtual()">
                 🖨️ IMPRIMIR RAT
               </button>
             </div>
           </div>
         </div>
+
       </section>
     </div>
 
@@ -486,7 +372,6 @@
           RATs Salvos
           <span id="rats-count" class="section-count">0</span>
         </h2>
-
         <input
           id="filtro-rats"
           type="text"
@@ -503,7 +388,7 @@
               <th>Data</th>
               <th>OP / Cliente</th>
               <th>Cor / Lote</th>
-              <th>Operador / Líder</th>
+              <th>Colorista</th>
               <th>Resultado</th>
               <th>Ações</th>
             </tr>
@@ -519,8 +404,8 @@
 
   </main>
 
-  <!-- ================= MODAL PDF ================= -->
-  <div id="pdf-modal-backdrop" class="pdf-modal-backdrop no-print">
+  <!-- ================= MODAL PDF - mantido só pra BAIXAR, sem VER ================= -->
+  <div id="pdf-modal-backdrop" class="pdf-modal-backdrop no-print" style="display:none;">
     <div class="pdf-modal">
       <div class="pdf-modal-head">
         <div>
@@ -535,12 +420,10 @@
     </div>
   </div>
 
-  <!-- ================= RODAPÉ FIXO ================= -->
+  <!-- ================= RODAPÉ FIXO - SEM VER PDF, SEM ENVIAR PDF ================= -->
   <footer class="fixed-footer no-print">
     <div class="footer-grid">
-      <button type="button" class="foot-btn btn-yellow" onclick="abrirSeletorPdf()">ENVIAR PDF FR-032</button>
       <button type="button" id="footer-btn-salvar" class="foot-btn btn-green" onclick="salvarRat()">SALVAR RAT</button>
-      <button type="button" id="footer-btn-ver-pdf" class="foot-btn btn-blue" onclick="verPdfRatAtual()">VER PDF</button>
       <button type="button" class="foot-btn btn-yellow" onclick="baixarPdfRatAtual()">BAIXAR PDF</button>
       <button type="button" class="foot-btn btn-blue" onclick="imprimirRatAtual()">🖨️ IMPRIMIR RAT</button>
       <button type="button" class="foot-btn btn-slate" onclick="limparTudo()">LIMPAR</button>
