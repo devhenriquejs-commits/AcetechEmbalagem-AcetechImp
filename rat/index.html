@@ -18,24 +18,20 @@
       <div class="topbar-title"><h1>ACETECH EMBALAGENS</h1><p>RELATÓRIO DE ACOMPANHAMENTO TÉCNICO/OPERACIONAL (RAT) · FR-094</p></div>
     </div>
     <div class="topbar-actions">
-      <button type="button" class="btn-top btn-print" onclick="imprimirRat()">🖨️ IMPRIMIR</button>
       <button type="button" class="btn-top" onclick="showIntro()">ACETECH</button>
     </div>
   </div>
 
-  <!-- FICHAS DO CONTROLE DE PROCESSO -->
   <div class="card no-print" id="card-fichas">
     <div class="card-header"><h2>FICHAS DO CONTROLE DE PROCESSO <span id="fichas-count" class="badge-count">0</span></h2><input id="filtro-fichas" class="search-input" placeholder="Buscar por cliente, cor, lote, OP, operador..." oninput="renderFichasList()" /></div>
     <div class="table-wrap"><table class="data-table"><thead><tr><th>DATA</th><th>COR</th><th>LOTE</th><th>OPERADOR</th><th>STATUS</th><th>AÇÃO</th></tr></thead><tbody id="fichas-tbody"><tr><td colspan="6" class="empty-state">Carregando fichas...</td></tr></tbody></table></div>
   </div>
 
-  <!-- RATS SALVOS -->
   <div class="card no-print" id="card-rats">
     <div class="card-header"><h2>RATS SALVOS <span id="rats-count" class="badge-count">0</span></h2><input id="filtro-rats" class="search-input" placeholder="Buscar RAT por OP, cliente, cor..." oninput="renderRatsList()" /></div>
     <div class="table-wrap"><table class="data-table"><thead><tr><th>DATA</th><th>OP / CLIENTE</th><th>COR / LOTE</th><th>RESPONSÁVEL</th><th>RESULTADO</th><th>AÇÕES</th></tr></thead><tbody id="rats-tbody"><tr><td colspan="6" class="empty-state">Carregando RATs...</td></tr></tbody></table></div>
   </div>
 
-  <!-- FORMULÁRIO RAT -->
   <div class="card" id="aba-rat">
     <div class="card-header no-print"><h2>FORMULÁRIO RAT</h2><span id="rat-edit-status" class="edit-status">Novo RAT</span></div>
     <div class="no-print" style="padding:0 14px;"><div class="drop-zone" id="drop-zone" onclick="abrirSeletorPdf()"><p>Arraste o PDF do FR-032 aqui ou <button type="button" class="mini-btn mini-btn-blue" id="btn-pick-pdf" onclick="event.stopPropagation();abrirSeletorPdf()">SELECIONAR PDF FR-032</button></p><small id="upload-meta" style="display:none;"></small></div><input type="file" id="pdf-file-input" accept="application/pdf" hidden /></div>
@@ -59,6 +55,7 @@
       </table>
       <table class="rat-stations"><thead><tr><th>Nº</th><th>COR</th><th>LOTE</th><th>VISC.</th><th>SECAGEM</th><th>ANILOX CÓD</th><th>LINHAS</th><th>BCM</th><th>DUPLA FACE</th><th>CLICHÊ ESP.</th><th>CLICHÊ LIN.</th></tr></thead><tbody id="r-stations-body"></tbody></table>
       <table class="rat-stations"><tbody id="r-bottom-body"></tbody></table>
+      <!-- A PARTE DE ANÁLISE TÉCNICA FOI APAGADA AQUI, COMO VOCÊ PEDIU -->
       <table class="rat-form-table">
         <tr><td colspan="5"><div class="rat-inline"><span>RESPONSÁVEL:</span><input id="r-responsavel" class="rat-input" data-r="responsavel" /></div></td><td colspan="3"><div class="rat-inline"><span>PRAZO:</span><input id="r-prazo" class="rat-input mono" data-r="prazo" /></div></td><td colspan="3"><div class="rat-inline"><span>RESULTADO:</span><div class="res-group"><button type="button" id="res-btn-aprovado" class="res-opt" onclick="setResultadoFinal('APROVADO')">APROVADO</button><button type="button" id="res-btn-reprovado" class="res-opt" onclick="setResultadoFinal('REPROVADO')">REPROVADO</button><button type="button" id="res-btn-restricao" class="res-opt" onclick="setResultadoFinal('LIBERADO COM RESTRIÇÃO')">RESTRIÇÃO</button></div></div></td></tr>
         <tr><td colspan="5"><div class="rat-inline"><span>ASS. LÍDER:</span><input id="r-ass-lider" class="rat-input" data-r="assinaturaLider" /></div></td><td colspan="6"><div class="rat-inline"><span>ASS. QUALIDADE:</span><input id="r-ass-qual" class="rat-input" data-r="assinaturaQualidade" /></div></td></tr>
