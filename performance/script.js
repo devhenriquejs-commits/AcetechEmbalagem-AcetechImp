@@ -257,7 +257,6 @@ function iniciarListenersFirestore() {
     if (!lista.length) showFeedback('Conectado, mas coleção fichas_controle veio vazia. Salve uma ficha nova no Controle.', 'warn');
     else showFeedback(`Conectado! ${lista.length} ficha(s) carregada(s) da coleção fichas_controle.`, 'ok');
   };
-  // SEM orderBy - busca tudo e ordena no JS. É o que nunca falha.
   unsubscribeFichas = firestore.collection('fichas_controle').onSnapshot(processar, (err) => {
     console.log('PERFORMANCE ERRO:', err);
     showFeedback('Erro ao ler fichas_controle: ' + esc(err.message), 'error');
