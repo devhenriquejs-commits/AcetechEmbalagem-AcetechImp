@@ -64,13 +64,15 @@
 
 <div class="container">
   <div class="filters no-print">
-    <input id="filter-search" placeholder="🔍 Buscar Cor, Lote, OP, Operador..." oninput="renderApp()">
+    <input id="filter-search" placeholder="🔍 Buscar Cor, Lote, OP, Colorista..." oninput="renderApp()">
     <select id="filter-turno" onchange="renderApp()"><option value="TODOS">Todos os Turnos</option><option value="1º Turno">1º Turno</option><option value="2º Turno">2º Turno</option><option value="3º Turno">3º Turno</option></select>
-    <select id="filter-operador" onchange="renderApp()"><option value="TODOS">Todos os Operadores</option></select>
+    <select id="filter-operador" onchange="renderApp()"><option value="TODOS">Todos os Coloristas</option></select>
     <select id="filter-maquina" onchange="renderApp()"><option value="TODOS">Todas as Máquinas</option></select>
     <select id="filter-status" onchange="renderApp()"><option value="TODOS">Todos os Status</option><option value="aprovado">Aprovado</option><option value="reprovado">Reprovado</option><option value="pendente">Pendente</option></select>
     <select id="filter-mes" onchange="renderApp()"><option value="TODOS">Todos os Meses</option></select>
   </div>
+
+  <div style="font-size:12px;color:var(--muted);margin-bottom:12px;" class="no-print">Regra: <b>Delta &lt; 3 = OK</b> | <b>Delta ≥ 3 = ALTO</b> | <b>Acerto de cor até 30 min = OK</b> | <b>Acima de 30 min = DEMOROU</b></div>
 
   <div id="status-feedback" class="feedback-banner"></div>
 
@@ -101,10 +103,13 @@
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;"><h3 style="margin:0;">Como usar</h3><button type="button" class="btn" onclick="closeTutorialModal()">✕</button></div>
     <p style="line-height:1.6;">
       <b>1. Tempo Real:</b> Todas as fichas salvas no Controle de Processo aparecem automaticamente aqui sem precisar atualizar a página.<br>
-      <b>2. Deltas:</b> Delta E &le; 2.0 é marcado em verde como <b>APROVADO</b>; Delta E &gt; 2.0 é marcado em vermelho como <b>REPROVADO</b>.<br>
-      <b>3. Análise do Líder:</b> Preencha a observação do líder e clique em <b>APROVAR</b> ou <b>REPROVAR</b> para atualizar a ficha diretamente no banco.<br>
-      <b>4. PDF Salvo:</b> Clique em <b>VER PDF</b> ou <b>BAIXAR PDF</b>. O PDF é salvo no banco para que possa ser revisto dias depois pelo botão <b>REVER PDF SALVO</b>.<br>
-      <b>5. Backup:</b> Clique em <b>BAIXAR BACKUP DO DIA</b> para exportar um JSON com todas as fichas registradas hoje.
+      <b>2. Deltas:</b> Delta &lt; 3 é marcado em verde como <b>OK</b>; Delta ≥ 3 é marcado em vermelho como <b>ALTO</b>.<br>
+      <b>3. Acerto de cor:</b> Até 30 min é <b>OK</b>, acima de 30 min é <b>DEMOROU</b>.<br>
+      <b>4. Análise do Líder:</b> Preencha a observação do líder e clique em <b>APROVAR</b> ou <b>REPROVAR</b> para atualizar a ficha diretamente no banco.<br>
+      <b>5. PDF Salvo:</b> Clique em <b>VER PDF</b> ou <b>BAIXAR PDF</b>. O PDF é salvo no banco para que possa ser revisto dias depois pelo botão <b>REVER PDF SALVO</b>.<br>
+      <b>6. Apagar:</b> Clique em <b>APAGAR</b> na ficha para remover ela da Performance.<br>
+      <b>7. Mensal:</b> Vá em <b>Mensal / Período</b>, escolha o período e clique em <b>Imprimir do Período</b> para imprimir o gráfico dos turnos.<br>
+      <b>8. Backup:</b> Clique em <b>BAIXAR BACKUP DO DIA</b> para exportar um JSON com todas as fichas registradas hoje.
     </p>
     <button type="button" class="btn btn-blue" onclick="closeTutorialModal()">Entendi</button>
   </div>
