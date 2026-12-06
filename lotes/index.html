@@ -8,848 +8,121 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --acetech-navy: #0f2a44;
-      --acetech-navy-hover: #173b5e;
-      --acetech-navy-soft: rgba(15, 42, 68, 0.08);
-      --bg-page: #f4f6f8;
-      --bg-card: #ffffff;
-      --bg-subtle: #f8fafc;
-      --border-color: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text-primary: #0f2a44;
-      --text-body: #1e293b;
-      --text-muted: #64748b;
-      --green-primary: #16a34a;
-      --green-hover: #15803d;
-      --red-light-bg: #fef2f2;
-      --red-light-hover: #fee2e2;
-      --red-light-border: #fecaca;
-      --red-text: #dc2626;
-      --shadow-card: 0 4px 20px rgba(15, 42, 68, 0.06);
-      --radius-card: 14px;
-      --radius-control: 9px;
-      --transition-fast: 160ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-page);
-      color: var(--text-body);
-      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      font-size: 15px;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    h1, h2, h3, .font-display {
-      font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
-      margin: 0;
-    }
-
-    /* Header Institucional Acetech */
-    .portal-header {
-      background-color: var(--acetech-navy);
-      color: #ffffff;
-      box-shadow: 0 2px 12px rgba(15, 42, 68, 0.18);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
-
-    .header-inner {
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 14px 24px;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .brand-zone {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: #ffffff;
-      justify-self: start;
-      min-width: 0;
-    }
-
-    .brand-logo-wrap {
-      background: #ffffff;
-      border-radius: 8px;
-      padding: 4px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 40px;
-      flex-shrink: 0;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
-    }
-
-    .brand-logo-img {
-      height: 30px;
-      width: auto;
-      max-width: 110px;
-      object-fit: contain;
-      display: block;
-    }
-
-    .brand-logo-fallback {
-      display: none;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: 0.04em;
-      color: var(--acetech-navy);
-      white-space: nowrap;
-    }
-
-    .brand-name {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 700;
-      font-size: 17px;
-      letter-spacing: -0.01em;
-      color: #ffffff;
-      white-space: nowrap;
-    }
-
-    .header-center {
-      text-align: center;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #e2e8f0;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .header-actions {
-      justify-self: end;
-    }
-
-    .btn-back-portal {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 16px;
-      border-radius: var(--radius-control);
-      background-color: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      color: #ffffff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: background-color var(--transition-fast), transform var(--transition-fast);
-    }
-
-    .btn-back-portal:hover {
-      background-color: rgba(255, 255, 255, 0.22);
-      transform: translateY(-1px);
-    }
-
-    .btn-back-portal:focus-visible {
-      outline: 2px solid #93c5fd;
-      outline-offset: 2px;
-    }
-
-    /* Container Principal */
-    .main-container {
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 32px 24px 56px;
-    }
-
-    /* Cabeçalho da Página + Pesquisa */
-    .page-hero {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 20px;
-      margin-bottom: 28px;
-      padding-bottom: 22px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .page-title-block {
-      max-width: 720px;
-    }
-
-    .page-title {
-      font-size: clamp(1.55rem, 2.4vw, 2.05rem);
-      font-weight: 800;
-      color: var(--acetech-navy);
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-    }
-
-    .page-subtitle {
-      margin: 8px 0 0;
-      font-size: 15px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .search-toolbar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      max-width: 400px;
-    }
-
-    .search-input-wrap {
-      position: relative;
-      flex: 1;
-    }
-
-    .search-input {
-      width: 100%;
-      height: 44px;
-      padding: 0 38px 0 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background-color: #ffffff;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 14px;
-      color: var(--text-body);
-      box-shadow: 0 1px 3px rgba(15, 42, 68, 0.04);
-      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-    }
-
-    .search-input::placeholder {
-      color: #64748b;
-    }
-
-    .search-input:focus {
-      outline: none;
-      border-color: var(--acetech-navy);
-      box-shadow: 0 0 0 3px rgba(15, 42, 68, 0.12);
-    }
-
-    .btn-clear-search {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: #e2e8f0;
-      color: #334155;
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      transition: background-color var(--transition-fast);
-    }
-
-    .btn-clear-search.visible {
-      display: inline-flex;
-    }
-
-    .btn-clear-search:hover {
-      background: #cbd5e1;
-    }
-
-    .summary-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 18px;
-      font-size: 13.5px;
-      color: var(--text-muted);
-    }
-
-    .summary-stats {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .summary-divider {
-      color: #cbd5e1;
-    }
-
-    /* Alertas de Estado (Erro / Carregamento) */
-    .status-banner {
-      display: none;
-      padding: 14px 18px;
-      border-radius: 12px;
-      margin-bottom: 22px;
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .status-banner.error {
-      display: block;
-      background-color: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #991b1b;
-    }
-
-    .status-banner.info {
-      display: block;
-      background-color: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
-    }
-
-    /* Grid dos 5 Grupos */
-    .groups-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
-      align-items: start;
-    }
-
-    /* Card de Grupo */
-    .group-card {
-      background-color: var(--bg-card);
-      border-radius: var(--radius-card);
-      border: 1px solid var(--border-color);
-      box-shadow: var(--shadow-card);
-      overflow: hidden;
-    }
-
-    .group-card-header {
-      padding: 18px 22px 16px;
-      background-color: #ffffff;
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .group-title {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--acetech-navy);
-      letter-spacing: -0.01em;
-    }
-
-    .group-count {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    /* Formulário Adicionar no topo do Card */
-    .add-form {
-      padding: 14px 22px;
-      background-color: var(--bg-subtle);
-      border-bottom: 1px solid var(--border-color);
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .form-input {
-      height: 38px;
-      padding: 0 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background-color: #ffffff;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 13.5px;
-      color: var(--text-body);
-      min-width: 0;
-      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-    }
-
-    .form-input:focus {
-      outline: none;
-      border-color: var(--acetech-navy);
-      box-shadow: 0 0 0 3px rgba(15, 42, 68, 0.1);
-    }
-
-    .btn-add {
-      height: 38px;
-      padding: 0 16px;
-      border: none;
-      border-radius: 8px;
-      background-color: var(--acetech-navy);
-      color: #ffffff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color var(--transition-fast), transform var(--transition-fast);
-    }
-
-    .btn-add:hover:not(:disabled) {
-      background-color: var(--acetech-navy-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-add:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    /* Tabela dentro do Card */
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    .lotes-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    .lotes-table thead th {
-      text-align: left;
-      padding: 11px 14px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      background-color: #ffffff;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .lotes-table thead th:first-child {
-      padding-left: 22px;
-    }
-
-    .lotes-table thead th:last-child {
-      padding-right: 22px;
-      text-align: right;
-    }
-
-    .lotes-table tbody tr {
-      border-bottom: 1px solid #f1f5f9;
-      transition: background-color var(--transition-fast);
-    }
-
-    .lotes-table tbody tr:last-child {
-      border-bottom: none;
-    }
-
-    .lotes-table tbody tr:hover {
-      background-color: #f8fafc;
-    }
-
-    .lotes-table td {
-      padding: 10px 14px;
-      vertical-align: middle;
-    }
-
-    .lotes-table td:first-child {
-      padding-left: 22px;
-    }
-
-    .lotes-table td:last-child {
-      padding-right: 22px;
-    }
-
-    .cell-cor {
-      font-weight: 600;
-      color: var(--acetech-navy);
-      font-size: 14px;
-      min-width: 120px;
-    }
-
-    .lot-input {
-      width: 100%;
-      min-width: 128px;
-      height: 36px;
-      padding: 0 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background-color: #ffffff;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 14px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-body);
-      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
-    }
-
-    .lot-input:focus {
-      outline: none;
-      border-color: var(--acetech-navy);
-      box-shadow: 0 0 0 3px rgba(15, 42, 68, 0.12);
-    }
-
-    .lot-input.is-dirty {
-      border-color: #d97706;
-      background-color: #fffbeb;
-    }
-
-    .actions-cell {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      white-space: nowrap;
-    }
-
-    .btn-save {
-      height: 36px;
-      padding: 0 14px;
-      border: none;
-      border-radius: 8px;
-      background-color: var(--green-primary);
-      color: #ffffff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color var(--transition-fast), transform var(--transition-fast);
-    }
-
-    .btn-save:hover:not(:disabled) {
-      background-color: var(--green-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-save:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .btn-delete {
-      height: 36px;
-      padding: 0 12px;
-      border: 1px solid var(--red-light-border);
-      border-radius: 8px;
-      background-color: var(--red-light-bg);
-      color: var(--red-text);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color var(--transition-fast), border-color var(--transition-fast);
-    }
-
-    .btn-delete:hover:not(:disabled) {
-      background-color: var(--red-light-hover);
-      border-color: #fca5a5;
-    }
-
-    .btn-delete:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .empty-row td {
-      padding: 26px 22px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 13.5px;
-    }
-
-    /* Toast de Notificação */
-    .toast-container {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      pointer-events: none;
-    }
-
-    .toast {
-      pointer-events: auto;
-      background-color: var(--acetech-navy);
-      color: #ffffff;
-      padding: 13px 18px;
-      border-radius: 12px;
-      box-shadow: 0 10px 28px rgba(15, 42, 68, 0.24);
-      font-size: 14px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      animation: toastIn 200ms cubic-bezier(0.16, 1, 0.3, 1);
-      max-width: 380px;
-    }
-
-    .toast.success {
-      background-color: #14532d;
-      border: 1px solid #16a34a;
-    }
-
-    .toast.error {
-      background-color: #7f1d1d;
-      border: 1px solid #dc2626;
-    }
-
-    @keyframes toastIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* Modal de Confirmação de Exclusão */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(15, 42, 68, 0.48);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 90;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background-color: #ffffff;
-      border-radius: 14px;
-      border: 1px solid var(--border-color);
-      box-shadow: 0 20px 50px rgba(15, 42, 68, 0.22);
-      width: 100%;
-      max-width: 420px;
-      padding: 24px;
-    }
-
-    .modal-title {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--acetech-navy);
-      margin-bottom: 8px;
-    }
-
-    .modal-text {
-      font-size: 14.5px;
-      color: var(--text-muted);
-      margin: 0 0 22px;
-      line-height: 1.55;
-    }
-
-    .modal-actions {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-
-    .btn-modal-cancel {
-      height: 38px;
-      padding: 0 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background-color: #ffffff;
-      color: var(--text-body);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-modal-cancel:hover {
-      background-color: #f8fafc;
-    }
-
-    .btn-modal-confirm {
-      height: 38px;
-      padding: 0 16px;
-      border-radius: 8px;
-      border: none;
-      background-color: #dc2626;
-      color: #ffffff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-modal-confirm:hover {
-      background-color: #b91c1c;
-    }
-
-    /* Responsividade */
-    @media (max-width: 1120px) {
-      .groups-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .header-inner {
-        grid-template-columns: 1fr auto;
-        row-gap: 10px;
-      }
-
-      .header-center {
-        grid-column: 1 / -1;
-        order: 3;
-        text-align: left;
-        padding-top: 8px;
-        border-top: 1px solid rgba(255, 255, 255, 0.14);
-        font-size: 12px;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .main-container {
-        padding: 22px 14px 44px;
-      }
-
-      .header-inner {
-        padding: 12px 14px;
-      }
-
-      .brand-name {
-        font-size: 15px;
-      }
-
-      .btn-back-portal {
-        padding: 8px 12px;
-        font-size: 11.5px;
-      }
-
-      .add-form {
-        grid-template-columns: 1fr;
-        padding: 14px 16px;
-      }
-
-      .group-card-header {
-        padding: 16px;
-      }
-
-      .lotes-table thead th:first-child,
-      .lotes-table td:first-child {
-        padding-left: 16px;
-      }
-
-      .lotes-table thead th:last-child,
-      .lotes-table td:last-child {
-        padding-right: 16px;
-      }
-
-      .toast-container {
-        left: 14px;
-        right: 14px;
-        bottom: 14px;
-      }
-
-      .toast {
-        max-width: none;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        transition: none !important;
-        animation: none !important;
-      }
-    }
+    :root { --acetech-navy: #0f2a44; --acetech-navy-hover: #173b5e; --bg-page: #f4f6f8; --bg-card: #ffffff; --bg-subtle: #f8fafc; --border-color: #e2e8f0; --border-strong: #cbd5e1; --text-body: #1e293b; --text-muted: #64748b; --green-primary: #16a34a; --green-hover: #15803d; --red-light-bg: #fef2f2; --red-light-hover: #fee2e2; --red-light-border: #fecaca; --red-text: #dc2626; --shadow-card: 0 4px 20px rgba(15,42,68,0.06); --radius-card: 14px; --radius-control: 9px; --transition-fast: 160ms cubic-bezier(0.16,1,0.3,1); }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background-color: var(--bg-page); color: var(--text-body); font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; }
+    .portal-header { background-color: var(--acetech-navy); color: #fff; box-shadow: 0 2px 12px rgba(15,42,68,0.18); position: sticky; top: 0; z-index: 40; }
+    .header-inner { max-width: 1380px; margin: 0 auto; padding: 14px 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; }
+    .brand-zone { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; justify-self: start; min-width: 0; }
+    .brand-logo-wrap { background: #fff; border-radius: 8px; padding: 4px 8px; display: flex; align-items: center; justify-content: center; height: 40px; flex-shrink: 0; }
+    .brand-logo-img { height: 30px; width: auto; max-width: 110px; object-fit: contain; display: block; }
+    .brand-logo-fallback { display: none; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 16px; color: var(--acetech-navy); white-space: nowrap; }
+    .brand-name { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 17px; color: #fff; white-space: nowrap; }
+    .header-center { text-align: center; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #e2e8f0; text-transform: uppercase; white-space: nowrap; }
+    .header-actions { justify-self: end; }
+    .btn-back-portal { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: var(--radius-control); background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.24); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .btn-back-portal:hover { background-color: rgba(255,255,255,0.22); }
+    .main-container { max-width: 1380px; margin: 0 auto; padding: 32px 24px 56px; }
+    .page-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 28px; padding-bottom: 22px; border-bottom: 1px solid var(--border-color); }
+    .page-title-block { max-width: 720px; }
+    .page-title { font-size: clamp(1.55rem, 2.4vw, 2.05rem); font-weight: 800; color: var(--acetech-navy); letter-spacing: -0.02em; line-height: 1.15; }
+    .page-subtitle { margin: 8px 0 0; font-size: 15px; color: var(--text-muted); font-weight: 500; }
+    .search-toolbar { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 400px; }
+    .search-input-wrap { position: relative; flex: 1; }
+    .search-input { width: 100%; height: 44px; padding: 0 38px 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background-color: #fff; font-size: 14px; color: var(--text-body); }
+    .search-input:focus { outline: none; border-color: var(--acetech-navy); box-shadow: 0 0 0 3px rgba(15,42,68,0.12); }
+    .btn-clear-search { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: none; background: #e2e8f0; color: #334155; width: 24px; height: 24px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; display: none; align-items: center; justify-content: center; }
+    .btn-clear-search.visible { display: inline-flex; }
+    .summary-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; font-size: 13.5px; color: var(--text-muted); }
+    .summary-stats { display: flex; align-items: center; gap: 10px; }
+    .summary-divider { color: #cbd5e1; }
+    .status-banner { display: none; padding: 14px 18px; border-radius: 12px; margin-bottom: 22px; font-size: 14px; font-weight: 500; }
+    .status-banner.error { display: block; background-color: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .status-banner.info { display: block; background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    .groups-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+    .group-card { background-color: var(--bg-card); border-radius: var(--radius-card); border: 1px solid var(--border-color); box-shadow: var(--shadow-card); overflow: hidden; }
+    .group-card-header { padding: 18px 22px 16px; background-color: #fff; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .group-title { font-size: 17px; font-weight: 800; color: var(--acetech-navy); }
+    .group-count { font-size: 13px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+    .add-form { padding: 14px 22px; background-color: var(--bg-subtle); border-bottom: 1px solid var(--border-color); display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: center; }
+    .form-input { height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background-color: #fff; font-size: 13.5px; color: var(--text-body); min-width: 0; }
+    .form-input:focus { outline: none; border-color: var(--acetech-navy); }
+    .btn-add { height: 38px; padding: 0 16px; border: none; border-radius: 8px; background-color: var(--acetech-navy); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-add:hover:not(:disabled) { background-color: var(--acetech-navy-hover); }
+    .btn-add:disabled { opacity: 0.6; cursor: not-allowed; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    .lotes-table { width: 100%; border-collapse: collapse; }
+    .lotes-table thead th { text-align: left; padding: 11px 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; color: var(--text-muted); text-transform: uppercase; background-color: #fff; border-bottom: 1px solid var(--border-color); }
+    .lotes-table thead th:first-child { padding-left: 22px; }
+    .lotes-table thead th:last-child { padding-right: 22px; text-align: right; }
+    .lotes-table tbody tr { border-bottom: 1px solid #f1f5f9; }
+    .lotes-table tbody tr:last-child { border-bottom: none; }
+    .lotes-table tbody tr:hover { background-color: #f8fafc; }
+    .lotes-table td { padding: 10px 14px; vertical-align: middle; }
+    .lotes-table td:first-child { padding-left: 22px; }
+    .lotes-table td:last-child { padding-right: 22px; }
+    .cell-cor { font-weight: 600; color: var(--acetech-navy); font-size: 14px; min-width: 120px; }
+    .lot-input { width: 100%; min-width: 128px; height: 36px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--border-strong); background-color: #fff; font-size: 14px; font-weight: 600; color: var(--text-body); }
+    .lot-input:focus { outline: none; border-color: var(--acetech-navy); box-shadow: 0 0 0 3px rgba(15,42,68,0.12); }
+    .lot-input.is-dirty { border-color: #d97706; background-color: #fffbeb; }
+    .actions-cell { display: flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; }
+    .btn-save { height: 36px; padding: 0 14px; border: none; border-radius: 8px; background-color: var(--green-primary); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-save:hover:not(:disabled) { background-color: var(--green-hover); }
+    .btn-save:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-delete { height: 36px; padding: 0 12px; border: 1px solid var(--red-light-border); border-radius: 8px; background-color: var(--red-light-bg); color: var(--red-text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-delete:hover:not(:disabled) { background-color: var(--red-light-hover); }
+    .empty-row td { padding: 26px 22px; text-align: center; color: var(--text-muted); font-size: 13.5px; }
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 100; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+    .toast { pointer-events: auto; background-color: var(--acetech-navy); color: #fff; padding: 13px 18px; border-radius: 12px; box-shadow: 0 10px 28px rgba(15,42,68,0.24); font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px; max-width: 380px; }
+    .toast.success { background-color: #14532d; border: 1px solid #16a34a; }
+    .toast.error { background-color: #7f1d1d; border: 1px solid #dc2626; }
+    .modal-backdrop { position: fixed; inset: 0; background-color: rgba(15,42,68,0.48); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 90; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background-color: #fff; border-radius: 14px; border: 1px solid var(--border-color); box-shadow: 0 20px 50px rgba(15,42,68,0.22); width: 100%; max-width: 420px; padding: 24px; }
+    .modal-title { font-size: 18px; font-weight: 800; color: var(--acetech-navy); margin-bottom: 8px; }
+    .modal-text { font-size: 14.5px; color: var(--text-muted); margin: 0 0 22px; line-height: 1.55; }
+    .modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .btn-modal-cancel { height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border-strong); background-color: #fff; color: var(--text-body); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-modal-confirm { height: 38px; padding: 0 16px; border-radius: 8px; border: none; background-color: #dc2626; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+    @media (max-width: 1120px) { .groups-grid { grid-template-columns: 1fr; } .header-inner { grid-template-columns: 1fr auto; row-gap: 10px; } .header-center { grid-column: 1 / -1; order: 3; text-align: left; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.14); font-size: 12px; } }
+    @media (max-width: 640px) { .main-container { padding: 22px 14px 44px; } .header-inner { padding: 12px 14px; } .brand-name { font-size: 15px; } .add-form { grid-template-columns: 1fr; padding: 14px 16px; } .group-card-header { padding: 16px; } .toast-container { left: 14px; right: 14px; bottom: 14px; } .toast { max-width: none; } }
   </style>
 </head>
 <body>
-
-  <!-- Header Institucional Acetech -->
   <header class="portal-header">
     <div class="header-inner">
       <a href="../index.html" class="brand-zone">
         <span class="brand-logo-wrap">
-          <img
-            src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
-            alt="Logo Acetech Embalagens"
-            class="brand-logo-img"
-            referrerpolicy="no-referrer"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';"
-          />
+          <img src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="Logo Acetech Embalagens" class="brand-logo-img" referrerpolicy="no-referrer" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';" />
           <span class="brand-logo-fallback">ACETECH</span>
         </span>
         <span class="brand-name">ACETECH Embalagens</span>
       </a>
-
       <div class="header-center">CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</div>
-
-      <div class="header-actions">
-        <a href="../index.html" class="btn-back-portal">← VOLTAR AO PORTAL</a>
-      </div>
+      <div class="header-actions"><a href="../index.html" class="btn-back-portal">← VOLTAR AO PORTAL</a></div>
     </div>
   </header>
-
   <main class="main-container">
     <section class="page-hero">
       <div class="page-title-block">
         <h1 class="page-title">LOTES DE TINTAS - PAINEL MESTRE</h1>
         <p class="page-subtitle">Alterou aqui, altera em todos os setores automaticamente</p>
       </div>
-
       <div class="search-toolbar">
         <div class="search-input-wrap">
-          <input
-            type="text"
-            id="searchInput"
-            class="search-input"
-            placeholder="🔍 Pesquisar por cor ou lote..."
-            aria-label="Pesquisar por cor ou lote"
-            autocomplete="off"
-          />
-          <button
-            type="button"
-            id="clearSearchBtn"
-            class="btn-clear-search"
-            aria-label="Limpar pesquisa"
-            title="Limpar pesquisa"
-          >×</button>
+          <input type="text" id="searchInput" class="search-input" placeholder="🔍 Pesquisar por cor ou lote..." aria-label="Pesquisar por cor ou lote" autocomplete="off" />
+          <button type="button" id="clearSearchBtn" class="btn-clear-search" aria-label="Limpar pesquisa" title="Limpar pesquisa">×</button>
         </div>
       </div>
     </section>
-
     <div class="summary-bar">
-      <div class="summary-stats" id="summaryStats">
-        <span>Carregando grupos e lotes...</span>
-      </div>
-      <div id="syncInfo" style="font-size: 13px; color: var(--text-muted);">
-        Sincronização em tempo real com Firestore
-      </div>
+      <div class="summary-stats" id="summaryStats"><span>Carregando grupos e lotes...</span></div>
+      <div id="syncInfo" style="font-size: 13px; color: var(--text-muted);">Sincronização em tempo real com Firestore</div>
     </div>
-
     <div id="statusBanner" class="status-banner" role="alert"></div>
-
-    <!-- Container dos 5 Cards -->
     <section id="groupsGrid" class="groups-grid" aria-label="Grupos de lotes de tintas"></section>
   </main>
-
-  <!-- Modal de Confirmação -->
   <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
     <div class="modal-box">
       <h2 id="deleteModalTitle" class="modal-title">Confirmar exclusão</h2>
@@ -860,93 +133,67 @@
       </div>
     </div>
   </div>
-
-  <!-- Toast Container -->
   <div id="toastContainer" class="toast-container" aria-live="polite"></div>
-
-  <!-- Firebase Compat SDK + Configuração do Projeto -->
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
   <script src="../firebase-config.js"></script>
-
   <script>
     (function () {
       'use strict';
-
-      // Definição dos 5 grupos e lotes iniciais obrigatórios
       const GRUPOS_CONFIG = [
-        {
-          nome: 'COR LM',
-          itens: [
-            { cor: 'AM-BZ', numeroLote: '200941-05' },
-            { cor: 'AZ-FT', numeroLote: '201267-04' },
-            { cor: 'LACA', numeroLote: '201267-10' },
-            { cor: 'RUBI', numeroLote: '201267-11' },
-            { cor: 'PRATA', numeroLote: '200941-02' },
-            { cor: 'ROSA', numeroLote: '199399-01' },
-            { cor: 'VERDE', numeroLote: '200649-06' },
-            { cor: 'VIOLET', numeroLote: '201267-08' },
-            { cor: 'PRETO', numeroLote: '200457-04' },
-            { cor: 'BRANCO', numeroLote: '201267-01' },
-            { cor: 'Base de corte', numeroLote: '201267-12' },
-            { cor: 'BRANCO INX', numeroLote: '3464007' }
-          ]
-        },
-        {
-          nome: 'COR GL',
-          itens: [
-            { cor: 'AM-BZ', numeroLote: '197502-02' },
-            { cor: 'AZ-FT', numeroLote: '197502-01' },
-            { cor: 'LACA', numeroLote: '199136-06' },
-            { cor: 'RUBI', numeroLote: '195185-06' },
-            { cor: 'BRANCO', numeroLote: '197272-0' },
-            { cor: 'Base', numeroLote: '198851-07' },
-            { cor: 'PRETO CH', numeroLote: '197718-03' }
-          ]
-        },
-        {
-          nome: 'CROMIAS LM',
-          itens: [
-            { cor: 'AM', numeroLote: '201267-06' },
-            { cor: 'CYAN', numeroLote: '199523-04' },
-            { cor: 'MAG', numeroLote: '200649-09' },
-            { cor: 'PRETO', numeroLote: '201267-07' }
-          ]
-        },
-        {
-          nome: 'CROMIAS GL',
-          itens: [
-            { cor: 'AM', numeroLote: '198251-02' },
-            { cor: 'CYAN', numeroLote: '198251-08' },
-            { cor: 'MAG', numeroLote: '192650-28' },
-            { cor: 'PRETO', numeroLote: '192650-29' }
-          ]
-        },
-        {
-          nome: 'WIKOFF',
-          itens: [
-            { cor: 'AM CROMIA', numeroLote: '75914-26' },
-            { cor: 'MG', numeroLote: '75792-26' },
-            { cor: 'CYAN', numeroLote: '76259-26' },
-            { cor: 'PT', numeroLote: '74200-26' },
-            { cor: 'LACA', numeroLote: '75008-26' },
-            { cor: 'VIO', numeroLote: '75562-26' },
-            { cor: 'AM RT', numeroLote: '75793-26' },
-            { cor: 'Branco', numeroLote: '75941-26' },
-            { cor: 'Verniz', numeroLote: '75791-26' }
-          ]
-        }
+        { nome: 'COR LM', itens: [
+          { cor: 'AM-BZ', numeroLote: '200941-05' },
+          { cor: 'AZ-FT', numeroLote: '201267-04' },
+          { cor: 'LACA', numeroLote: '201267-10' },
+          { cor: 'RUBI', numeroLote: '201267-11' },
+          { cor: 'PRATA', numeroLote: '200941-02' },
+          { cor: 'ROSA', numeroLote: '199399-01' },
+          { cor: 'VERDE', numeroLote: '200649-06' },
+          { cor: 'VIOLET', numeroLote: '201267-08' },
+          { cor: 'PRETO', numeroLote: '200457-04' },
+          { cor: 'BRANCO', numeroLote: '201267-01' },
+          { cor: 'Base de corte', numeroLote: '201267-12' },
+          { cor: 'BRANCO INX', numeroLote: '3464007' }
+        ]},
+        { nome: 'COR GL', itens: [
+          { cor: 'AM-BZ', numeroLote: '197502-02' },
+          { cor: 'AZ-FT', numeroLote: '197502-01' },
+          { cor: 'LACA', numeroLote: '199136-06' },
+          { cor: 'RUBI', numeroLote: '195185-06' },
+          { cor: 'BRANCO', numeroLote: '197272-0' },
+          { cor: 'Base', numeroLote: '198851-07' },
+          { cor: 'PRETO CH', numeroLote: '197718-03' }
+        ]},
+        { nome: 'CROMIAS LM', itens: [
+          { cor: 'AM', numeroLote: '201267-06' },
+          { cor: 'CYAN', numeroLote: '199523-04' },
+          { cor: 'MAG', numeroLote: '200649-09' },
+          { cor: 'PRETO', numeroLote: '201267-07' }
+        ]},
+        { nome: 'CROMIAS GL', itens: [
+          { cor: 'AM', numeroLote: '198251-02' },
+          { cor: 'CYAN', numeroLote: '198251-08' },
+          { cor: 'MAG', numeroLote: '192650-28' },
+          { cor: 'PRETO', numeroLote: '192650-29' }
+        ]},
+        { nome: 'WIKOFF', itens: [
+          { cor: 'AM CROMIA', numeroLote: '75914-26' },
+          { cor: 'MG', numeroLote: '75792-26' },
+          { cor: 'CYAN', numeroLote: '76259-26' },
+          { cor: 'PT', numeroLote: '74200-26' },
+          { cor: 'LACA', numeroLote: '75008-26' },
+          { cor: 'VIO', numeroLote: '75562-26' },
+          { cor: 'AM RT', numeroLote: '75793-26' },
+          { cor: 'Branco', numeroLote: '75941-26' },
+          { cor: 'Verniz', numeroLote: '75791-26' }
+        ]}
       ];
-
-      // Estado em memória (sem localStorage)
       let allLotes = [];
       let searchTerm = '';
       let isLoading = true;
       let seedInProgress = false;
       let pendingDeleteDoc = null;
-      const draftValues = new Map(); // id -> string editada ainda não salva
-
-      // Elementos DOM
+      const draftValues = new Map();
       const groupsGridEl = document.getElementById('groupsGrid');
       const searchInputEl = document.getElementById('searchInput');
       const clearSearchBtnEl = document.getElementById('clearSearchBtn');
@@ -957,363 +204,149 @@
       const deleteModalTextEl = document.getElementById('deleteModalText');
       const cancelDeleteBtnEl = document.getElementById('cancelDeleteBtn');
       const confirmDeleteBtnEl = document.getElementById('confirmDeleteBtn');
-
-      // Inicialização segura do Firestore compatível com ../firebase-config.js
-      let firestoreDb = null;
-      try {
-        if (typeof db !== 'undefined' && db) {
-          firestoreDb = db;
-        } else if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length > 0) {
-          firestoreDb = firebase.firestore();
-        }
-      } catch (err) {
-        console.error('Erro ao obter instância do Firestore:', err);
+      let firestoreDb = window.db || window.firestoreDb || null;
+      if (!firestoreDb && typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length > 0) {
+        firestoreDb = firebase.firestore();
+        window.db = firestoreDb;
+        window.firestoreDb = firestoreDb;
       }
-
-      function showBanner(message, type) {
-        statusBannerEl.textContent = message;
-        statusBannerEl.className = 'status-banner ' + (type || 'info');
-      }
-
-      function hideBanner() {
-        statusBannerEl.textContent = '';
-        statusBannerEl.className = 'status-banner';
-      }
-
+      function showBanner(message, type) { statusBannerEl.textContent = message; statusBannerEl.className = 'status-banner ' + (type || 'info'); }
+      function hideBanner() { statusBannerEl.textContent = ''; statusBannerEl.className = 'status-banner'; }
       function showToast(message, variant) {
         const toast = document.createElement('div');
         toast.className = 'toast ' + (variant || 'success');
         toast.textContent = message;
         toastContainerEl.appendChild(toast);
-
         setTimeout(function () {
           toast.style.opacity = '0';
           toast.style.transform = 'translateY(8px)';
           toast.style.transition = 'opacity 180ms ease, transform 180ms ease';
-          setTimeout(function () {
-            if (toast.parentNode) {
-              toast.parentNode.removeChild(toast);
-            }
-          }, 200);
+          setTimeout(function () { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 200);
         }, 3200);
       }
-
-      function normalizeText(value) {
-        return String(value || '')
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase()
-          .trim();
-      }
-
-      function slugify(value) {
-        return normalizeText(value)
-          .replace(/[^a-z0-9]+/g, '_')
-          .replace(/^_+|_+$/g, '');
-      }
-
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      // Popula a coleção 'lotes' apenas se estiver completamente vazia, usando IDs determinísticos para evitar duplicação
+      function normalizeText(value) { return String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+      function slugify(value) { return normalizeText(value).replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, ''); }
+      function escapeHtml(str) { return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
       async function seedInitialLotesIfEmpty() {
         if (!firestoreDb || seedInProgress) return;
         seedInProgress = true;
-
         try {
           const checkSnap = await firestoreDb.collection('lotes').limit(1).get();
-          if (!checkSnap.empty) {
-            seedInProgress = false;
-            return;
-          }
-
+          if (!checkSnap.empty) { seedInProgress = false; return; }
           const batch = firestoreDb.batch();
           const serverTime = firebase.firestore.FieldValue.serverTimestamp();
-
           GRUPOS_CONFIG.forEach(function (grupoObj) {
             grupoObj.itens.forEach(function (item, idx) {
               const docId = 'seed_' + slugify(grupoObj.nome) + '__' + slugify(item.cor);
               const docRef = firestoreDb.collection('lotes').doc(docId);
-              batch.set(docRef, {
-                grupo: grupoObj.nome,
-                cor: item.cor,
-                numeroLote: item.numeroLote,
-                ordem: idx,
-                dataAtualizacao: serverTime,
-                atualizadoPor: 'Painel Lotes'
-              });
+              batch.set(docRef, { grupo: grupoObj.nome, cor: item.cor, numeroLote: item.numeroLote, ordem: idx, dataAtualizacao: serverTime, atualizadoPor: 'Painel Lotes' });
             });
           });
-
           await batch.commit();
-        } catch (err) {
-          console.error('Erro ao popular lotes iniciais no Firestore:', err);
-          showBanner('Não foi possível inicializar os lotes padrão no Firestore. Verifique as permissões e a conexão.', 'error');
-        } finally {
-          seedInProgress = false;
-        }
+        } catch (err) { console.error('Erro ao popular lotes iniciais:', err); showBanner('Não foi possível inicializar os lotes padrão no Firestore. Verifique as permissões e a conexão.', 'error'); }
+        finally { seedInProgress = false; }
       }
-
-      // Salvar edição de um lote no Firestore
-      // Lido pelo controle-processo via onSnapshot
       async function handleSaveLote(docId, grupo, cor, inputEl, btnEl) {
-        if (!firestoreDb) {
-          showToast('Firestore não conectado.', 'error');
-          return;
-        }
-
+        if (!firestoreDb) { showToast('Firestore não conectado.', 'error'); return; }
         const novoLote = inputEl.value.trim();
-        if (!novoLote) {
-          showToast('Informe o número do lote antes de salvar.', 'error');
-          inputEl.focus();
-          return;
-        }
-
+        if (!novoLote) { showToast('Informe o número do lote antes de salvar.', 'error'); inputEl.focus(); return; }
         btnEl.disabled = true;
         const originalLabel = btnEl.textContent;
         btnEl.textContent = 'Salvando...';
-
         try {
-          // Lido pelo controle-processo via onSnapshot
-          await firestoreDb.collection('lotes').doc(docId).set({
-            grupo: grupo,
-            cor: cor,
-            numeroLote: novoLote,
-            dataAtualizacao: firebase.firestore.FieldValue.serverTimestamp(),
-            atualizadoPor: 'Painel Lotes'
-          }, { merge: true });
-
+          await firestoreDb.collection('lotes').doc(docId).set({ grupo: grupo, cor: cor, numeroLote: novoLote, dataAtualizacao: firebase.firestore.FieldValue.serverTimestamp(), atualizadoPor: 'Painel Lotes' }, { merge: true });
           draftValues.delete(docId);
           inputEl.classList.remove('is-dirty');
           showToast('✅ Lote atualizado em todos os setores!', 'success');
-        } catch (err) {
-          console.error('Erro ao salvar lote:', err);
-          showToast('Erro ao salvar lote. Tente novamente.', 'error');
-        } finally {
-          btnEl.disabled = false;
-          btnEl.textContent = originalLabel;
-        }
+        } catch (err) { console.error('Erro ao salvar lote:', err); showToast('Erro ao salvar lote. Tente novamente.', 'error'); }
+        finally { btnEl.disabled = false; btnEl.textContent = originalLabel; }
       }
-
-      // Adicionar nova cor/lote em um grupo
       async function handleAddLote(grupo, corInputEl, loteInputEl, addBtnEl) {
-        if (!firestoreDb) {
-          showToast('Firestore não conectado.', 'error');
-          return;
-        }
-
+        if (!firestoreDb) { showToast('Firestore não conectado.', 'error'); return; }
         const cor = corInputEl.value.trim();
         const numeroLote = loteInputEl.value.trim();
-
-        if (!cor || !numeroLote) {
-          showToast('Preencha os campos COR e LOTE para adicionar.', 'error');
-          if (!cor) corInputEl.focus();
-          else loteInputEl.focus();
-          return;
-        }
-
+        if (!cor || !numeroLote) { showToast('Preencha os campos COR e LOTE para adicionar.', 'error'); if (!cor) corInputEl.focus(); else loteInputEl.focus(); return; }
         addBtnEl.disabled = true;
         const originalText = addBtnEl.textContent;
         addBtnEl.textContent = 'Adicionando...';
-
         try {
-          const itensDoGrupo = allLotes.filter(function (item) {
-            return item.grupo === grupo;
-          });
-          const maxOrdem = itensDoGrupo.reduce(function (max, item) {
-            return typeof item.ordem === 'number' && item.ordem > max ? item.ordem : max;
-          }, -1);
-
-          // Lido pelo controle-processo via onSnapshot
-          await firestoreDb.collection('lotes').add({
-            grupo: grupo,
-            cor: cor,
-            numeroLote: numeroLote,
-            ordem: maxOrdem + 1,
-            dataAtualizacao: firebase.firestore.FieldValue.serverTimestamp(),
-            atualizadoPor: 'Painel Lotes'
-          });
-
-          corInputEl.value = '';
-          loteInputEl.value = '';
-          corInputEl.focus();
+          const itensDoGrupo = allLotes.filter(function (item) { return item.grupo === grupo; });
+          const maxOrdem = itensDoGrupo.reduce(function (max, item) { return typeof item.ordem === 'number' && item.ordem > max ? item.ordem : max; }, -1);
+          await firestoreDb.collection('lotes').add({ grupo: grupo, cor: cor, numeroLote: numeroLote, ordem: maxOrdem + 1, dataAtualizacao: firebase.firestore.FieldValue.serverTimestamp(), atualizadoPor: 'Painel Lotes' });
+          corInputEl.value = ''; loteInputEl.value = ''; corInputEl.focus();
           showToast('✅ Lote atualizado em todos os setores!', 'success');
-        } catch (err) {
-          console.error('Erro ao adicionar lote:', err);
-          showToast('Erro ao adicionar novo lote.', 'error');
-        } finally {
-          addBtnEl.disabled = false;
-          addBtnEl.textContent = originalText;
-        }
+        } catch (err) { console.error('Erro ao adicionar lote:', err); showToast('Erro ao adicionar novo lote.', 'error'); }
+        finally { addBtnEl.disabled = false; addBtnEl.textContent = originalText; }
       }
-
-      // Modal de confirmação de exclusão
       function openDeleteModal(docItem) {
         pendingDeleteDoc = docItem;
-        deleteModalTextEl.innerHTML =
-          'Deseja excluir a cor <strong>' +
-          escapeHtml(docItem.cor) +
-          '</strong> (Lote <strong>' +
-          escapeHtml(docItem.numeroLote) +
-          '</strong>) do grupo <strong>' +
-          escapeHtml(docItem.grupo) +
-          '</strong>? Essa alteração será aplicada em todos os setores.';
+        deleteModalTextEl.innerHTML = 'Deseja excluir a cor <strong>' + escapeHtml(docItem.cor) + '</strong> (Lote <strong>' + escapeHtml(docItem.numeroLote) + '</strong>) do grupo <strong>' + escapeHtml(docItem.grupo) + '</strong>? Essa alteração será aplicada em todos os setores.';
         deleteModalEl.classList.add('open');
         confirmDeleteBtnEl.focus();
       }
-
-      function closeDeleteModal() {
-        pendingDeleteDoc = null;
-        deleteModalEl.classList.remove('open');
-      }
-
+      function closeDeleteModal() { pendingDeleteDoc = null; deleteModalEl.classList.remove('open'); }
       async function confirmDeleteLote() {
         if (!pendingDeleteDoc || !firestoreDb) return;
-
         const targetDoc = pendingDeleteDoc;
         confirmDeleteBtnEl.disabled = true;
         confirmDeleteBtnEl.textContent = 'Excluindo...';
-
         try {
-          // Lido pelo controle-processo via onSnapshot
           await firestoreDb.collection('lotes').doc(targetDoc.id).delete();
           draftValues.delete(targetDoc.id);
           closeDeleteModal();
           showToast('✅ Lote atualizado em todos os setores!', 'success');
-        } catch (err) {
-          console.error('Erro ao excluir lote:', err);
-          showToast('Erro ao excluir lote. Tente novamente.', 'error');
-        } finally {
-          confirmDeleteBtnEl.disabled = false;
-          confirmDeleteBtnEl.textContent = 'Excluir';
-        }
+        } catch (err) { console.error('Erro ao excluir lote:', err); showToast('Erro ao excluir lote. Tente novamente.', 'error'); }
+        finally { confirmDeleteBtnEl.disabled = false; confirmDeleteBtnEl.textContent = 'Excluir'; }
       }
-
       cancelDeleteBtnEl.addEventListener('click', closeDeleteModal);
       confirmDeleteBtnEl.addEventListener('click', confirmDeleteLote);
-      deleteModalEl.addEventListener('click', function (e) {
-        if (e.target === deleteModalEl) {
-          closeDeleteModal();
-        }
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && deleteModalEl.classList.contains('open')) {
-          closeDeleteModal();
-        }
-      });
-
-      // Renderização dos 5 cards e tabelas
+      deleteModalEl.addEventListener('click', function (e) { if (e.target === deleteModalEl) closeDeleteModal(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && deleteModalEl.classList.contains('open')) closeDeleteModal(); });
       function renderGroups() {
-        // Preserva foco caso o usuário esteja digitando em algum input de lote
         const activeEl = document.activeElement;
         const activeDocId = activeEl && activeEl.dataset ? activeEl.dataset.docId : null;
         const activeSelectionStart = activeEl && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
-
         const query = normalizeText(searchTerm);
         let totalVisible = 0;
-
         groupsGridEl.innerHTML = '';
-
         GRUPOS_CONFIG.forEach(function (grupoObj) {
-          const groupItems = allLotes
-            .filter(function (item) {
-              return item.grupo === grupoObj.nome;
-            })
-            .sort(function (a, b) {
-              const ordA = typeof a.ordem === 'number' ? a.ordem : 9999;
-              const ordB = typeof b.ordem === 'number' ? b.ordem : 9999;
-              if (ordA !== ordB) return ordA - ordB;
-              return String(a.cor || '').localeCompare(String(b.cor || ''), 'pt-BR');
-            });
-
-          const filteredItems = query
-            ? groupItems.filter(function (item) {
-                const matchCor = normalizeText(item.cor).includes(query);
-                const matchLote = normalizeText(item.numeroLote).includes(query);
-                return matchCor || matchLote;
-              })
-            : groupItems;
-
+          const groupItems = allLotes.filter(function (item) { return item.grupo === grupoObj.nome; }).sort(function (a, b) {
+            const ordA = typeof a.ordem === 'number' ? a.ordem : 9999;
+            const ordB = typeof b.ordem === 'number' ? b.ordem : 9999;
+            if (ordA !== ordB) return ordA - ordB;
+            return String(a.cor || '').localeCompare(String(b.cor || ''), 'pt-BR');
+          });
+          const filteredItems = query ? groupItems.filter(function (item) { return normalizeText(item.cor).includes(query) || normalizeText(item.numeroLote).includes(query); }) : groupItems;
           totalVisible += filteredItems.length;
-
-          // Card Container
           const card = document.createElement('article');
           card.className = 'group-card';
-
-          // Cabeçalho do Card
           const cardHeader = document.createElement('div');
           cardHeader.className = 'group-card-header';
-
           const titleEl = document.createElement('h2');
-          titleEl.className = 'group-title';
-          titleEl.textContent = grupoObj.nome;
-
+          titleEl.className = 'group-title'; titleEl.textContent = grupoObj.nome;
           const countEl = document.createElement('span');
           countEl.className = 'group-count';
-          countEl.textContent = query
-            ? filteredItems.length + ' de ' + groupItems.length + ' cores'
-            : groupItems.length + (groupItems.length === 1 ? ' cor' : ' cores');
-
-          cardHeader.appendChild(titleEl);
-          cardHeader.appendChild(countEl);
-          card.appendChild(cardHeader);
-
-          // Formulário Adicionar no topo do card
+          countEl.textContent = query ? filteredItems.length + ' de ' + groupItems.length + ' cores' : groupItems.length + (groupItems.length === 1 ? ' cor' : ' cores');
+          cardHeader.appendChild(titleEl); cardHeader.appendChild(countEl); card.appendChild(cardHeader);
           const addForm = document.createElement('form');
-          addForm.className = 'add-form';
-          addForm.setAttribute('novalidate', 'true');
-
+          addForm.className = 'add-form'; addForm.setAttribute('novalidate', 'true');
           const corInput = document.createElement('input');
-          corInput.type = 'text';
-          corInput.className = 'form-input';
-          corInput.placeholder = 'Cor (ex: AZ-FT)';
-          corInput.setAttribute('aria-label', 'Nova cor para ' + grupoObj.nome);
-
+          corInput.type = 'text'; corInput.className = 'form-input'; corInput.placeholder = 'Cor (ex: AZ-FT)'; corInput.setAttribute('aria-label', 'Nova cor para ' + grupoObj.nome);
           const loteInput = document.createElement('input');
-          loteInput.type = 'text';
-          loteInput.className = 'form-input';
-          loteInput.placeholder = 'Nº do Lote';
-          loteInput.setAttribute('aria-label', 'Número do lote para ' + grupoObj.nome);
-
+          loteInput.type = 'text'; loteInput.className = 'form-input'; loteInput.placeholder = 'Nº do Lote'; loteInput.setAttribute('aria-label', 'Número do lote para ' + grupoObj.nome);
           const addBtn = document.createElement('button');
-          addBtn.type = 'submit';
-          addBtn.className = 'btn-add';
-          addBtn.textContent = '+ ADICIONAR';
-
-          addForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            handleAddLote(grupoObj.nome, corInput, loteInput, addBtn);
-          });
-
-          addForm.appendChild(corInput);
-          addForm.appendChild(loteInput);
-          addForm.appendChild(addBtn);
+          addBtn.type = 'submit'; addBtn.className = 'btn-add'; addBtn.textContent = '+ ADICIONAR';
+          addForm.addEventListener('submit', function (e) { e.preventDefault(); handleAddLote(grupoObj.nome, corInput, loteInput, addBtn); });
+          addForm.appendChild(corInput); addForm.appendChild(loteInput); addForm.appendChild(addBtn);
           card.appendChild(addForm);
-
-          // Tabela
           const tableWrap = document.createElement('div');
           tableWrap.className = 'table-wrap';
-
           const table = document.createElement('table');
           table.className = 'lotes-table';
-
           const thead = document.createElement('thead');
-          thead.innerHTML =
-            '<tr>' +
-              '<th>COR</th>' +
-              '<th>NÚMERO DO LOTE</th>' +
-              '<th>AÇÕES</th>' +
-            '</tr>';
+          thead.innerHTML = '<tr><th>COR</th><th>NÚMERO DO LOTE</th><th>AÇÕES</th></tr>';
           table.appendChild(thead);
-
           const tbody = document.createElement('tbody');
-
           if (isLoading) {
             const loadingRow = document.createElement('tr');
             loadingRow.className = 'empty-row';
@@ -1322,1619 +355,79 @@
           } else if (filteredItems.length === 0) {
             const emptyRow = document.createElement('tr');
             emptyRow.className = 'empty-row';
-            emptyRow.innerHTML = query
-              ? '<td colspan="3">Nenhum lote encontrado em ' + escapeHtml(grupoObj.nome) + ' para "' + escapeHtml(searchTerm) + '".</td>'
-              : '<td colspan="3">Nenhuma cor cadastrada neste grupo. Adicione acima.</td>';
+            emptyRow.innerHTML = query ? '<td colspan="3">Nenhum lote encontrado em ' + escapeHtml(grupoObj.nome) + ' para "' + escapeHtml(searchTerm) + '".</td>' : '<td colspan="3">Nenhuma cor cadastrada neste grupo. Adicione acima.</td>';
             tbody.appendChild(emptyRow);
           } else {
             filteredItems.forEach(function (item) {
               const tr = document.createElement('tr');
-
               const tdCor = document.createElement('td');
-              tdCor.className = 'cell-cor';
-              tdCor.textContent = item.cor;
-
+              tdCor.className = 'cell-cor'; tdCor.textContent = item.cor;
               const tdLote = document.createElement('td');
               const inputLote = document.createElement('input');
-              inputLote.type = 'text';
-              inputLote.className = 'lot-input';
-              inputLote.dataset.docId = item.id;
-              inputLote.setAttribute('aria-label', 'Número do lote para ' + item.cor);
-
+              inputLote.type = 'text'; inputLote.className = 'lot-input'; inputLote.dataset.docId = item.id; inputLote.setAttribute('aria-label', 'Número do lote para ' + item.cor);
               const hasDraft = draftValues.has(item.id);
               const currentValue = hasDraft ? draftValues.get(item.id) : (item.numeroLote || '');
               inputLote.value = currentValue;
-              if (hasDraft && currentValue !== (item.numeroLote || '')) {
-                inputLote.classList.add('is-dirty');
-              }
-
+              if (hasDraft && currentValue !== (item.numeroLote || '')) inputLote.classList.add('is-dirty');
               const tdActions = document.createElement('td');
               const actionsDiv = document.createElement('div');
               actionsDiv.className = 'actions-cell';
-
               const saveBtn = document.createElement('button');
-              saveBtn.type = 'button';
-              saveBtn.className = 'btn-save';
-              saveBtn.textContent = 'SALVAR';
-
+              saveBtn.type = 'button'; saveBtn.className = 'btn-save'; saveBtn.textContent = 'SALVAR';
               const deleteBtn = document.createElement('button');
-              deleteBtn.type = 'button';
-              deleteBtn.className = 'btn-delete';
-              deleteBtn.textContent = 'EXCLUIR';
-
+              deleteBtn.type = 'button'; deleteBtn.className = 'btn-delete'; deleteBtn.textContent = 'EXCLUIR';
               inputLote.addEventListener('input', function () {
                 const val = inputLote.value;
-                if (val !== (item.numeroLote || '')) {
-                  draftValues.set(item.id, val);
-                  inputLote.classList.add('is-dirty');
-                } else {
-                  draftValues.delete(item.id);
-                  inputLote.classList.remove('is-dirty');
-                }
+                if (val !== (item.numeroLote || '')) { draftValues.set(item.id, val); inputLote.classList.add('is-dirty'); }
+                else { draftValues.delete(item.id); inputLote.classList.remove('is-dirty'); }
               });
-
-              inputLote.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  handleSaveLote(item.id, item.grupo, item.cor, inputLote, saveBtn);
-                }
-              });
-
-              saveBtn.addEventListener('click', function () {
-                handleSaveLote(item.id, item.grupo, item.cor, inputLote, saveBtn);
-              });
-
-              deleteBtn.addEventListener('click', function () {
-                openDeleteModal(item);
-              });
-
+              inputLote.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); handleSaveLote(item.id, item.grupo, item.cor, inputLote, saveBtn); } });
+              saveBtn.addEventListener('click', function () { handleSaveLote(item.id, item.grupo, item.cor, inputLote, saveBtn); });
+              deleteBtn.addEventListener('click', function () { openDeleteModal(item); });
               tdLote.appendChild(inputLote);
-              actionsDiv.appendChild(saveBtn);
-              actionsDiv.appendChild(deleteBtn);
+              actionsDiv.appendChild(saveBtn); actionsDiv.appendChild(deleteBtn);
               tdActions.appendChild(actionsDiv);
-
-              tr.appendChild(tdCor);
-              tr.appendChild(tdLote);
-              tr.appendChild(tdActions);
+              tr.appendChild(tdCor); tr.appendChild(tdLote); tr.appendChild(tdActions);
               tbody.appendChild(tr);
             });
           }
-
           table.appendChild(tbody);
           tableWrap.appendChild(table);
           card.appendChild(tableWrap);
           groupsGridEl.appendChild(card);
         });
-
-        // Atualiza barra de resumo
-        if (isLoading) {
-          summaryStatsEl.innerHTML = '<span>Conectando ao Firestore...</span>';
-        } else {
-          const statsHtml =
-            '<span>5 grupos ativos</span>' +
-            '<span class="summary-divider">·</span>' +
-            '<span>' + totalVisible + (query ? ' resultados encontrados' : ' lotes cadastrados') + '</span>';
-          summaryStatsEl.innerHTML = statsHtml;
-        }
-
-        // Restaura foco se usuário estava editando um input específico
+        if (isLoading) { summaryStatsEl.innerHTML = '<span>Conectando ao Firestore...</span>'; }
+        else { summaryStatsEl.innerHTML = '<span>5 grupos ativos</span><span class="summary-divider">·</span><span>' + totalVisible + (query ? ' resultados encontrados' : ' lotes cadastrados') + '</span>'; }
         if (activeDocId) {
           const targetInput = groupsGridEl.querySelector('input[data-doc-id="' + CSS.escape(activeDocId) + '"]');
-          if (targetInput) {
-            targetInput.focus();
-            if (activeSelectionStart !== null) {
-              try {
-                targetInput.setSelectionRange(activeSelectionStart, activeSelectionStart);
-              } catch (_) {}
-            }
-          }
+          if (targetInput) { targetInput.focus(); if (activeSelectionStart !== null) { try { targetInput.setSelectionRange(activeSelectionStart, activeSelectionStart); } catch (_) {} } }
         }
       }
-
-      // Eventos da barra de pesquisa
       searchInputEl.addEventListener('input', function () {
         searchTerm = searchInputEl.value;
         clearSearchBtnEl.classList.toggle('visible', searchTerm.length > 0);
         renderGroups();
       });
-
       clearSearchBtnEl.addEventListener('click', function () {
-        searchTerm = '';
-        searchInputEl.value = '';
-        clearSearchBtnEl.classList.remove('visible');
-        searchInputEl.focus();
-        renderGroups();
+        searchTerm = ''; searchInputEl.value = ''; clearSearchBtnEl.classList.remove('visible'); searchInputEl.focus(); renderGroups();
       });
-
-      // Inicialização principal + Listener em tempo real (onSnapshot)
       async function init() {
         renderGroups();
-
         if (!firestoreDb) {
           isLoading = false;
           renderGroups();
-          showBanner(
-      <!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lotes de Tintas - Painel Mestre | Acetech Embalagens</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --acetech-navy: #0f2a44;
-      --acetech-navy-hover: #173b5e;
-      --acetech-navy-soft: rgba(15, 42, 68, 0.08);
-      --bg-page: #f4f6f8;
-      --bg-card: #ffffff;
-      --bg-subtle: #f8fafc;
-      --border-color: #e2e8f0;
-      --border-strong: #cbd5e1;
-      --text-primary: #0f2a44;
-      --text-body: #1e293b;
-      --text-muted: #64748b;
-      --green-primary: #16a34a;
-      --green-hover: #15803d;
-      --red-light-bg: #fef2f2;
-      --red-light-hover: #fee2e2;
-      --red-light-border: #fecaca;
-      --red-text: #dc2626;
-      --shadow-card: 0 4px 20px rgba(15, 42, 68, 0.06);
-      --radius-card: 14px;
-      --radius-control: 9px;
-      --transition-fast: 160ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    *,
-    *::before,
-    *::after {
-      box-sizing: border-box;
-    }
-
-    html,
-    body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-page);
-      color: var(--text-body);
-      font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-      font-size: 15px;
-      line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    h1, h2, h3, .font-display {
-      font-family: 'Plus Jakarta Sans', 'DM Sans', sans-serif;
-      margin: 0;
-    }
-
-    /* Header Institucional Acetech */
-    .portal-header {
-      background-color: var(--acetech-navy);
-      color: #ffffff;
-      box-shadow: 0 2px 12px rgba(15, 42, 68, 0.18);
-      position: sticky;
-      top: 0;
-      z-index: 40;
-    }
-
-    .header-inner {
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 14px 24px;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 20px;
-    }
-
-    .brand-zone {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      text-decoration: none;
-      color: #ffffff;
-      justify-self: start;
-      min-width: 0;
-    }
-
-    .brand-logo-wrap {
-      background: #ffffff;
-      border-radius: 8px;
-      padding: 4px 8px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 40px;
-      flex-shrink: 0;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
-    }
-
-    .brand-logo-img {
-      height: 30px;
-      width: auto;
-      max-width: 110px;
-      object-fit: contain;
-      display: block;
-    }
-
-    .brand-logo-fallback {
-      display: none;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 800;
-      font-size: 16px;
-      letter-spacing: 0.04em;
-      color: var(--acetech-navy);
-      white-space: nowrap;
-    }
-
-    .brand-name {
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-weight: 700;
-      font-size: 17px;
-      letter-spacing: -0.01em;
-      color: #ffffff;
-      white-space: nowrap;
-    }
-
-    .header-center {
-      text-align: center;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      color: #e2e8f0;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    .header-actions {
-      justify-self: end;
-    }
-
-    .btn-back-portal {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 9px 16px;
-      border-radius: var(--radius-control);
-      background-color: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      color: #ffffff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: background-color var(--transition-fast), transform var(--transition-fast);
-    }
-
-    .btn-back-portal:hover {
-      background-color: rgba(255, 255, 255, 0.22);
-      transform: translateY(-1px);
-    }
-
-    .btn-back-portal:focus-visible {
-      outline: 2px solid #93c5fd;
-      outline-offset: 2px;
-    }
-
-    /* Container Principal */
-    .main-container {
-      max-width: 1380px;
-      margin: 0 auto;
-      padding: 32px 24px 56px;
-    }
-
-    /* Cabeçalho da Página + Pesquisa */
-    .page-hero {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: flex-end;
-      justify-content: space-between;
-      gap: 20px;
-      margin-bottom: 28px;
-      padding-bottom: 22px;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .page-title-block {
-      max-width: 720px;
-    }
-
-    .page-title {
-      font-size: clamp(1.55rem, 2.4vw, 2.05rem);
-      font-weight: 800;
-      color: var(--acetech-navy);
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-    }
-
-    .page-subtitle {
-      margin: 8px 0 0;
-      font-size: 15px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .search-toolbar {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      width: 100%;
-      max-width: 400px;
-    }
-
-    .search-input-wrap {
-      position: relative;
-      flex: 1;
-    }
-
-    .search-input {
-      width: 100%;
-      height: 44px;
-      padding: 0 38px 0 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background-color: #ffffff;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 14px;
-      color: var(--text-body);
-      box-shadow: 0 1px 3px rgba(15, 42, 68, 0.04);
-      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-    }
-
-    .search-input::placeholder {
-      color: #64748b;
-    }
-
-    .search-input:focus {
-      outline: none;
-      border-color: var(--acetech-navy);
-      box-shadow: 0 0 0 3px rgba(15, 42, 68, 0.12);
-    }
-
-    .btn-clear-search {
-      position: absolute;
-      right: 8px;
-      top: 50%;
-      transform: translateY(-50%);
-      border: none;
-      background: #e2e8f0;
-      color: #334155;
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      transition: background-color var(--transition-fast);
-    }
-
-    .btn-clear-search.visible {
-      display: inline-flex;
-    }
-
-    .btn-clear-search:hover {
-      background: #cbd5e1;
-    }
-
-    .summary-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 18px;
-      font-size: 13.5px;
-      color: var(--text-muted);
-    }
-
-    .summary-stats {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .summary-divider {
-      color: #cbd5e1;
-    }
-
-    /* Alertas de Estado (Erro / Carregamento) */
-    .status-banner {
-      display: none;
-      padding: 14px 18px;
-      border-radius: 12px;
-      margin-bottom: 22px;
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .status-banner.error {
-      display: block;
-      background-color: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #991b1b;
-    }
-
-    .status-banner.info {
-      display: block;
-      background-color: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e40af;
-    }
-
-    /* Grid dos 5 Grupos */
-    .groups-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 24px;
-      align-items: start;
-    }
-
-    /* Card de Grupo */
-    .group-card {
-      background-color: var(--bg-card);
-      border-radius: var(--radius-card);
-      border: 1px solid var(--border-color);
-      box-shadow: var(--shadow-card);
-      overflow: hidden;
-    }
-
-    .group-card-header {
-      padding: 18px 22px 16px;
-      background-color: #ffffff;
-      border-bottom: 1px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .group-title {
-      font-size: 17px;
-      font-weight: 800;
-      color: var(--acetech-navy);
-      letter-spacing: -0.01em;
-    }
-
-    .group-count {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-
-    /* Formulário Adicionar no topo do Card */
-    .add-form {
-      padding: 14px 22px;
-      background-color: var(--bg-subtle);
-      border-bottom: 1px solid var(--border-color);
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 10px;
-      align-items: center;
-    }
-
-    .form-input {
-      height: 38px;
-      padding: 0 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background-color: #ffffff;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 13.5px;
-      color: var(--text-body);
-      min-width: 0;
-      transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
-    }
-
-    .form-input:focus {
-      outline: none;
-      border-color: var(--acetech-navy);
-      box-shadow: 0 0 0 3px rgba(15, 42, 68, 0.1);
-    }
-
-    .btn-add {
-      height: 38px;
-      padding: 0 16px;
-      border: none;
-      border-radius: 8px;
-      background-color: var(--acetech-navy);
-      color: #ffffff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12.5px;
-      font-weight: 700;
-      letter-spacing: 0.02em;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color var(--transition-fast), transform var(--transition-fast);
-    }
-
-    .btn-add:hover:not(:disabled) {
-      background-color: var(--acetech-navy-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-add:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    /* Tabela dentro do Card */
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-    }
-
-    .lotes-table {
-      width: 100%;
-      border-collapse: collapse;
-    }
-
-    .lotes-table thead th {
-      text-align: left;
-      padding: 11px 14px;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 11.5px;
-      font-weight: 700;
-      letter-spacing: 0.05em;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      background-color: #ffffff;
-      border-bottom: 1px solid var(--border-color);
-    }
-
-    .lotes-table thead th:first-child {
-      padding-left: 22px;
-    }
-
-    .lotes-table thead th:last-child {
-      padding-right: 22px;
-      text-align: right;
-    }
-
-    .lotes-table tbody tr {
-      border-bottom: 1px solid #f1f5f9;
-      transition: background-color var(--transition-fast);
-    }
-
-    .lotes-table tbody tr:last-child {
-      border-bottom: none;
-    }
-
-    .lotes-table tbody tr:hover {
-      background-color: #f8fafc;
-    }
-
-    .lotes-table td {
-      padding: 10px 14px;
-      vertical-align: middle;
-    }
-
-    .lotes-table td:first-child {
-      padding-left: 22px;
-    }
-
-    .lotes-table td:last-child {
-      padding-right: 22px;
-    }
-
-    .cell-cor {
-      font-weight: 600;
-      color: var(--acetech-navy);
-      font-size: 14px;
-      min-width: 120px;
-    }
-
-    .lot-input {
-      width: 100%;
-      min-width: 128px;
-      height: 36px;
-      padding: 0 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background-color: #ffffff;
-      font-family: 'DM Sans', sans-serif;
-      font-size: 14px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-body);
-      transition: border-color var(--transition-fast), box-shadow var(--transition-fast), background-color var(--transition-fast);
-    }
-
-    .lot-input:focus {
-      outline: none;
-      border-color: var(--acetech-navy);
-      box-shadow: 0 0 0 3px rgba(15, 42, 68, 0.12);
-    }
-
-    .lot-input.is-dirty {
-      border-color: #d97706;
-      background-color: #fffbeb;
-    }
-
-    .actions-cell {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 8px;
-      white-space: nowrap;
-    }
-
-    .btn-save {
-      height: 36px;
-      padding: 0 14px;
-      border: none;
-      border-radius: 8px;
-      background-color: var(--green-primary);
-      color: #ffffff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color var(--transition-fast), transform var(--transition-fast);
-    }
-
-    .btn-save:hover:not(:disabled) {
-      background-color: var(--green-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-save:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .btn-delete {
-      height: 36px;
-      padding: 0 12px;
-      border: 1px solid var(--red-light-border);
-      border-radius: 8px;
-      background-color: var(--red-light-bg);
-      color: var(--red-text);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background-color var(--transition-fast), border-color var(--transition-fast);
-    }
-
-    .btn-delete:hover:not(:disabled) {
-      background-color: var(--red-light-hover);
-      border-color: #fca5a5;
-    }
-
-    .btn-delete:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .empty-row td {
-      padding: 26px 22px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 13.5px;
-    }
-
-    /* Toast de Notificação */
-    .toast-container {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      pointer-events: none;
-    }
-
-    .toast {
-      pointer-events: auto;
-      background-color: var(--acetech-navy);
-      color: #ffffff;
-      padding: 13px 18px;
-      border-radius: 12px;
-      box-shadow: 0 10px 28px rgba(15, 42, 68, 0.24);
-      font-size: 14px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      animation: toastIn 200ms cubic-bezier(0.16, 1, 0.3, 1);
-      max-width: 380px;
-    }
-
-    .toast.success {
-      background-color: #14532d;
-      border: 1px solid #16a34a;
-    }
-
-    .toast.error {
-      background-color: #7f1d1d;
-      border: 1px solid #dc2626;
-    }
-
-    @keyframes toastIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    /* Modal de Confirmação de Exclusão */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background-color: rgba(15, 42, 68, 0.48);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 90;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      background-color: #ffffff;
-      border-radius: 14px;
-      border: 1px solid var(--border-color);
-      box-shadow: 0 20px 50px rgba(15, 42, 68, 0.22);
-      width: 100%;
-      max-width: 420px;
-      padding: 24px;
-    }
-
-    .modal-title {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--acetech-navy);
-      margin-bottom: 8px;
-    }
-
-    .modal-text {
-      font-size: 14.5px;
-      color: var(--text-muted);
-      margin: 0 0 22px;
-      line-height: 1.55;
-    }
-
-    .modal-actions {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-
-    .btn-modal-cancel {
-      height: 38px;
-      padding: 0 16px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background-color: #ffffff;
-      color: var(--text-body);
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-modal-cancel:hover {
-      background-color: #f8fafc;
-    }
-
-    .btn-modal-confirm {
-      height: 38px;
-      padding: 0 16px;
-      border-radius: 8px;
-      border: none;
-      background-color: #dc2626;
-      color: #ffffff;
-      font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-modal-confirm:hover {
-      background-color: #b91c1c;
-    }
-
-    /* Responsividade */
-    @media (max-width: 1120px) {
-      .groups-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .header-inner {
-        grid-template-columns: 1fr auto;
-        row-gap: 10px;
-      }
-
-      .header-center {
-        grid-column: 1 / -1;
-        order: 3;
-        text-align: left;
-        padding-top: 8px;
-        border-top: 1px solid rgba(255, 255, 255, 0.14);
-        font-size: 12px;
-      }
-    }
-
-    @media (max-width: 640px) {
-      .main-container {
-        padding: 22px 14px 44px;
-      }
-
-      .header-inner {
-        padding: 12px 14px;
-      }
-
-      .brand-name {
-        font-size: 15px;
-      }
-
-      .btn-back-portal {
-        padding: 8px 12px;
-        font-size: 11.5px;
-      }
-
-      .add-form {
-        grid-template-columns: 1fr;
-        padding: 14px 16px;
-      }
-
-      .group-card-header {
-        padding: 16px;
-      }
-
-      .lotes-table thead th:first-child,
-      .lotes-table td:first-child {
-        padding-left: 16px;
-      }
-
-      .lotes-table thead th:last-child,
-      .lotes-table td:last-child {
-        padding-right: 16px;
-      }
-
-      .toast-container {
-        left: 14px;
-        right: 14px;
-        bottom: 14px;
-      }
-
-      .toast {
-        max-width: none;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        transition: none !important;
-        animation: none !important;
-      }
-    }
-  </style>
-</head>
-<body>
-
-  <!-- Header Institucional Acetech -->
-  <header class="portal-header">
-    <div class="header-inner">
-      <a href="../index.html" class="brand-zone">
-        <span class="brand-logo-wrap">
-          <img
-            src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
-            alt="Logo Acetech Embalagens"
-            class="brand-logo-img"
-            referrerpolicy="no-referrer"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';"
-          />
-          <span class="brand-logo-fallback">ACETECH</span>
-        </span>
-        <span class="brand-name">ACETECH Embalagens</span>
-      </a>
-
-      <div class="header-center">CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</div>
-
-      <div class="header-actions">
-        <a href="../index.html" class="btn-back-portal">← VOLTAR AO PORTAL</a>
-      </div>
-    </div>
-  </header>
-
-  <main class="main-container">
-    <section class="page-hero">
-      <div class="page-title-block">
-        <h1 class="page-title">LOTES DE TINTAS - PAINEL MESTRE</h1>
-        <p class="page-subtitle">Alterou aqui, altera em todos os setores automaticamente</p>
-      </div>
-
-      <div class="search-toolbar">
-        <div class="search-input-wrap">
-          <input
-            type="text"
-            id="searchInput"
-            class="search-input"
-            placeholder="🔍 Pesquisar por cor ou lote..."
-            aria-label="Pesquisar por cor ou lote"
-            autocomplete="off"
-          />
-          <button
-            type="button"
-            id="clearSearchBtn"
-            class="btn-clear-search"
-            aria-label="Limpar pesquisa"
-            title="Limpar pesquisa"
-          >×</button>
-        </div>
-      </div>
-    </section>
-
-    <div class="summary-bar">
-      <div class="summary-stats" id="summaryStats">
-        <span>Carregando grupos e lotes...</span>
-      </div>
-      <div id="syncInfo" style="font-size: 13px; color: var(--text-muted);">
-        Sincronização em tempo real com Firestore
-      </div>
-    </div>
-
-    <div id="statusBanner" class="status-banner" role="alert"></div>
-
-    <!-- Container dos 5 Cards -->
-    <section id="groupsGrid" class="groups-grid" aria-label="Grupos de lotes de tintas"></section>
-  </main>
-
-  <!-- Modal de Confirmação -->
-  <div id="deleteModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
-    <div class="modal-box">
-      <h2 id="deleteModalTitle" class="modal-title">Confirmar exclusão</h2>
-      <p id="deleteModalText" class="modal-text"></p>
-      <div class="modal-actions">
-        <button type="button" id="cancelDeleteBtn" class="btn-modal-cancel">Cancelar</button>
-        <button type="button" id="confirmDeleteBtn" class="btn-modal-confirm">Excluir</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toast Container -->
-  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
-
-  <!-- Firebase Compat SDK + Configuração do Projeto -->
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-  <script src="../firebase-config.js"></script>
-
-  <script>
-    (function () {
-      'use strict';
-
-      // Definição dos 5 grupos e lotes iniciais obrigatórios
-      const GRUPOS_CONFIG = [
-        {
-          nome: 'COR LM',
-          itens: [
-            { cor: 'AM-BZ', numeroLote: '200941-05' },
-            { cor: 'AZ-FT', numeroLote: '201267-04' },
-            { cor: 'LACA', numeroLote: '201267-10' },
-            { cor: 'RUBI', numeroLote: '201267-11' },
-            { cor: 'PRATA', numeroLote: '200941-02' },
-            { cor: 'ROSA', numeroLote: '199399-01' },
-            { cor: 'VERDE', numeroLote: '200649-06' },
-            { cor: 'VIOLET', numeroLote: '201267-08' },
-            { cor: 'PRETO', numeroLote: '200457-04' },
-            { cor: 'BRANCO', numeroLote: '201267-01' },
-            { cor: 'Base de corte', numeroLote: '201267-12' },
-            { cor: 'BRANCO INX', numeroLote: '3464007' }
-          ]
-        },
-        {
-          nome: 'COR GL',
-          itens: [
-            { cor: 'AM-BZ', numeroLote: '197502-02' },
-            { cor: 'AZ-FT', numeroLote: '197502-01' },
-            { cor: 'LACA', numeroLote: '199136-06' },
-            { cor: 'RUBI', numeroLote: '195185-06' },
-            { cor: 'BRANCO', numeroLote: '197272-0' },
-            { cor: 'Base', numeroLote: '198851-07' },
-            { cor: 'PRETO CH', numeroLote: '197718-03' }
-          ]
-        },
-        {
-          nome: 'CROMIAS LM',
-          itens: [
-            { cor: 'AM', numeroLote: '201267-06' },
-            { cor: 'CYAN', numeroLote: '199523-04' },
-            { cor: 'MAG', numeroLote: '200649-09' },
-            { cor: 'PRETO', numeroLote: '201267-07' }
-          ]
-        },
-        {
-          nome: 'CROMIAS GL',
-          itens: [
-            { cor: 'AM', numeroLote: '198251-02' },
-            { cor: 'CYAN', numeroLote: '198251-08' },
-            { cor: 'MAG', numeroLote: '192650-28' },
-            { cor: 'PRETO', numeroLote: '192650-29' }
-          ]
-        },
-        {
-          nome: 'WIKOFF',
-          itens: [
-            { cor: 'AM CROMIA', numeroLote: '75914-26' },
-            { cor: 'MG', numeroLote: '75792-26' },
-            { cor: 'CYAN', numeroLote: '76259-26' },
-            { cor: 'PT', numeroLote: '74200-26' },
-            { cor: 'LACA', numeroLote: '75008-26' },
-            { cor: 'VIO', numeroLote: '75562-26' },
-            { cor: 'AM RT', numeroLote: '75793-26' },
-            { cor: 'Branco', numeroLote: '75941-26' },
-            { cor: 'Verniz', numeroLote: '75791-26' }
-          ]
-        }
-      ];
-
-      // Estado em memória (sem localStorage)
-      let allLotes = [];
-      let searchTerm = '';
-      let isLoading = true;
-      let seedInProgress = false;
-      let pendingDeleteDoc = null;
-      const draftValues = new Map(); // id -> string editada ainda não salva
-
-      // Elementos DOM
-      const groupsGridEl = document.getElementById('groupsGrid');
-      const searchInputEl = document.getElementById('searchInput');
-      const clearSearchBtnEl = document.getElementById('clearSearchBtn');
-      const summaryStatsEl = document.getElementById('summaryStats');
-      const statusBannerEl = document.getElementById('statusBanner');
-      const toastContainerEl = document.getElementById('toastContainer');
-      const deleteModalEl = document.getElementById('deleteModal');
-      const deleteModalTextEl = document.getElementById('deleteModalText');
-      const cancelDeleteBtnEl = document.getElementById('cancelDeleteBtn');
-      const confirmDeleteBtnEl = document.getElementById('confirmDeleteBtn');
-
-      // Inicialização segura do Firestore compatível com ../firebase-config.js
-      let firestoreDb = null;
-      try {
-        if (typeof db !== 'undefined' && db) {
-          firestoreDb = db;
-        } else if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length > 0) {
-          firestoreDb = firebase.firestore();
-        }
-      } catch (err) {
-        console.error('Erro ao obter instância do Firestore:', err);
-      }
-
-      function showBanner(message, type) {
-        statusBannerEl.textContent = message;
-        statusBannerEl.className = 'status-banner ' + (type || 'info');
-      }
-
-      function hideBanner() {
-        statusBannerEl.textContent = '';
-        statusBannerEl.className = 'status-banner';
-      }
-
-      function showToast(message, variant) {
-        const toast = document.createElement('div');
-        toast.className = 'toast ' + (variant || 'success');
-        toast.textContent = message;
-        toastContainerEl.appendChild(toast);
-
-        setTimeout(function () {
-          toast.style.opacity = '0';
-          toast.style.transform = 'translateY(8px)';
-          toast.style.transition = 'opacity 180ms ease, transform 180ms ease';
-          setTimeout(function () {
-            if (toast.parentNode) {
-              toast.parentNode.removeChild(toast);
-            }
-          }, 200);
-        }, 3200);
-      }
-
-      function normalizeText(value) {
-        return String(value || '')
-          .normalize('NFD')
-          .replace(/[\u0300-\u036f]/g, '')
-          .toLowerCase()
-          .trim();
-      }
-
-      function slugify(value) {
-        return normalizeText(value)
-          .replace(/[^a-z0-9]+/g, '_')
-          .replace(/^_+|_+$/g, '');
-      }
-
-      function escapeHtml(str) {
-        return String(str || '')
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
-      }
-
-      // Popula a coleção 'lotes' apenas se estiver completamente vazia, usando IDs determinísticos para evitar duplicação
-      async function seedInitialLotesIfEmpty() {
-        if (!firestoreDb || seedInProgress) return;
-        seedInProgress = true;
-
-        try {
-          const checkSnap = await firestoreDb.collection('lotes').limit(1).get();
-          if (!checkSnap.empty) {
-            seedInProgress = false;
-            return;
-          }
-
-          const batch = firestoreDb.batch();
-          const serverTime = firebase.firestore.FieldValue.serverTimestamp();
-
-          GRUPOS_CONFIG.forEach(function (grupoObj) {
-            grupoObj.itens.forEach(function (item, idx) {
-              const docId = 'seed_' + slugify(grupoObj.nome) + '__' + slugify(item.cor);
-              const docRef = firestoreDb.collection('lotes').doc(docId);
-              batch.set(docRef, {
-                grupo: grupoObj.nome,
-                cor: item.cor,
-                numeroLote: item.numeroLote,
-                ordem: idx,
-                dataAtualizacao: serverTime,
-                atualizadoPor: 'Painel Lotes'
-              });
-            });
-          });
-
-          await batch.commit();
-        } catch (err) {
-          console.error('Erro ao popular lotes iniciais no Firestore:', err);
-          showBanner('Não foi possível inicializar os lotes padrão no Firestore. Verifique as permissões e a conexão.', 'error');
-        } finally {
-          seedInProgress = false;
-        }
-      }
-
-      // Salvar edição de um lote no Firestore
-      // Lido pelo controle-processo via onSnapshot
-      async function handleSaveLote(docId, grupo, cor, inputEl, btnEl) {
-        if (!firestoreDb) {
-          showToast('Firestore não conectado.', 'error');
+          showBanner('Conexão com o Firebase não encontrada. Certifique-se de que o arquivo ../firebase-config.js está configurado corretamente.', 'error');
           return;
         }
-
-        const novoLote = inputEl.value.trim();
-        if (!novoLote) {
-          showToast('Informe o número do lote antes de salvar.', 'error');
-          inputEl.focus();
-          return;
-        }
-
-        btnEl.disabled = true;
-        const originalLabel = btnEl.textContent;
-        btnEl.textContent = 'Salvando...';
-
-        try {
-          // Lido pelo controle-processo via onSnapshot
-          await firestoreDb.collection('lotes').doc(docId).set({
-            grupo: grupo,
-            cor: cor,
-            numeroLote: novoLote,
-            dataAtualizacao: firebase.firestore.FieldValue.serverTimestamp(),
-            atualizadoPor: 'Painel Lotes'
-          }, { merge: true });
-
-          draftValues.delete(docId);
-          inputEl.classList.remove('is-dirty');
-          showToast('✅ Lote atualizado em todos os setores!', 'success');
-        } catch (err) {
-          console.error('Erro ao salvar lote:', err);
-          showToast('Erro ao salvar lote. Tente novamente.', 'error');
-        } finally {
-          btnEl.disabled = false;
-          btnEl.textContent = originalLabel;
-        }
-      }
-
-      // Adicionar nova cor/lote em um grupo
-      async function handleAddLote(grupo, corInputEl, loteInputEl, addBtnEl) {
-        if (!firestoreDb) {
-          showToast('Firestore não conectado.', 'error');
-          return;
-        }
-
-        const cor = corInputEl.value.trim();
-        const numeroLote = loteInputEl.value.trim();
-
-        if (!cor || !numeroLote) {
-          showToast('Preencha os campos COR e LOTE para adicionar.', 'error');
-          if (!cor) corInputEl.focus();
-          else loteInputEl.focus();
-          return;
-        }
-
-        addBtnEl.disabled = true;
-        const originalText = addBtnEl.textContent;
-        addBtnEl.textContent = 'Adicionando...';
-
-        try {
-          const itensDoGrupo = allLotes.filter(function (item) {
-            return item.grupo === grupo;
-          });
-          const maxOrdem = itensDoGrupo.reduce(function (max, item) {
-            return typeof item.ordem === 'number' && item.ordem > max ? item.ordem : max;
-          }, -1);
-
-          // Lido pelo controle-processo via onSnapshot
-          await firestoreDb.collection('lotes').add({
-            grupo: grupo,
-            cor: cor,
-            numeroLote: numeroLote,
-            ordem: maxOrdem + 1,
-            dataAtualizacao: firebase.firestore.FieldValue.serverTimestamp(),
-            atualizadoPor: 'Painel Lotes'
-          });
-
-          corInputEl.value = '';
-          loteInputEl.value = '';
-          corInputEl.focus();
-          showToast('✅ Lote atualizado em todos os setores!', 'success');
-        } catch (err) {
-          console.error('Erro ao adicionar lote:', err);
-          showToast('Erro ao adicionar novo lote.', 'error');
-        } finally {
-          addBtnEl.disabled = false;
-          addBtnEl.textContent = originalText;
-        }
-      }
-
-      // Modal de confirmação de exclusão
-      function openDeleteModal(docItem) {
-        pendingDeleteDoc = docItem;
-        deleteModalTextEl.innerHTML =
-          'Deseja excluir a cor <strong>' +
-          escapeHtml(docItem.cor) +
-          '</strong> (Lote <strong>' +
-          escapeHtml(docItem.numeroLote) +
-          '</strong>) do grupo <strong>' +
-          escapeHtml(docItem.grupo) +
-          '</strong>? Essa alteração será aplicada em todos os setores.';
-        deleteModalEl.classList.add('open');
-        confirmDeleteBtnEl.focus();
-      }
-
-      function closeDeleteModal() {
-        pendingDeleteDoc = null;
-        deleteModalEl.classList.remove('open');
-      }
-
-      async function confirmDeleteLote() {
-        if (!pendingDeleteDoc || !firestoreDb) return;
-
-        const targetDoc = pendingDeleteDoc;
-        confirmDeleteBtnEl.disabled = true;
-        confirmDeleteBtnEl.textContent = 'Excluindo...';
-
-        try {
-          // Lido pelo controle-processo via onSnapshot
-          await firestoreDb.collection('lotes').doc(targetDoc.id).delete();
-          draftValues.delete(targetDoc.id);
-          closeDeleteModal();
-          showToast('✅ Lote atualizado em todos os setores!', 'success');
-        } catch (err) {
-          console.error('Erro ao excluir lote:', err);
-          showToast('Erro ao excluir lote. Tente novamente.', 'error');
-        } finally {
-          confirmDeleteBtnEl.disabled = false;
-          confirmDeleteBtnEl.textContent = 'Excluir';
-        }
-      }
-
-      cancelDeleteBtnEl.addEventListener('click', closeDeleteModal);
-      confirmDeleteBtnEl.addEventListener('click', confirmDeleteLote);
-      deleteModalEl.addEventListener('click', function (e) {
-        if (e.target === deleteModalEl) {
-          closeDeleteModal();
-        }
-      });
-      document.addEventListener('keydown', function (e) {
-        if (e.key === 'Escape' && deleteModalEl.classList.contains('open')) {
-          closeDeleteModal();
-        }
-      });
-
-      // Renderização dos 5 cards e tabelas
-      function renderGroups() {
-        // Preserva foco caso o usuário esteja digitando em algum input de lote
-        const activeEl = document.activeElement;
-        const activeDocId = activeEl && activeEl.dataset ? activeEl.dataset.docId : null;
-        const activeSelectionStart = activeEl && typeof activeEl.selectionStart === 'number' ? activeEl.selectionStart : null;
-
-        const query = normalizeText(searchTerm);
-        let totalVisible = 0;
-
-        groupsGridEl.innerHTML = '';
-
-        GRUPOS_CONFIG.forEach(function (grupoObj) {
-          const groupItems = allLotes
-            .filter(function (item) {
-              return item.grupo === grupoObj.nome;
-            })
-            .sort(function (a, b) {
-              const ordA = typeof a.ordem === 'number' ? a.ordem : 9999;
-              const ordB = typeof b.ordem === 'number' ? b.ordem : 9999;
-              if (ordA !== ordB) return ordA - ordB;
-              return String(a.cor || '').localeCompare(String(b.cor || ''), 'pt-BR');
-            });
-
-          const filteredItems = query
-            ? groupItems.filter(function (item) {
-                const matchCor = normalizeText(item.cor).includes(query);
-                const matchLote = normalizeText(item.numeroLote).includes(query);
-                return matchCor || matchLote;
-              })
-            : groupItems;
-
-          totalVisible += filteredItems.length;
-
-          // Card Container
-          const card = document.createElement('article');
-          card.className = 'group-card';
-
-          // Cabeçalho do Card
-          const cardHeader = document.createElement('div');
-          cardHeader.className = 'group-card-header';
-
-          const titleEl = document.createElement('h2');
-          titleEl.className = 'group-title';
-          titleEl.textContent = grupoObj.nome;
-
-          const countEl = document.createElement('span');
-          countEl.className = 'group-count';
-          countEl.textContent = query
-            ? filteredItems.length + ' de ' + groupItems.length + ' cores'
-            : groupItems.length + (groupItems.length === 1 ? ' cor' : ' cores');
-
-          cardHeader.appendChild(titleEl);
-          cardHeader.appendChild(countEl);
-          card.appendChild(cardHeader);
-
-          // Formulário Adicionar no topo do card
-          const addForm = document.createElement('form');
-          addForm.className = 'add-form';
-          addForm.setAttribute('novalidate', 'true');
-
-          const corInput = document.createElement('input');
-          corInput.type = 'text';
-          corInput.className = 'form-input';
-          corInput.placeholder = 'Cor (ex: AZ-FT)';
-          corInput.setAttribute('aria-label', 'Nova cor para ' + grupoObj.nome);
-
-          const loteInput = document.createElement('input');
-          loteInput.type = 'text';
-          loteInput.className = 'form-input';
-          loteInput.placeholder = 'Nº do Lote';
-          loteInput.setAttribute('aria-label', 'Número do lote para ' + grupoObj.nome);
-
-          const addBtn = document.createElement('button');
-          addBtn.type = 'submit';
-          addBtn.className = 'btn-add';
-          addBtn.textContent = '+ ADICIONAR';
-
-          addForm.addEventListener('submit', function (e) {
-            e.preventDefault();
-            handleAddLote(grupoObj.nome, corInput, loteInput, addBtn);
-          });
-
-          addForm.appendChild(corInput);
-          addForm.appendChild(loteInput);
-          addForm.appendChild(addBtn);
-          card.appendChild(addForm);
-
-          // Tabela
-          const tableWrap = document.createElement('div');
-          tableWrap.className = 'table-wrap';
-
-          const table = document.createElement('table');
-          table.className = 'lotes-table';
-
-          const thead = document.createElement('thead');
-          thead.innerHTML =
-            '<tr>' +
-              '<th>COR</th>' +
-              '<th>NÚMERO DO LOTE</th>' +
-              '<th>AÇÕES</th>' +
-            '</tr>';
-          table.appendChild(thead);
-
-          const tbody = document.createElement('tbody');
-
-          if (isLoading) {
-            const loadingRow = document.createElement('tr');
-            loadingRow.className = 'empty-row';
-            loadingRow.innerHTML = '<td colspan="3">Carregando lotes em tempo real...</td>';
-            tbody.appendChild(loadingRow);
-          } else if (filteredItems.length === 0) {
-            const emptyRow = document.createElement('tr');
-            emptyRow.className = 'empty-row';
-            emptyRow.innerHTML = query
-              ? '<td colspan="3">Nenhum lote encontrado em ' + escapeHtml(grupoObj.nome) + ' para "' + escapeHtml(searchTerm) + '".</td>'
-              : '<td colspan="3">Nenhuma cor cadastrada neste grupo. Adicione acima.</td>';
-            tbody.appendChild(emptyRow);
-          } else {
-            filteredItems.forEach(function (item) {
-              const tr = document.createElement('tr');
-
-              const tdCor = document.createElement('td');
-              tdCor.className = 'cell-cor';
-              tdCor.textContent = item.cor;
-
-              const tdLote = document.createElement('td');
-              const inputLote = document.createElement('input');
-              inputLote.type = 'text';
-              inputLote.className = 'lot-input';
-              inputLote.dataset.docId = item.id;
-              inputLote.setAttribute('aria-label', 'Número do lote para ' + item.cor);
-
-              const hasDraft = draftValues.has(item.id);
-              const currentValue = hasDraft ? draftValues.get(item.id) : (item.numeroLote || '');
-              inputLote.value = currentValue;
-              if (hasDraft && currentValue !== (item.numeroLote || '')) {
-                inputLote.classList.add('is-dirty');
-              }
-
-              const tdActions = document.createElement('td');
-              const actionsDiv = document.createElement('div');
-              actionsDiv.className = 'actions-cell';
-
-              const saveBtn = document.createElement('button');
-              saveBtn.type = 'button';
-              saveBtn.className = 'btn-save';
-              saveBtn.textContent = 'SALVAR';
-
-              const deleteBtn = document.createElement('button');
-              deleteBtn.type = 'button';
-              deleteBtn.className = 'btn-delete';
-              deleteBtn.textContent = 'EXCLUIR';
-
-              inputLote.addEventListener('input', function () {
-                const val = inputLote.value;
-                if (val !== (item.numeroLote || '')) {
-                  draftValues.set(item.id, val);
-                  inputLote.classList.add('is-dirty');
-                } else {
-                  draftValues.delete(item.id);
-                  inputLote.classList.remove('is-dirty');
-                }
-              });
-
-              inputLote.addEventListener('keydown', function (e) {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  handleSaveLote(item.id, item.grupo, item.cor, inputLote, saveBtn);
-                }
-              });
-
-              saveBtn.addEventListener('click', function () {
-                handleSaveLote(item.id, item.grupo, item.cor, inputLote, saveBtn);
-              });
-
-              deleteBtn.addEventListener('click', function () {
-                openDeleteModal(item);
-              });
-
-              tdLote.appendChild(inputLote);
-              actionsDiv.appendChild(saveBtn);
-              actionsDiv.appendChild(deleteBtn);
-              tdActions.appendChild(actionsDiv);
-
-              tr.appendChild(tdCor);
-              tr.appendChild(tdLote);
-              tr.appendChild(tdActions);
-              tbody.appendChild(tr);
-            });
-          }
-
-          table.appendChild(tbody);
-          tableWrap.appendChild(table);
-          card.appendChild(tableWrap);
-          groupsGridEl.appendChild(card);
-        });
-
-        // Atualiza barra de resumo
-        if (isLoading) {
-          summaryStatsEl.innerHTML = '<span>Conectando ao Firestore...</span>';
-        } else {
-          const statsHtml =
-            '<span>5 grupos ativos</span>' +
-            '<span class="summary-divider">·</span>' +
-            '<span>' + totalVisible + (query ? ' resultados encontrados' : ' lotes cadastrados') + '</span>';
-          summaryStatsEl.innerHTML = statsHtml;
-        }
-
-        // Restaura foco se usuário estava editando um input específico
-        if (activeDocId) {
-          const targetInput = groupsGridEl.querySelector('input[data-doc-id="' + CSS.escape(activeDocId) + '"]');
-          if (targetInput) {
-            targetInput.focus();
-            if (activeSelectionStart !== null) {
-              try {
-                targetInput.setSelectionRange(activeSelectionStart, activeSelectionStart);
-              } catch (_) {}
-            }
-          }
-        }
-      }
-
-      // Eventos da barra de pesquisa
-      searchInputEl.addEventListener('input', function () {
-        searchTerm = searchInputEl.value;
-        clearSearchBtnEl.classList.toggle('visible', searchTerm.length > 0);
-        renderGroups();
-      });
-
-      clearSearchBtnEl.addEventListener('click', function () {
-        searchTerm = '';
-        searchInputEl.value = '';
-        clearSearchBtnEl.classList.remove('visible');
-        searchInputEl.focus();
-        renderGroups();
-      });
-
-      // Inicialização principal + Listener em tempo real (onSnapshot)
-      async function init() {
-        renderGroups();
-
-        if (!firestoreDb) {
-          isLoading = false;
-          renderGroups();
-          showBanner(
-            'Conexão com o Firebase não encontrada. Certifique-se de que o arquivo ../firebase-config.js está configurado corretamente.',
-            'error'
-          );
-          return;
-        }
-
         hideBanner();
         await seedInitialLotesIfEmpty();
-
-        // Lido pelo controle-processo via onSnapshot
         firestoreDb.collection('lotes').onSnapshot(
           function (snapshot) {
             isLoading = false;
             const nextLotes = [];
             snapshot.forEach(function (doc) {
               const data = doc.data() || {};
-              nextLotes.push({
-                id: doc.id,
-                grupo: data.grupo || '',
-                cor: data.cor || '',
-                numeroLote: data.numeroLote || '',
-                ordem: typeof data.ordem === 'number' ? data.ordem : 9999,
-                dataAtualizacao: data.dataAtualizacao || null,
-                atualizadoPor: data.atualizadoPor || ''
-              });
+              nextLotes.push({ id: doc.id, grupo: data.grupo || '', cor: data.cor || '', numeroLote: data.numeroLote || '', ordem: typeof data.ordem === 'number' ? data.ordem : 9999, dataAtualizacao: data.dataAtualizacao || null, atualizadoPor: data.atualizadoPor || '' });
             });
             allLotes = nextLotes;
             renderGroups();
@@ -2947,49 +440,6 @@
           }
         );
       }
-
-      init();
-    })();
-  </script>
-</body>
-</html>      'Conexão com o Firebase não encontrada. Certifique-se de que o arquivo ../firebase-config.js está configurado corretamente.',
-            'error'
-          );
-          return;
-        }
-
-        hideBanner();
-        await seedInitialLotesIfEmpty();
-
-        // Lido pelo controle-processo via onSnapshot
-        firestoreDb.collection('lotes').onSnapshot(
-          function (snapshot) {
-            isLoading = false;
-            const nextLotes = [];
-            snapshot.forEach(function (doc) {
-              const data = doc.data() || {};
-              nextLotes.push({
-                id: doc.id,
-                grupo: data.grupo || '',
-                cor: data.cor || '',
-                numeroLote: data.numeroLote || '',
-                ordem: typeof data.ordem === 'number' ? data.ordem : 9999,
-                dataAtualizacao: data.dataAtualizacao || null,
-                atualizadoPor: data.atualizadoPor || ''
-              });
-            });
-            allLotes = nextLotes;
-            renderGroups();
-          },
-          function (error) {
-            isLoading = false;
-            console.error('Erro no listener onSnapshot da coleção lotes:', error);
-            showBanner('Erro na sincronização em tempo real com o Firestore: ' + error.message, 'error');
-            renderGroups();
-          }
-        );
-      }
-
       init();
     })();
   </script>
