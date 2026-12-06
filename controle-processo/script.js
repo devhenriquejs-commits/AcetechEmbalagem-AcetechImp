@@ -184,10 +184,13 @@ function renderCatalog(){
   const countEl=document.getElementById('cat-count'); if(countEl) countEl.textContent=list.length+(list.length===1?' tinta encontrada':' tintas encontradas');
   document.getElementById('ink-catalog').innerHTML=list.map(i=>'<button type="button" class="ink-btn" onclick="pickInk(\''+i.id+'\')"><div><b>'+escAttr(i.name)+'</b></div><div style="font-family:monospace;color:#475569;">'+escAttr(i.lot)+' · '+escAttr(i.supplier)+'</div></button>').join('');
 }
+// ===== CONEXAO CONTROLE -> PERFORMANCE (unica parte adicionada) =====
+// O Controle envia a ficha para a colecao 'fichas_controle'.
+// A Performance le exatamente essa mesma colecao. Nenhum outro comportamento foi alterado.
 function saveState(){
   try{
     const g=(id)=>{ const el=document.getElementById(id); return el?el.value:''; };
-    localStorage.setItem('acetech_standalone_v1', JSON.stringify({cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo,recursoUtilizado,processExtras,stations,bobHoras,bobDatas,inspectionValues}));
+    localStorage.setItem('acetech_standalone_v1', JSON.stringify({cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo:impressaoTipo,recursoUtilizado:recursoUtilizado,processExtras:processExtras,stations:stations,bobHoras:bobHoras,bobDatas:bobDatas,inspectionValues:inspectionValues}));
   }catch(_){}
 }
 function loadState(){
@@ -211,7 +214,7 @@ function loadState(){
 }
 function coletarFicha(){
   const g=(id)=>{ const el=document.getElementById(id); return el?el.value:''; };
-  return {cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo,recursoUtilizado,processExtras,stations,bobHoras,bobDatas,inspectionValues,atualizadoEm:new Date().toISOString(),status:'salvo'};
+  return {cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),colorista:g('colorista'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),obs:g('obs'),observacoes:g('obs'),impressaoTipo:impressaoTipo,recursoUtilizado:recursoUtilizado,processExtras:JSON.parse(JSON.stringify(processExtras)),stations:JSON.parse(JSON.stringify(stations)),bobHoras:JSON.parse(JSON.stringify(bobHoras)),bobDatas:JSON.parse(JSON.stringify(bobDatas)),inspectionValues:JSON.parse(JSON.stringify(inspectionValues)),atualizadoEm:new Date().toISOString(),dataHora:new Date().toISOString(),status:'salvo'};
 }
 async function salvarFichaFirestore(){
   if(!db){ alert('Firestore não conectado. Recarregue a página e veja o Console (F12).'); return; }
