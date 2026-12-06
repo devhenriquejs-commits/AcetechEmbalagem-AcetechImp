@@ -316,9 +316,7 @@ function renderFichasList() {
       '<td>' + esc(f.colorista || '—') + '</td>' +
       '<td><span class="status-badge ' + st[1] + '">' + esc(st[0]) + '</span></td>' +
       '<td><div class="mini-actions">' +
-      '<button type="button" class="mini-btn mini-btn-blue" onclick="event.stopPropagation();selecionarFicha(\'' + esc(f.id) + '\')">GERAR / ABRIR RAT</button>' +
-      '<button type="button" class="mini-btn mini-btn-red" onclick="event.stopPropagation();excluirFicha(\'' + esc(f.id) + '\')">EXCLUIR</button>' +
-      '</div></td></tr>'
+      '<button type="button" class="mini-btn mini-btn-blue" onclick="event.stopPropagation();selecionarFicha(\'' + esc(f.id) + '\')">GERAR / ABRIR RAT</button>' +      '</div></td></tr>'
     );
   }).join('');
 }
