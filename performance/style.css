@@ -32,7 +32,6 @@ tbody tr{animation:rowIn .4s ease both} tbody tr:hover{background:rgba(29,78,216
 .leader-box{display:flex;flex-direction:column;gap:6px;min-width:210px} .leader-input{width:100%;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--text);font-size:11px} .action-row{display:flex;gap:4px;flex-wrap:wrap}
 .feedback-banner{display:none;padding:10px 14px;border-radius:8px;margin-bottom:12px;font-size:12px;font-weight:600}
 #pdf-render-sandbox{position:fixed;left:-99999px;top:0;width:794px;background:#fff;color:#0f172a;padding:28px;font-family:Arial,sans-serif;z-index:-1}
-/* ALERTA POR OP - NOVO VISUAL LIMPO */
 .alert-op-list{display:flex;flex-direction:column;gap:10px}
 .alert-op-card{border:1px solid #fca5a5;background:#fff7f7;border-radius:12px;overflow:hidden;animation:cardIn .4s ease both}
 body.dark .alert-op-card{background:#2a1212;border-color:#7f1d1d}
@@ -49,7 +48,6 @@ body.dark .alert-item{background:#0f172a}
 .alert-item .alert-cor{font-size:14px;font-weight:900}
 .alert-obs{margin-top:10px;background:#fef3c7;border:1px solid #fcd34d;border-radius:8px;padding:10px;font-size:12px}
 body.dark .alert-obs{background:#451a03;border-color:#92400e}
-.alert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px} .alert-card{border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px}
 @keyframes pageIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
 @keyframes cardIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @keyframes rowIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
