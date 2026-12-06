@@ -1,720 +1,297 @@
-// ===== INTRO ANIMATION =====
-(function initIntro() {
-  const overlay = document.getElementById('intro-overlay');
-  const canvas = document.getElementById('intro-canvas');
-  if (!overlay || !canvas) return;
-  const ctx = canvas.getContext('2d');
-  if (!ctx) return;
-  let w = window.innerWidth, h = window.innerHeight;
-  const resize = () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; };
-  resize();
-  window.addEventListener('resize', resize);
-  const colors = ['rgba(0,180,230,0.6)', 'rgba(230,0,126,0.6)', 'rgba(255,214,0,0.6)', 'rgba(20,24,36,0.8)'];
-  const blobs = Array.from({ length: 8 }, (_, i) => ({ a: i * 0.9, c: colors[i % 4] }));
-  let t = 0;
-  function loop() {
-    if (overlay.style.display === 'none') return;
-    t += 0.015;
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.fillStyle = 'rgba(4,4,7,0.22)';
-    ctx.fillRect(0, 0, w, h);
-    ctx.globalCompositeOperation = 'screen';
-    const r = Math.min(w, h) * 0.2;
-    blobs.forEach((b, i) => {
-      const bx = w / 2 + Math.cos(t * (i % 2 ? 1 : -1) + b.a) * w * 0.16;
-      const by = h / 2 + Math.sin(t * 1.2 + b.a) * h * 0.14;
-      const g = ctx.createRadialGradient(bx, by, 10, bx, by, r);
-      g.addColorStop(0, b.c);
-      g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(bx, by, r, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    requestAnimationFrame(loop);
-  }
-  loop();
-})();
+// ACETECH - FR-032 Rev.09 - Controle de Processo - CORRIGIDO
+// Lotes: SOMENTE LEITURA em tempo real da colecao 'lotes'
+// Nao edita lote aqui, nao pede e-mail, nao manda e-mail
+const PAGE_TITLE = 'ACETECH EMBALAGENS — Controle de Processo e Inspeção - Impressão';
+let activeStation = 1;
+let selectedCategory = 'TODAS';
+let impressaoTipo = '';
+let recursoUtilizado = '';
+const bobHoras = {}; const bobDatas = {};
+const inspectionValues = {};
+const processExtras = { tamborCentral:'', entreCores:'', finalTemp:'', calandra:'', camisa:'', veloc:'' };
+let firestoreLots = {};
+let currentFichaId = null;
+let db = null;
 
-function enterApp() {
-  const o = document.getElementById('intro-overlay');
-  if (o) o.style.display = 'none';
-}
-function toggleDarkMode() {
-  document.body.classList.toggle('dark');
-  const d = document.body.classList.contains('dark');
-  const b = document.getElementById('theme-toggle-btn');
-  if (b) b.textContent = d ? 'Modo Claro' : 'Modo Escuro';
-}
-function switchTab(tab) {
-  activeTab = tab;
-  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
-  renderApp();
-}
-function openTutorialModal() { const m = document.getElementById('tutorial-modal'); if (m) m.style.display = 'flex'; }
-function closeTutorialModal() { const m = document.getElementById('tutorial-modal'); if (m) m.style.display = 'none'; }
+const BASE_CATALOG = [
+  {id:"lm-am-bz",category:"COR ANJO LM",name:"AM-BZ",lot:"202922-10",supplier:"Anjo LM"},
+  {id:"lm-az-ft",category:"COR ANJO LM",name:"AZ-FT",lot:"202922-11",supplier:"Anjo LM"},
+  {id:"lm-laca",category:"COR ANJO LM",name:"LACA",lot:"202922-12",supplier:"Anjo LM"},
+  {id:"lm-rubi",category:"COR ANJO LM",name:"RUBI",lot:"202922-13",supplier:"Anjo LM"},
+  {id:"lm-prata",category:"COR ANJO LM",name:"PRATA",lot:"202276-03",supplier:"Anjo LM"},
+  {id:"lm-rosa",category:"COR ANJO LM",name:"ROSA",lot:"202922-14",supplier:"Anjo LM"},
+  {id:"lm-verde",category:"COR ANJO LM",name:"VERDE",lot:"202718-20",supplier:"Anjo LM"},
+  {id:"lm-violet",category:"COR ANJO LM",name:"VIOLET",lot:"202718-18",supplier:"Anjo LM"},
+  {id:"lm-preto",category:"COR ANJO LM",name:"PRETO",lot:"202922-05",supplier:"Anjo LM"},
+  {id:"lm-branco",category:"COR ANJO LM",name:"BRANCO",lot:"202922-03",supplier:"Anjo LM"},
+  {id:"lm-base-corte",category:"COR ANJO LM",name:"Base de corte",lot:"202922-04",supplier:"Anjo LM"},
+  {id:"inx-branco",category:"COR ANJO LM",name:"BRANCO INX",lot:"3464007",supplier:"INX"},
+  {id:"gl-am-bz",category:"COR ANJO GL",name:"AM-BZ",lot:"197502-02",supplier:"Anjo GL"},
+  {id:"gl-az-ft",category:"COR ANJO GL",name:"AZ-FT",lot:"197502-01",supplier:"Anjo GL"},
+  {id:"gl-laca",category:"COR ANJO GL",name:"LACA",lot:"199136-06",supplier:"Anjo GL"},
+  {id:"gl-rubi",category:"COR ANJO GL",name:"RUBI",lot:"195185-06",supplier:"Anjo GL"},
+  {id:"gl-branco",category:"COR ANJO GL",name:"BRANCO",lot:"197272-0",supplier:"Anjo GL"},
+  {id:"gl-base",category:"COR ANJO GL",name:"Base",lot:"198851-07",supplier:"Anjo GL"},
+  {id:"gl-preto-ch",category:"COR ANJO GL",name:"PRETO CH",lot:"197718-03",supplier:"Anjo GL"},
+  {id:"cromia-lm-am",category:"CROMIAS ANJO LM",name:"AM",lot:"202922-08",supplier:"Anjo LM"},
+  {id:"cromia-lm-cyan",category:"CROMIAS ANJO LM",name:"CYAN",lot:"202922-09",supplier:"Anjo LM"},
+  {id:"cromia-lm-mag",category:"CROMIAS ANJO LM",name:"MAG",lot:"202718-15",supplier:"Anjo LM"},
+  {id:"cromia-lm-preto",category:"CROMIAS ANJO LM",name:"PRETO",lot:"202718-16",supplier:"Anjo LM"},
+  {id:"cromia-gl-am",category:"CROMIAS ANJO GL",name:"AM",lot:"202276-02",supplier:"Anjo GL"},
+  {id:"cromia-gl-cyan",category:"CROMIAS ANJO GL",name:"CYAN",lot:"202276-05",supplier:"Anjo GL"},
+  {id:"cromia-gl-mag",category:"CROMIAS ANJO GL",name:"MAG",lot:"198251-05",supplier:"Anjo GL"},
+  {id:"cromia-gl-preto",category:"CROMIAS ANJO GL",name:"PRETO",lot:"202922-07",supplier:"Anjo GL"},
+  {id:"wk-am-cromia",category:"WIKOFF",name:"AM CROMIA",lot:"75914-26",supplier:"Wikoff"},
+  {id:"wk-mg",category:"WIKOFF",name:"MG",lot:"75792-26",supplier:"Wikoff"},
+  {id:"wk-cyan",category:"WIKOFF",name:"CYAN",lot:"76259-26",supplier:"Wikoff"},
+  {id:"wk-pt",category:"WIKOFF",name:"PT",lot:"74200-26",supplier:"Wikoff"},
+  {id:"wk-laca",category:"WIKOFF",name:"LACA",lot:"75008-26",supplier:"Wikoff"},
+  {id:"wk-vio",category:"WIKOFF",name:"VIO",lot:"75562-26",supplier:"Wikoff"},
+  {id:"wk-am-rt",category:"WIKOFF",name:"AM RT",lot:"75793-26",supplier:"Wikoff"},
+  {id:"wk-branco",category:"WIKOFF",name:"Branco",lot:"75941-26",supplier:"Wikoff"},
+  {id:"wk-verniz",category:"WIKOFF",name:"Verniz",lot:"75791-26",supplier:"Wikoff"}
+];
+const GRUPO_PARA_CATEGORIA = {'COR LM':'COR ANJO LM','COR GL':'COR ANJO GL','CROMIAS LM':'CROMIAS ANJO LM','CROMIAS GL':'CROMIAS ANJO GL','WIKOFF':'WIKOFF'};
 
-// ===== REGRAS QUE VOCÊ DEFINIU =====
-const ACETECH_LOGO_URL = 'https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3';
-const DELTA_E_LIMIT = 3.0;
-const DELTA_ESTACAO_LIMIT = 3.0;
-const TEMPO_ACERTO_META = 30;
-const VISC_LIMIT = 30;
-
-let fichas = [];
-let pdfsMap = {};
-let activeTab = 'overview';
-let selectedColorista = '';
-let periodDateFrom = '';
-let periodDateTo = '';
-let periodTurno = 'TODOS';
-let currentPdfBlobUrl = null;
-let unsubscribeFichas = null;
-let unsubscribePdfs = null;
-let cachedLogoDataUrl = null;
-
-function esc(str) {
-  return String(str ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-function showFeedback(msg, tipo = 'info') {
-  const el = document.getElementById('status-feedback');
-  if (!el) return;
-  const styles = {
-    ok: { bg: '#ecfdf5', border: '#86efac', color: '#166534' },
-    error: { bg: '#fef2f2', border: '#fca5a5', color: '#991b1b' },
-    warn: { bg: '#fffbeb', border: '#fcd34d', color: '#92400e' },
-    info: { bg: '#eff6ff', border: '#93c5fd', color: '#1e40af' }
-  };
-  const st = styles[tipo] || styles.info;
-  el.style.display = 'block';
-  el.style.background = st.bg;
-  el.style.border = `1px solid ${st.border}`;
-  el.style.color = st.color;
-  el.innerHTML = msg;
-}
-function parseNum(raw) {
-  if (raw === null || raw === undefined || raw === '') return null;
-  if (typeof raw === 'number') return Number.isFinite(raw) ? raw : null;
-  const c = String(raw).replace(',', '.').replace(/[^\d.-]/g, '');
-  if (!c || c === '-' || c === '.') return null;
-  const n = parseFloat(c);
-  return Number.isFinite(n) ? n : null;
-}
-function parseMinutes(raw) {
-  if (raw === null || raw === undefined || raw === '') return 0;
-  if (typeof raw === 'number') return Number.isFinite(raw) && raw >= 0 ? raw : 0;
-  const s = String(raw).trim().toLowerCase();
-  const hm = s.match(/(\d+)\s*[h:]\s*(\d{1,2})/);
-  if (hm) return parseInt(hm[1], 10) * 60 + parseInt(hm[2], 10);
-  const hOnly = s.match(/^(\d+(?:[.,]\d+)?)\s*h$/);
-  if (hOnly) return Math.round(parseFloat(hOnly[1].replace(',', '.')) * 60);
-  const n = parseNum(s);
-  return n !== null && n >= 0 ? n : 0;
-}
-function formatMinutes(min) {
-  const m = Math.round(Number(min) || 0);
-  if (m < 60) return `${m} min`;
-  const h = Math.floor(m / 60);
-  const rest = m % 60;
-  return `${h}h ${String(rest).padStart(2, '0')}m (${m}m)`;
-}
-function normalizeTurno(raw) {
-  const s = String(raw || '').toLowerCase();
-  if (s.includes('2')) return '2º Turno';
-  if (s.includes('3')) return '3º Turno';
-  if (s.includes('geral')) return 'Geral';
-  return '1º Turno';
-}
-function parseDateValue(val, fallback) {
-  let dt = null;
-  if (val && typeof val.toDate === 'function') dt = val.toDate();
-  else if (val && typeof val.seconds === 'number') dt = new Date(val.seconds * 1000);
-  else if (typeof val === 'number') dt = new Date(val);
-  else if (typeof val === 'string' && val.trim()) {
-    const s = val.trim();
-    const br = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
-    if (br) {
-      const y = br[3].length === 2 ? `20${br[3]}` : br[3];
-      dt = new Date(`${y}-${br[2].padStart(2, '0')}-${br[1].padStart(2, '0')}T12:00:00`);
-    } else {
-      const parsed = new Date(s);
-      if (!isNaN(parsed.getTime())) dt = parsed;
+function initFirestore(){
+  try{
+    if(typeof firebase==='undefined'||!firebase.firestore){ console.log('Firebase nao carregou'); return; }
+    if(!firebase.apps||!firebase.apps.length){
+      if(window.firebaseConfig) firebase.initializeApp(window.firebaseConfig);
+      else { console.log('window.firebaseConfig nao achado'); return; }
     }
-  }
-  if (!dt && fallback) return parseDateValue(fallback, null);
-  if (!dt || isNaN(dt.getTime())) return { dt: null, iso: '', br: '—', horaBr: '', mesLabel: 'Sem Mês', ts: 0 };
-  const y = dt.getFullYear();
-  const m = String(dt.getMonth() + 1).padStart(2, '0');
-  const d = String(dt.getDate()).padStart(2, '0');
-  const hh = String(dt.getHours()).padStart(2, '0');
-  const mm = String(dt.getMinutes()).padStart(2, '0');
-  return { dt, iso: `${y}-${m}-${d}`, br: `${d}/${m}/${y}`, horaBr: `${d}/${m}/${y} ${hh}:${mm}`, mesLabel: `${m}/${y}`, ts: dt.getTime() };
+    db = firebase.firestore();
+    db.collection('lotes').onSnapshot(snap=>{
+      firestoreLots={};
+      snap.forEach(doc=>{
+        const d=doc.data()||{};
+        const grupo=(d.grupo||d.categoria||'').toString().trim().toUpperCase();
+        const cor=(d.cor||d.name||d.nome||'').toString().trim().toUpperCase();
+        const lote=(d.numeroLote||d.lote||d.numero||'').toString().trim();
+        if(grupo&&cor&&lote) firestoreLots[grupo+'|'+cor]=lote;
+      });
+      stations.forEach(st=>st.inks.forEach(ink=>{
+        const grupo=Object.keys(GRUPO_PARA_CATEGORIA).find(g=>GRUPO_PARA_CATEGORIA[g]===ink.category);
+        if(grupo){ const novo=firestoreLots[grupo+'|'+ink.name.toUpperCase()]; if(novo) ink.lot=novo; }
+      }));
+      renderCatalog(); renderLoteSelect(); renderAll();
+    },err=>{ console.log('Erro lotes:',err); });
+    initFichasSalvas();
+  }catch(e){ console.log(e); }
 }
-function getTodayIsoLocal() {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-}
-
-// ===== LÊ A FICHA REAL DO CONTROLE =====
-function normalizeStations(raw) {
-  const list = raw.stations || raw.estacoes || raw.tintas || [];
-  if (!Array.isArray(list)) return [];
-  return list.map((item, idx) => {
-    let lote = '';
-    if (Array.isArray(item.inks) && item.inks.length) lote = item.inks.map(i => i.lot || '').filter(Boolean).join(', ');
-    if (!lote) lote = item.lote || item.loteTinta || item.lot || '';
-    return {
-      estacao: item.estacao || item.numero || (idx + 1),
-      cor: item.cor || item.nomeCor || item.tinta || '',
-      fornecedor: item.fornecedor || '',
-      loteTinta: lote,
-      deltaCasaTinta: parseNum(item.delta ?? item.deltaCasaTinta ?? item.deltaCasa ?? item.deltaE),
-      deltaMaquina: parseNum(item.deltaMaquina ?? item.deltaMaq),
-      viscosidade: parseNum(item.viscosidade ?? item.visc),
-      secagem: item.secagem || item.sec || ''
-    };
+function getCatalog(){
+  return BASE_CATALOG.map(item=>{
+    const grupo=Object.keys(GRUPO_PARA_CATEGORIA).find(g=>GRUPO_PARA_CATEGORIA[g]===item.category);
+    let lot=item.lot;
+    if(grupo){ const novo=firestoreLots[grupo+'|'+item.name.toUpperCase()]; if(novo) lot=novo; }
+    return {...item,lot};
   });
 }
-
-function normalizeFichaDoc(doc) {
-  const d = doc.data() || {};
-  // CORREÇÃO: Controle salva com 'atualizadoEm' + 'data', NÃO com 'dataHora'
-  const dtInfo = parseDateValue(d.atualizadoEm || d.dataHora, d.data || d.dataRegistro || d.criadoEm || d.dataCriacao);
-  const stations = normalizeStations(d);
-
-  let deltaE = parseNum(d.deltaE ?? d.delta_e);
-  if (deltaE === null && stations.length) {
-    const vals = [];
-    stations.forEach(s => {
-      if (s.deltaMaquina !== null) vals.push(s.deltaMaquina);
-      if (s.deltaCasaTinta !== null) vals.push(s.deltaCasaTinta);
-    });
-    if (vals.length) deltaE = +Math.max(...vals).toFixed(2);
-  }
-  const deltaL = parseNum(d.deltaL ?? d.delta_l);
-  const deltaA = parseNum(d.deltaA ?? d.delta_a);
-  const deltaB = parseNum(d.deltaB ?? d.delta_b);
-
-  const tempoSetupMin = parseMinutes(d.acertoMin ?? d.tempoAcerto ?? d.tempoSetup ?? d.setupMin ?? 0);
-  const tempoAjusteMin = parseMinutes(d.ajusteMin ?? d.tempoAjuste ?? d.ajuste ?? 0);
-  const tempoAcertoTotal = tempoSetupMin + tempoAjusteMin;
-  const tempoProducaoMin = parseMinutes(d.tempoProducao ?? d.producaoMin ?? d.tempoImpressao ?? 0);
-  const tempoParadoMin = parseMinutes(d.tempoParado ?? d.paradoMin ?? d.tempoParada ?? 0);
-  const tempoTotalMin = tempoAcertoTotal + tempoProducaoMin + tempoParadoMin;
-
-  const corFromStations = stations.map(s => s.cor).filter(Boolean).join(', ');
-  const loteFromStations = stations.map(s => s.loteTinta).filter(Boolean).join(', ');
-  const cor = d.cor || d.nomeCor || corFromStations || 'Não informado';
-  const lote = d.lote || d.loteTinta || loteFromStations || '—';
-  const operador = d.colorista || d.coloristaNome || d.operador || d.responsavel || 'Não informado';
-  const maquina = d.maquina || d.impressora || 'Não informada';
-  const op = d.op || d.ordemProducao || 'S/N';
-  const cliente = d.cliente || 'Não informado';
-  const produto = d.produto || 'Não informado';
-  const turno = normalizeTurno(d.turno);
-
-  const rawStatus = String(d.status || '').trim().toLowerCase();
-  let status = 'pendente';
-  if (rawStatus === 'aprovado' || rawStatus === 'aprovada') status = 'aprovado';
-  else if (rawStatus === 'reprovado' || rawStatus === 'reprovada') status = 'reprovado';
-
-  const observacaoLider = d.observacaoLider || d.obsLider || '';
-  const observacoes = d.observacoes || d.obs || d.ajusteCores || '';
-  const analiseInfo = parseDateValue(d.dataAnaliseLider || d.dataAnaliseIso, null);
-  const deltaStatus = deltaE === null ? 'sem_medicao' : (deltaE >= DELTA_E_LIMIT ? 'reprovado' : 'aprovado');
-
-  const alerts = [];
-  if (deltaE !== null && deltaE >= DELTA_E_LIMIT) alerts.push({ severidade: 'Crítico', msg: `Delta ${deltaE.toFixed(2)} ALTO (limite abaixo de 3) na cor ${cor} (Lote ${lote})` });
-  stations.forEach(s => {
-    if (s.deltaMaquina !== null && s.deltaMaquina >= DELTA_ESTACAO_LIMIT) alerts.push({ severidade: 'Crítico', msg: `Estação ${s.estacao} (${s.cor || 'Tinta'}) com Delta Máquina ${s.deltaMaquina}` });
-    if (s.deltaCasaTinta !== null && s.deltaCasaTinta >= DELTA_ESTACAO_LIMIT) alerts.push({ severidade: 'Crítico', msg: `Estação ${s.estacao} (${s.cor || 'Tinta'}) com Delta Casa ${s.deltaCasaTinta}` });
-    if (s.viscosidade !== null && s.viscosidade >= VISC_LIMIT) alerts.push({ severidade: 'Crítico', msg: `Estação ${s.estacao} (${s.cor || 'Tinta'}) Viscosidade ${s.viscosidade}s (>= 30)` });
-  });
-  if (tempoAcertoTotal > TEMPO_ACERTO_META) alerts.push({ severidade: 'Atenção', msg: `Acerto de cor demorou ${tempoAcertoTotal} min (meta 30 min) na OP ${op}` });
-
-  return {
-    id: doc.id, raw: d, op, cliente, produto, cor, lote, operador, maquina, turno,
-    dataBr: dtInfo.br, dataHoraBr: dtInfo.horaBr || dtInfo.br, dataIso: dtInfo.iso, mesLabel: dtInfo.mesLabel, ts: dtInfo.ts,
-    deltaE, deltaL, deltaA, deltaB, deltaStatus,
-    tempoSetupMin: tempoAcertoTotal, tempoAcertoMin: tempoAcertoTotal, tempoAjusteMin,
-    tempoProducaoMin, tempoParadoMin, tempoTotalMin,
-    status, observacaoLider, observacoes, dataAnaliseBr: analiseInfo.horaBr || analiseInfo.br,
-    stations, alerts, pdfSalvoField: d.pdfSalvo || null
-  };
+function renderLoteSelect(){
+  const sel=document.getElementById('select-lote'); if(!sel) return;
+  const atual=sel.value; const cat=getCatalog();
+  sel.innerHTML='<option value="">Selecione o lote (tempo real)...</option>'+cat.map(i=>'<option value="'+i.id+'">'+i.name+' - '+i.lot+' ('+i.supplier+')</option>').join('');
+  if(atual) sel.value=atual;
 }
-
-function getFirestoreDb() {
-  try { if (typeof db !== 'undefined' && db) return db; } catch (_) {}
-  if (window.firebase) {
-    try {
-      if (!firebase.apps.length && typeof firebaseConfig !== 'undefined') firebase.initializeApp(firebaseConfig);
-      if (firebase.apps.length) return firebase.firestore();
-    } catch (e) { console.error('Erro Firebase:', e); }
-  }
-  return null;
+function onSelectLoteChange(sel){}
+function aplicarLoteSelecionadoNaEstacao(){
+  const sel=document.getElementById('select-lote');
+  if(!sel||!sel.value){ alert('Selecione um lote primeiro'); return; }
+  pickInk(sel.value);
 }
-
-function iniciarListenersFirestore() {
-  const firestore = getFirestoreDb();
-  if (!firestore) { showFeedback('Conexão Firebase não encontrada. Verifique ../firebase-config.js', 'warn'); renderApp(); return; }
-  if (unsubscribeFichas) unsubscribeFichas();
-  if (unsubscribePdfs) unsubscribePdfs();
-  const processar = (snapshot) => {
-    const lista = [];
-    snapshot.forEach(doc => lista.push(normalizeFichaDoc(doc)));
-    lista.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-    fichas = lista;
-    syncFilterOptions();
-    renderApp();
-  };
-  // CORREÇÃO PRINCIPAL: Controle salva com 'atualizadoEm', igual a RAT
-  unsubscribeFichas = firestore.collection('fichas_controle').orderBy('atualizadoEm', 'desc').onSnapshot(processar, () => {
-    unsubscribeFichas = firestore.collection('fichas_controle').onSnapshot(processar, (err2) => showFeedback('Erro ao ler fichas_controle: ' + esc(err2.message), 'error'));
-  });
-  unsubscribePdfs = firestore.collection('pdfs').onSnapshot((snapshot) => {
-    const nextMap = {};
-    snapshot.forEach(doc => { nextMap[doc.id] = doc.data(); });
-    pdfsMap = nextMap;
-    renderApp();
-  }, () => {});
+const DRYING_OPTIONS=["1s","2s","3s","4s","5s","6s","7s","8s","9s","10s","11s","12s","13s","14s","15s","16s","17s","18s","19s","20s","21s","22s","23s","24s","25s","26s","27s","28s","29s","30s","31s","32s","33s","34s","35s","36s","37s","38s","39s","40s","41s","42s","43s","44s","45s","46s","47s","48s","49s","50s","51s","52s","53s","54s","55s","56s","57s","58s","59s","1 min","1 min 05s","1 min 10s","1 min 15s","1 min 20s","1 min 25s","1 min 30s","1 min 35s","1 min 40s","1 min 45s","1 min 50s","1 min 55s","2 min","2 min 05s","2 min 10s","2 min 15s","2 min 20s","2 min 25s","2 min 30s","2 min 35s","2 min 40s","2 min 45s","2 min 50s","2 min 55s","3 min","3 min 05s","3 min 10s","3 min 15s","3 min 20s","3 min 25s","3 min 30s","3 min 35s","3 min 40s","3 min 45s","3 min 50s","3 min 55s","4 min"];
+const BOB_COLUMNS=[{key:"novo",title:"NOVO - GMG/AMOSTRA",subtitle:"REPETIÇÃO - CARTELA",footerLabel:"Líder/Operador"},{key:"bob1",title:"BOB 1",subtitle:"",footerLabel:"Operador"},{key:"bob2",title:"BOB 2",subtitle:"",footerLabel:"Operador"},{key:"bob3",title:"BOB 3",subtitle:"",footerLabel:"Operador"},{key:"bob4",title:"BOB 4",subtitle:"",footerLabel:"Operador"},{key:"bob5",title:"BOB 5",subtitle:"",footerLabel:"Operador"},{key:"bob6",title:"BOB 6",subtitle:"",footerLabel:"Operador"},{key:"bob7",title:"BOB 7",subtitle:"",footerLabel:"Operador"}];
+const INSPECTION_ROWS=[
+  {key:"lado_tratamento",num:"1",item:"Lado Tratamento",method:"Caneta",frequency:"Todas as bobinas",type:"pair",pairOptions:["INT","EXT"]},
+  {key:"lado_reserva",num:"2",item:"Conferir lado Reserva",method:"Passar caneta largura total",frequency:"Todas as bobinas",type:"pair",pairOptions:["DIR","ESQ"],subbandPairBefore:["DIR","ESQ"]},
+  {key:"largura_filme",num:"3",item:"Largura do Filme",method:"Trena",frequency:"Todas as bobinas",type:"text",dividerBefore:"VALOR ENCONTRADO"},
+  {key:"espessura",num:"4",item:"Espessura",method:"Espessimetro",frequency:"BOPP/PET",type:"text"},
+  {key:"passo",num:"4",item:"Passo",method:"Trena",frequency:"Todas as bobinas",type:"text"},
+  {key:"aferir_amostra",num:"5",item:"Aferir amostra conforme a print",method:"Trena",frequency:"Todas as bobinas",type:"text"},
+  {key:"fotocelula",num:"6",item:"Fotocélula",method:"Lado/Visual",frequency:"Primeira bobina",type:"pair",pairOptions:["OK","NOK"],subbandPairBefore:["OK","NOK"]},
+  {key:"codigo_barras",num:"7",item:"Código de barras",method:"Leitor de barras",frequency:"Todas as bobinas",type:"pair",pairOptions:["OK","NOK"]},
+  {key:"riscos_vinco",num:"8",item:"Riscos / Vinco",method:"Visual",frequency:"Todas as bobinas",type:"pair",pairOptions:["OK","NOK"]},
+  {key:"texto_pressao",num:"9",item:"Texto (pressão)",method:"Visual",frequency:"Todas as bobinas",type:"pair",pairOptions:["OK","NOK"]},
+  {key:"encaixe_cores",num:"10",item:"Encaixe das cores",method:"Visual",frequency:"Todas as bobinas",type:"pair",pairOptions:["OK","NOK"]},
+  {key:"teste_adesao",num:"11",item:"Teste de Adesão Imp. Externa",method:"Fita 3m",frequency:"Todas as bobinas",type:"pair",pairOptions:["OK","NOK"]},
+  {key:"teste_atrito",num:"12",item:"Teste de Atrito",method:"Dorso unha",frequency:"Todas as bobinas",type:"pair",pairOptions:["OK","NOK"]}
+];
+function escAttr(s){ return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function createEmptyStation(n){ return {n,cor:'',fornecedor:'',inks:[],delta:'',deltaMaquina:'',visc:'',sec:'',repVisc1:'',repSec1:'',repVisc2:'',repSec2:'',anilox:'',duplaFace:''}; }
+const stations = Array.from({length:8},(_,i)=>createEmptyStation(i+1));
+document.getElementById('data').value = new Date().toISOString().slice(0,10);
+function getPdfTitle(){ const clean=(s)=>(s||'').trim().replace(/[\\/:*?"<>|]/g,'-').replace(/\s+/g,'_'); const dt=(document.getElementById('data').value||'').split('-').reverse().join('-'); const parts=[clean(document.getElementById('cliente').value),clean(document.getElementById('produto').value),dt].filter(Boolean); return parts.length?parts.join('_'):'AceTech_Embalagens_FR032'; }
+function selectMaquina(val){ const sel=document.getElementById('maquina'); if(sel) sel.value=val; syncAll(); }
+function updateImpressaoButtons(){ const i=document.getElementById('btn-imp-int'); const e=document.getElementById('btn-imp-ext'); if(i) i.textContent='INTERNA '+(impressaoTipo==='INTERNA'?'[X]':'[ ]'); if(e) e.textContent='EXTERNA '+(impressaoTipo==='EXTERNA'?'[X]':'[ ]'); }
+function toggleImpressao(t){ impressaoTipo=impressaoTipo===t?'':t; updateImpressaoButtons(); saveState(); }
+function toggleRecurso(v){ recursoUtilizado=recursoUtilizado===v?'':v; const s=document.getElementById('btn-rec-sim'); const n=document.getElementById('btn-rec-nao'); if(s) s.textContent=(recursoUtilizado==='SIM'?'[X] ':'[ ] ')+'SIM'; if(n) n.textContent=(recursoUtilizado==='NAO'?'[X] ':'[ ] ')+'NÃO'; saveState(); }
+function syncAll(){
+  const maqEl=document.getElementById('maquina'); let maq=maqEl?maqEl.value:'Comexi 01 Grandes Formatos';
+  if(maq!=='Comexi 01 Grandes Formatos'&&maq!=='Comexi 02 Imp'){ maq='Comexi 01 Grandes Formatos'; if(maqEl) maqEl.value=maq; }
+  const op=document.getElementById('op').value||'________'; const turno=document.getElementById('turno').value; const data=document.getElementById('data').value||''; const dataBr=data?data.split('-').reverse().join('/'):'__/__/____';
+  document.getElementById('head-summary').textContent=maq+' · OP '+op+' · '+turno+' · '+dataBr;
+  document.getElementById('v-op').textContent=op; document.getElementById('v-cliente').textContent=document.getElementById('cliente').value; document.getElementById('v-produto').textContent=document.getElementById('produto').value;
+  const isGF=maq==='Comexi 01 Grandes Formatos'; const is02=maq==='Comexi 02 Imp';
+  const fGf=document.getElementById('f-maq-gf'); const f02=document.getElementById('f-maq-02'); if(fGf) fGf.textContent=(isGF?'[X] ':'[ ] ')+'COMEXI GRANDES FORMATOS'; if(f02) f02.textContent=(is02?'[X] ':'[ ] ')+'COMEXI';
+  const vGf=document.getElementById('v-maq-gf'); const v02=document.getElementById('v-maq-02'); if(vGf) vGf.textContent=(isGF?'[X] ':'[ ] ')+'COMEXI GRANDES FORMATOS'; if(v02) v02.textContent=(is02?'[X] ':'[ ] ')+'COMEXI';
+  updateImpressaoButtons(); document.title=PAGE_TITLE; renderVersoRows(); saveState();
 }
-
-function syncFilterOptions() {
-  const fill = (id, vals, def) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const prev = el.value;
-    const clean = [...new Set(vals.filter(Boolean))];
-    el.innerHTML = `<option value="TODOS">${def}</option>` + clean.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
-    if (clean.includes(prev)) el.value = prev;
-  };
-  fill('filter-operador', fichas.map(f => f.operador), 'Todos os Coloristas');
-  fill('filter-maquina', fichas.map(f => f.maquina), 'Todas as Máquinas');
-  fill('filter-mes', fichas.map(f => f.mesLabel), 'Todos os Meses');
-}
-
-function getFiltered() {
-  const q = (document.getElementById('filter-search')?.value || '').trim().toLowerCase();
-  const t = document.getElementById('filter-turno')?.value || 'TODOS';
-  const op = document.getElementById('filter-operador')?.value || 'TODOS';
-  const m = document.getElementById('filter-maquina')?.value || 'TODOS';
-  const st = document.getElementById('filter-status')?.value || 'TODOS';
-  const mes = document.getElementById('filter-mes')?.value || 'TODOS';
-  return fichas.filter(f => {
-    if (t !== 'TODOS' && f.turno !== t) return false;
-    if (op !== 'TODOS' && f.operador !== op) return false;
-    if (m !== 'TODOS' && f.maquina !== m) return false;
-    if (st !== 'TODOS' && f.status !== st) return false;
-    if (mes !== 'TODOS' && f.mesLabel !== mes) return false;
-    if (q) {
-      const hay = `${f.op} ${f.cliente} ${f.produto} ${f.cor} ${f.lote} ${f.operador} ${f.maquina} ${f.observacaoLider} ${f.observacoes}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-    return true;
-  });
-}
-
-function calcularIndicadores(list) {
-  const total = list.length;
-  const comDelta = list.filter(f => f.deltaE !== null);
-  const deltaBaixo = comDelta.filter(f => f.deltaE < DELTA_E_LIMIT).length;
-  const deltaAlto = comDelta.filter(f => f.deltaE >= DELTA_E_LIMIT).length;
-  const pctDeltaOk = comDelta.length ? ((deltaBaixo / comDelta.length) * 100).toFixed(1) : '0.0';
-  const mediaDeltaE = comDelta.length ? (comDelta.reduce((s, f) => s + f.deltaE, 0) / comDelta.length).toFixed(2) : '—';
-  const tempoOk = list.filter(f => f.tempoAcertoMin <= TEMPO_ACERTO_META).length;
-  const tempoDemorou = list.filter(f => f.tempoAcertoMin > TEMPO_ACERTO_META).length;
-  const mediaAcerto = total ? (list.reduce((s, f) => s + f.tempoAcertoMin, 0) / total) : 0;
-  const mediaProducao = total ? (list.reduce((s, f) => s + f.tempoProducaoMin, 0) / total) : 0;
-  const mediaParado = total ? (list.reduce((s, f) => s + f.tempoParadoMin, 0) / total) : 0;
-  const aprovadas = list.filter(f => f.status === 'aprovado' || (f.status === 'pendente' && f.deltaE !== null && f.deltaE < DELTA_E_LIMIT)).length;
-  const pctAprovadas = total ? ((aprovadas / total) * 100).toFixed(1) : '0.0';
-  return { total, aprovadas, pctAprovadas, mediaDeltaE, deltaBaixo, deltaAlto, pctDeltaOk, tempoOk, tempoDemorou, mediaAcerto, mediaProducao, mediaParado };
-}
-
-function hasSavedPdf(f) {
-  if (pdfsMap[f.id] && pdfsMap[f.id].pdfBase64) return true;
-  if (typeof f.pdfSalvoField === 'string' && f.pdfSalvoField.length > 50) return true;
-  return false;
-}
-function getSavedPdfString(f) {
-  if (pdfsMap[f.id] && pdfsMap[f.id].pdfBase64) return pdfsMap[f.id].pdfBase64;
-  if (typeof f.pdfSalvoField === 'string' && f.pdfSalvoField.length > 50) return f.pdfSalvoField;
-  return null;
-}
-function renderDeltaBadge(f) {
-  if (f.deltaE === null) return '<span class="badge badge-muted">Δ —</span>';
-  if (f.deltaE >= DELTA_E_LIMIT) return `<span class="badge badge-danger">ALTO · Δ ${f.deltaE.toFixed(2)}</span>`;
-  return `<span class="badge badge-ok">OK · Δ ${f.deltaE.toFixed(2)}</span>`;
-}
-function renderTempoBadge(f) {
-  if (f.tempoAcertoMin > TEMPO_ACERTO_META) return `<span class="badge badge-danger">DEMOROU · ${f.tempoAcertoMin}m</span>`;
-  return `<span class="badge badge-ok">OK · ${f.tempoAcertoMin}m</span>`;
-}
-function renderLeaderStatusBadge(status) {
-  if (status === 'aprovado') return '<span class="badge badge-ok">APROVADO (Líder)</span>';
-  if (status === 'reprovado') return '<span class="badge badge-danger">REPROVADO (Líder)</span>';
-  return '<span class="badge badge-warn">PENDENTE</span>';
-}
-
-// ===== APAGAR FICHA =====
-async function excluirFicha(fichaId) {
-  if (!confirm('Apagar esta ficha da Performance? Isso apaga também da lista de fichas. A RAT já salva NÃO será apagada.')) return;
-  const firestore = getFirestoreDb();
-  if (!firestore) { showFeedback('Firebase não conectado.', 'error'); return; }
-  try {
-    await firestore.collection('fichas_controle').doc(fichaId).delete();
-    showFeedback('Ficha apagada!', 'ok');
-  } catch (e) { showFeedback('Erro ao apagar: ' + esc(e.message), 'error'); }
-}
-
-function renderApp() {
-  const list = getFiltered();
-  const ov = document.getElementById('tab-overview');
-  const tr = document.getElementById('tab-turnos');
-  const es = document.getElementById('tab-estacoes');
-  const co = document.getElementById('tab-coloristas');
-  const me = document.getElementById('tab-mensal');
-  if (!ov) return;
-  const kpis = calcularIndicadores(list);
-  const deltaMediaNum = parseNum(kpis.mediaDeltaE);
-  const deltaMediaCls = deltaMediaNum === null ? '' : (deltaMediaNum >= DELTA_E_LIMIT ? 'text-danger' : 'text-ok');
-
-  ov.innerHTML = `
-    <div class="kpi-grid">
-      <div class="card"><div class="kpi-title">Total de Fichas</div><div class="kpi-value">${kpis.total}</div><div class="kpi-sub">Tempo real (fichas_controle)</div></div>
-      <div class="card"><div class="kpi-title">Delta Médio</div><div class="kpi-value ${deltaMediaCls}">${kpis.mediaDeltaE}</div><div class="kpi-sub">Meta: abaixo de 3 • ${kpis.deltaBaixo} OK / ${kpis.deltaAlto} ALTO</div></div>
-      <div class="card"><div class="kpi-title">% Delta OK (abaixo de 3)</div><div class="kpi-value text-ok">${kpis.pctDeltaOk}%</div><div class="kpi-sub">${kpis.deltaBaixo} de ${kpis.deltaBaixo + kpis.deltaAlto} com medição</div></div>
-      <div class="card"><div class="kpi-title">Tempo Médio de Acerto</div><div class="kpi-value">${formatMinutes(kpis.mediaAcerto)}</div><div class="kpi-sub">Meta 30 min • ${kpis.tempoOk} OK / ${kpis.tempoDemorou} DEMOROU</div></div>
-      <div class="card"><div class="kpi-title">Tempo Médio de Produção</div><div class="kpi-value">${formatMinutes(kpis.mediaProducao)}</div><div class="kpi-sub">Parado médio: ${Math.round(kpis.mediaParado)}m • Aprovadas: ${kpis.pctAprovadas}%</div></div>
-    </div>
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-        <strong>Fichas do Controle de Processo (${list.length})</strong>
-        <button type="button" class="btn btn-blue" onclick="baixarBackupDoDia()">💾 BAIXAR BACKUP DO DIA</button>
-      </div>
-      <div class="table-scroll"><table><thead><tr><th>Data</th><th>Cor</th><th>Lote</th><th>Colorista</th><th>Máquina</th><th>Status</th><th>Delta</th><th>Acerto de Cor</th><th>Tempos (Acerto / Prod. / Parado / Total)</th><th>Ações</th></tr></thead>
-      <tbody>
-        ${list.length ? list.map(f => {
-          const savedPdf = hasSavedPdf(f);
-          return `<tr>
-            <td class="mono">${esc(f.dataHoraBr)}<br><small style="color:var(--muted);">OP ${esc(f.op)} · ${esc(f.turno)}</small></td>
-            <td><b>${esc(f.cor)}</b><br><small style="color:var(--muted);">${esc(f.cliente)}</small></td>
-            <td class="mono">${esc(f.lote)}</td>
-            <td>${esc(f.operador)}</td>
-            <td>${esc(f.maquina)}</td>
-            <td>${renderLeaderStatusBadge(f.status)}</td>
-            <td>${renderDeltaBadge(f)}<div class="mono" style="font-size:11px;color:var(--muted);">ΔL: ${f.deltaL !== null ? f.deltaL.toFixed(2) : '—'} | Δa: ${f.deltaA !== null ? f.deltaA.toFixed(2) : '—'} | Δb: ${f.deltaB !== null ? f.deltaB.toFixed(2) : '—'}</div></td>
-            <td>${renderTempoBadge(f)}<div style="font-size:11px;color:var(--muted);">Meta 30 min</div></td>
-            <td class="mono" style="font-size:11px;">Acerto: <b>${f.tempoAcertoMin}m</b><br>Prod.: <b>${f.tempoProducaoMin}m</b><br>Parado: <b class="${f.tempoParadoMin > 0 ? 'text-warn' : ''}">${f.tempoParadoMin}m</b><br>Total: <b>${formatMinutes(f.tempoTotalMin)}</b></td>
-            <td><div class="leader-box">
-              <input type="text" id="obs-lider-${esc(f.id)}" class="leader-input" placeholder="Observação do líder..." value="${esc(f.observacaoLider)}" />
-              <div class="action-row">
-                <button type="button" class="btn btn-green" style="padding:4px 8px;font-size:11px;" onclick="salvarDecisaoLider('${esc(f.id)}', 'aprovado')">APROVAR</button>
-                <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px;" onclick="salvarDecisaoLider('${esc(f.id)}', 'reprovado')">REPROVAR</button>
-              </div>
-              <div class="action-row">
-                ${savedPdf ? `<button type="button" class="btn btn-amber" style="padding:4px 8px;font-size:11px;" onclick="verPdfFicha('${esc(f.id)}', false)">REVER PDF</button><button type="button" class="btn" style="padding:4px 7px;font-size:11px;" onclick="verPdfFicha('${esc(f.id)}', true)">↻</button>` : `<button type="button" class="btn btn-blue" style="padding:4px 8px;font-size:11px;" onclick="verPdfFicha('${esc(f.id)}', true)">VER PDF</button>`}
-                <button type="button" class="btn" style="padding:4px 8px;font-size:11px;" onclick="baixarPdfFicha('${esc(f.id)}')">BAIXAR PDF</button>
-                <button type="button" class="btn btn-red" style="padding:4px 8px;font-size:11px;" onclick="excluirFicha('${esc(f.id)}')">APAGAR</button>
-              </div>
-            </div></td>
-          </tr>`;
-        }).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--muted);padding:24px;">Nenhuma ficha encontrada no Firestore (fichas_controle).</td></tr>'}
-      </tbody></table></div>
-    </div>`;
-
-  const buildShiftStats = (src) => ['1º Turno', '2º Turno', '3º Turno'].map(t => {
-    const sub = src.filter(f => f.turno === t);
-    const avgAcerto = sub.length ? +(sub.reduce((s, f) => s + f.tempoAcertoMin, 0) / sub.length).toFixed(1) : 0;
-    const avgProd = sub.length ? +(sub.reduce((s, f) => s + f.tempoProducaoMin, 0) / sub.length).toFixed(1) : 0;
-    const avgTotal = sub.length ? +(sub.reduce((s, f) => s + f.tempoTotalMin, 0) / sub.length).toFixed(1) : 0;
-    const dVals = sub.map(f => f.deltaE).filter(v => v !== null);
-    const deltaAlto = dVals.filter(v => v >= DELTA_E_LIMIT).length;
-    const deltaBaixo = dVals.filter(v => v < DELTA_E_LIMIT).length;
-    const tempoDemorou = sub.filter(f => f.tempoAcertoMin > TEMPO_ACERTO_META).length;
-    const tempoOk = sub.filter(f => f.tempoAcertoMin <= TEMPO_ACERTO_META).length;
-    const maxDelta = dVals.length ? Math.max(...dVals) : 0;
-    const slow = [...sub].sort((a, b) => b.tempoTotalMin - a.tempoTotalMin)[0];
-    return { t, ops: sub.length, avgAcerto, avgProd, avgTotal, deltaAlto, deltaBaixo, tempoDemorou, tempoOk, maxDelta, slow };
-  });
-
-  const buildOperatorPerf = (src) => {
-    const map = new Map();
-    src.forEach(f => {
-      const k = `${f.turno}|||${f.operador || 'Não informado'}`;
-      if (!map.has(k)) map.set(k, []);
-      map.get(k).push(f);
-    });
-    const arr = [...map.entries()].map(([k, sub]) => {
-      const [turno, operador] = k.split('|||');
-      const avgAcerto = +(sub.reduce((s, f) => s + f.tempoAcertoMin, 0) / sub.length).toFixed(1);
-      const avgProd = +(sub.reduce((s, f) => s + f.tempoProducaoMin, 0) / sub.length).toFixed(1);
-      const avgTotal = +(sub.reduce((s, f) => s + f.tempoTotalMin, 0) / sub.length).toFixed(1);
-      const comDelta = sub.filter(f => f.deltaE !== null);
-      const okDelta = comDelta.filter(f => f.deltaE < DELTA_E_LIMIT).length;
-      const conf = comDelta.length ? +((okDelta / comDelta.length) * 100).toFixed(1) : 100;
-      return { turno, operador, ops: sub.length, avgSetup: avgAcerto, avgProd, avgTotal, conf };
-    });
-    const byFastest = [...arr].sort((a, b) => a.avgTotal - b.avgTotal);
-    const fastest = byFastest[0];
-    const slowest = byFastest.length > 1 ? byFastest[byFastest.length - 1] : null;
-    return arr.map(x => ({ ...x, isFastest: Boolean(fastest && fastest.turno === x.turno && fastest.operador === x.operador), isSlowest: Boolean(slowest && slowest.turno === x.turno && slowest.operador === x.operador && !(fastest && fastest.turno === x.turno && fastest.operador === x.operador)) }));
-  };
-
-  const renderOperatorSvg = (perfs, chartId) => {
-    if (!perfs.length) return '<p style="color:var(--muted);">Sem dados de coloristas.</p>';
-    const w = Math.max(560, perfs.length * 95 + 60), h = 215, pL = 38, pB = 50, pT = 30, pH = h - pT - pB;
-    const maxM = Math.max(40, ...perfs.map(p => p.avgTotal + 6));
-    const gW = (w - pL - 20) / perfs.length;
-    return `<div class="svg-scroll"><svg id="${chartId}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${perfs.map((p, i) => {
-      const cx = pL + i * gW + gW / 2, bH = (p.avgTotal / maxM) * pH;
-      const fillCol = p.isFastest ? '#16a34a' : (p.isSlowest ? '#dc2626' : '#1d4ed8');
-      return `<rect x="${cx - 14}" y="${pT + pH - bH}" width="28" height="${Math.max(2, bH)}" rx="2" fill="${fillCol}" />` +
-        (p.isFastest ? `<text x="${cx}" y="14" text-anchor="middle" font-size="9" font-weight="bold" fill="#16a34a">MENOR TEMPO</text>` : '') +
-        (p.isSlowest ? `<text x="${cx}" y="14" text-anchor="middle" font-size="9" font-weight="bold" fill="#dc2626">MAIOR TEMPO</text>` : '') +
-        `<text x="${cx}" y="${pT + pH - bH - 4}" text-anchor="middle" font-size="10" font-family="monospace" fill="currentColor">${p.avgTotal}m</text>` +
-        `<text x="${cx}" y="${pT + pH + 14}" text-anchor="middle" font-size="10" font-weight="bold" fill="currentColor">${esc(p.operador.slice(0, 13))}</text>` +
-        `<text x="${cx}" y="${pT + pH + 27}" text-anchor="middle" font-size="9" fill="#64748b">${esc(p.turno)} (${p.conf}%)</text>`;
-    }).join('')}</svg></div>
-    <div class="no-print" style="margin-top:8px;display:flex;justify-content:flex-end;"><button type="button" class="btn btn-blue" onclick="exportStandaloneSvgPng('${chartId}', 'desempenho-turnos-coloristas.png')">Exportar Gráfico (PNG)</button></div>`;
-  };
-
-  const renderDeltaSvg = (sh) => {
-    const w = 580, h = 200, pL = 38, pB = 45, pT = 24, pH = h - pT - pB;
-    const maxD = Math.max(4, ...sh.map(s => s.maxDelta + 0.8));
-    const limY = pT + pH - (DELTA_E_LIMIT / maxD) * pH;
-    const gW = (w - pL - 20) / sh.length;
-    return `<div class="svg-scroll"><svg viewBox="0 0 ${w} ${h}">` + sh.map((s, i) => {
-      const cx = pL + i * gW + gW / 2, bH = (s.maxDelta / maxD) * pH;
-      const col = s.maxDelta >= DELTA_E_LIMIT ? '#dc2626' : '#16a34a';
-      return `<rect x="${cx - 16}" y="${pT + pH - bH}" width="32" height="${Math.max(2, bH)}" rx="2" fill="${col}" />` +
-        `<text x="${cx}" y="${pT + pH - bH - 4}" text-anchor="middle" font-size="10" font-family="monospace" font-weight="bold" fill="currentColor">${s.maxDelta.toFixed(2)}</text>` +
-        `<text x="${cx}" y="${pT + pH + 14}" text-anchor="middle" font-size="10" font-weight="bold" fill="currentColor">${esc(s.t)}</text>` +
-        `<text x="${cx}" y="${pT + pH + 27}" text-anchor="middle" font-size="9" fill="#dc2626">${s.deltaAlto} alto(s) / ${s.deltaBaixo} baixo(s)</text>`;
-    }).join('') + `<line x1="${pL}" y1="${limY}" x2="${w - 10}" y2="${limY}" stroke="#dc2626" stroke-dasharray="5 3" /><text x="${w - 14}" y="${limY - 4}" text-anchor="end" font-size="9" font-family="monospace" fill="#dc2626">LIMITE Δ &lt; 3.0</text></svg></div>`;
-  };
-
-  const shifts = buildShiftStats(list);
-  const perfs = buildOperatorPerf(list);
-  const machines = [...new Set(list.map(f => f.maquina))];
-  const machineCards = machines.map(mq => {
-    const sub = list.filter(f => f.maquina === mq);
-    const avgProd = (sub.reduce((s, f) => s + f.tempoProducaoMin, 0) / sub.length).toFixed(1);
-    const cols = [...new Set(sub.map(f => `${f.operador} (${f.turno})`))].map(k => {
-      const mList = sub.filter(f => `${f.operador} (${f.turno})` === k);
-      return { k, ops: mList.length, acerto: (mList.reduce((s, f) => s + f.tempoAcertoMin, 0) / mList.length).toFixed(1), prod: (mList.reduce((s, f) => s + f.tempoProducaoMin, 0) / mList.length).toFixed(1), parado: (mList.reduce((s, f) => s + f.tempoParadoMin, 0) / mList.length).toFixed(1), tot: (mList.reduce((s, f) => s + f.tempoTotalMin, 0) / mList.length).toFixed(1) };
-    });
-    return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><strong>${esc(mq)}</strong><span class="mono">Produção Média: <b>${avgProd}m</b></span></div><div class="table-scroll"><table><thead><tr><th>Colorista / Turno</th><th>Fichas</th><th>Acerto Médio</th><th>Prod. Média</th><th>Parado Médio</th><th>Total Médio</th></tr></thead><tbody>${cols.map(c => `<tr><td>${esc(c.k)}</td><td class="mono">${c.ops}</td><td class="mono">${c.acerto}m</td><td class="mono">${c.prod}m</td><td class="mono text-warn">${c.parado}m</td><td class="mono"><b>${c.tot}m</b></td></tr>`).join('')}</tbody></table></div></div>`;
+function setActive(n,e){ if(e&&e.target&&e.target.closest&&e.target.closest('input, select, textarea, button')) return; activeStation=n; document.querySelectorAll('#station-buttons .st-btn').forEach((btn,idx)=>{btn.classList.toggle('active',idx+1===activeStation);}); document.querySelectorAll('#main-rows tr').forEach((tr,idx)=>{tr.classList.toggle('active-row',idx+1===activeStation);}); }
+function pickInk(id){ const ink=getCatalog().find(x=>x.id===id); if(!ink) return; const st=stations[activeStation-1]; st.inks.push({...ink}); if(!st.cor.trim()) st.cor=ink.name; st.fornecedor=[...new Set(st.inks.map(x=>x.supplier))].join(' / '); renderAll(); }
+function removeInk(sIdx,iIdx,e){ if(e) e.stopPropagation(); const st=stations[sIdx]; st.inks.splice(iIdx,1); st.fornecedor=[...new Set(st.inks.map(x=>x.supplier))].join(' / '); renderAll(); }
+function clearStation(sIdx,e){ if(e) e.stopPropagation(); stations[sIdx]=createEmptyStation(sIdx+1); renderAll(); }
+function applyCmyk(preset){ const map=preset==='WIKOFF'?{1:['Amarelo','AM CROMIA'],3:['Cyan','CYAN'],5:['Magenta','MG'],7:['Preto','PT']}:{1:['Amarelo','AM'],3:['Cyan','CYAN'],5:['Magenta','MAG'],7:['Preto','PRETO']}; const catalog=getCatalog(); Object.entries(map).forEach(([num,[label,name]])=>{ const found=catalog.find(x=>x.category===preset&&x.name.toUpperCase()===name); if(found){ const st=stations[Number(num)-1]; st.cor=label; st.fornecedor=found.supplier; st.inks=[{...found}]; } }); renderAll(); }
+function toggleInspPair(k,opt){ inspectionValues[k]=inspectionValues[k]===opt?'':opt; renderVersoRows(); saveState(); }
+function formatHoraMasked(prev,raw){ const d=raw.replace(/\D/g,'').slice(0,4); if(!d) return ''; const del=raw.length<prev.length; if(d.length<=2) return del?d:(d.length===2?d+':':d); return d.slice(0,2)+':'+d.slice(2,4); }
+function formatDataMasked(prev,raw){ const d=raw.replace(/\D/g,'').slice(0,8); if(!d) return ''; const del=raw.length<prev.length; if(d.length<=2) return del?d:(d.length===2?d+'/':d); if(d.length<=4) return del?d.slice(0,2)+'/'+d.slice(2,4):(d.length===4?d.slice(0,2)+'/'+d.slice(2,4)+'/':d.slice(0,2)+'/'+d.slice(2,4)); return d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4,8); }
+function handleBobHoraInput(k,el){ const f=formatHoraMasked(bobHoras[k]||'',el.value); bobHoras[k]=f; if(el.value!==f) el.value=f; saveState(); }
+function handleBobDataInput(k,el){ const f=formatDataMasked(bobDatas[k]||'',el.value); bobDatas[k]=f; if(el.value!==f) el.value=f; saveState(); }
+function renderVersoRows(){
+  const tempRows={0:{label:'TAMBOR CENTRAL',field:'tamborCentral',id:'v-tambor-central'},2:{label:'ENTRE CORES',field:'entreCores',id:'v-entre-cores'},4:{label:'FINAL',field:'finalTemp',id:'v-final'},6:{label:'CALANDRA',field:'calandra',id:'v-calandra'}};
+  let procHtml=stations.map((s,idx)=>{
+    const corLabel=s.cor||s.inks.map(i=>i.name).join(' / '); const deltaVal=s.deltaMaquina||s.delta||''; const tempCfg=tempRows[idx];
+    const tempCols=tempCfg?'<td rowspan="2" class="temp-label">'+tempCfg.label+'</td><td rowspan="2" class="temp-val"><input id="'+tempCfg.id+'" value="'+escAttr(processExtras[tempCfg.field])+'" oninput="processExtras[\''+tempCfg.field+'\']=this.value;saveState()" /></td>':'';
+    return '<tr><td style="text-align:center;font-weight:700;">'+s.n+'</td><td>'+escAttr(corLabel)+'</td><td><input value="'+escAttr(s.anilox)+'" oninput="stations['+idx+'].anilox=this.value;saveState()" /></td><td><input value="'+escAttr(s.duplaFace)+'" oninput="stations['+idx+'].duplaFace=this.value;saveState()" /></td><td style="text-align:center;">'+escAttr(deltaVal)+'</td><td style="text-align:center;">'+escAttr(s.visc)+'</td><td style="text-align:center;">'+escAttr(s.sec)+'</td>'+tempCols+'</tr>';
   }).join('');
-
-  tr.innerHTML = `
-    <div class="kpi-grid">${shifts.map(s => `
-      <div class="card"><strong>${s.t}</strong>
-        <div style="margin-top:8px;">Fichas: <b class="mono">${s.ops}</b> · Acerto Médio: <b class="mono">${s.avgAcerto}m</b> · Prod. Média: <b class="mono">${s.avgProd}m</b></div>
-        <div style="margin-top:6px;">Delta: <b class="mono text-ok">${s.deltaBaixo} BAIXO</b> / <b class="mono text-danger">${s.deltaAlto} ALTO</b> (Máx ${s.maxDelta.toFixed(2)})</div>
-        <div style="margin-top:6px;">Acerto: <b class="mono text-ok">${s.tempoOk} até 30 min</b> / <b class="mono text-danger">${s.tempoDemorou} demorou</b></div>
-        <div style="margin-top:6px;color:var(--muted);">Maior tempo total: ${s.slow ? `${esc(s.slow.cor)} · Lote ${esc(s.slow.lote)} (${s.slow.tempoTotalMin}m)` : '—'}</div>
-      </div>`).join('')}</div>
-    <div class="card"><strong>Coloristas por Turno — Tempo Total Médio</strong>${renderOperatorSvg(perfs, 'svg-turnos-coloristas')}</div>
-    <div class="card"><strong>Máximo Delta por Turno (Limite &lt; 3.0)</strong>${renderDeltaSvg(shifts)}</div>
-    ${machineCards}`;
-
-  const alertsHtml = list.flatMap(f => f.alerts.map(a => `<div class="alert-card"><strong class="${a.severidade === 'Crítico' ? 'text-danger' : 'text-warn'}">${a.severidade} · ${esc(f.cor)} (Lote ${esc(f.lote)} · ${esc(f.turno)})</strong><div style="margin-top:4px;">${esc(a.msg)}</div></div>`)).join('');
-  const deltaRows = list.map(f => `<tr><td class="mono">${esc(f.dataBr)}</td><td>${esc(f.cor)}</td><td class="mono">${esc(f.lote)}</td><td>${esc(f.maquina)}</td><td class="mono">${f.deltaE !== null ? f.deltaE.toFixed(2) : '—'}</td><td class="mono">${f.deltaL !== null ? f.deltaL.toFixed(2) : '—'}</td><td class="mono">${f.deltaA !== null ? f.deltaA.toFixed(2) : '—'}</td><td class="mono">${f.deltaB !== null ? f.deltaB.toFixed(2) : '—'}</td><td>${renderDeltaBadge(f)}</td></tr>`).join('');
-
-  es.innerHTML = `
-    <div class="card"><strong>Alertas Automáticos</strong><div class="alert-grid" style="margin-top:10px;">${alertsHtml || '<div class="text-ok">Nenhum alerta ativo.</div>'}</div></div>
-    <div class="card"><strong>Detalhamento de Deltas (Critério Delta &lt; 3.0)</strong><div class="table-scroll" style="margin-top:10px;"><table><thead><tr><th>Data</th><th>Cor</th><th>Lote</th><th>Máquina</th><th>Delta</th><th>Delta L</th><th>Delta a</th><th>Delta b</th><th>Classificação</th></tr></thead><tbody>${deltaRows || '<tr><td colspan="9">Sem medições registradas.</td></tr>'}</tbody></table></div></div>`;
-
-  const cols = [...new Set(list.map(f => f.operador))];
-  if (!cols.includes(selectedColorista)) selectedColorista = cols[0] || '';
-  const cList = list.filter(f => f.operador === selectedColorista);
-  const cKpis = calcularIndicadores(cList);
-  co.innerHTML = `
-    <div class="card no-print" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">${cols.map(c => `<button type="button" class="btn ${c === selectedColorista ? 'btn-blue' : 'btn-outline'}" onclick="selectedColorista='${esc(c).replace(/'/g, "\\'")}';renderApp()">${esc(c)}</button>`).join('')}</div>
-      <button type="button" class="btn btn-blue" onclick="window.print()">Imprimir Relatório do Colorista</button>
-    </div>
-    <div class="card"><strong>Relatório Individual — ${esc(selectedColorista || 'Nenhum')}</strong>
-      <p style="color:var(--muted);">Fichas: ${cKpis.total} · % Delta OK: ${cKpis.pctDeltaOk}% · Média Δ: ${cKpis.mediaDeltaE} · Acerto Médio: ${formatMinutes(cKpis.mediaAcerto)} · ${cKpis.tempoDemorou} vez(es) demorou acima de 30 min</p>
-      <div class="table-scroll"><table><thead><tr><th>Data</th><th>Cor</th><th>Lote</th><th>Máquina</th><th>Δ</th><th>Acerto</th><th>Produção</th><th>Parado</th><th>Status</th></tr></thead>
-      <tbody>${cList.length ? cList.map(f => `<tr><td class="mono">${esc(f.dataBr)}</td><td>${esc(f.cor)}</td><td class="mono">${esc(f.lote)}</td><td>${esc(f.maquina)}</td><td class="mono">${f.deltaE !== null ? f.deltaE.toFixed(2) : '—'}</td><td class="mono">${f.tempoAcertoMin}m</td><td class="mono">${f.tempoProducaoMin}m</td><td class="mono">${f.tempoParadoMin}m</td><td>${renderLeaderStatusBadge(f.status)}</td></tr>`).join('') : '<tr><td colspan="9">Sem fichas para este colorista.</td></tr>'}</tbody></table></div>
-    </div>`;
-
-  const pList = fichas.filter(f => {
-    const iso = f.dataIso || '';
-    if (periodDateFrom && iso < periodDateFrom) return false;
-    if (periodDateTo && iso > periodDateTo) return false;
-    if (periodTurno !== 'TODOS' && f.turno !== periodTurno) return false;
-    return true;
+  const simText=(recursoUtilizado==='SIM'?'[X] ':'[ ] ')+'SIM'; const naoText=(recursoUtilizado==='NAO'?'[X] ':'[ ] ')+'NÃO';
+  procHtml+='<tr><td colspan="3" class="camisa-cell"><div class="camisa-cell-wrap"><span>CAMISA UTILIZADA:</span><input id="v-camisa" value="'+escAttr(processExtras.camisa)+'" oninput="processExtras.camisa=this.value;saveState()" /></div></td><td colspan="4" class="recurso-cell"><span>FOI UTILIZADO RECURSO:</span> <button type="button" id="btn-rec-sim" class="inline-check-btn" onclick="toggleRecurso(\'SIM\')">'+simText+'</button> <button type="button" id="btn-rec-nao" class="inline-check-btn" onclick="toggleRecurso(\'NAO\')">'+naoText+'</button></td><td class="temp-label">VELOC. TRABALHO</td><td class="temp-val"><input id="v-veloc" value="'+escAttr(processExtras.veloc)+'" oninput="processExtras.veloc=this.value;saveState()" /></td></tr>';
+  document.getElementById('verso-process-rows').innerHTML=procHtml;
+  document.getElementById('verso-inspection-head').innerHTML='<tr><th colspan="2" rowspan="5" style="width:18%;text-align:center;">ITENS DE CONTROLE</th><th colspan="2" class="hora-data-label" style="width:14%;">HORÁRIO</th>'+BOB_COLUMNS.map(c=>'<th class="hora-data-cell" style="width:8.5%;"><input inputmode="numeric" maxlength="5" class="hora-data-input" placeholder="Hora" value="'+escAttr(bobHoras[c.key]||'')+'" oninput="handleBobHoraInput(\''+c.key+'\',this)" /></th>').join('')+'</tr><tr><th colspan="2" class="hora-data-label">DATA</th>'+BOB_COLUMNS.map(c=>'<th class="hora-data-cell" style="width:8.5%;"><input inputmode="numeric" maxlength="10" class="hora-data-input" placeholder="Data" value="'+escAttr(bobDatas[c.key]||'')+'" oninput="handleBobDataInput(\''+c.key+'\',this)" /></th>').join('')+'</tr><tr><th colspan="2" style="width:14%;text-align:center;">BOBINAS</th><th colspan="8" style="width:68%;text-align:center;">RESULTADO DA INSPEÇÃO DA IMPRESSÃO</th></tr><tr><th rowspan="2" style="width:7%;text-align:center;">MÉTODO</th><th rowspan="2" style="width:7%;text-align:center;">FREQUÊNCIA:</th>'+BOB_COLUMNS.map(c=>'<th style="width:8.5%;text-align:center;">'+c.title+'</th>').join('')+'</tr><tr class="subband-row">'+BOB_COLUMNS.map(()=>'<th class="subband-mm"><div class="subpair-split"><span>INT</span><span>EXT</span></div></th>').join('')+'</tr>';
+  let html=''; INSPECTION_ROWS.forEach(row=>{
+    if(row.subbandPairBefore){ const [pA,pB]=row.subbandPairBefore; html+='<tr class="subband-row"><td colspan="4" class="subband-mm"></td>'+BOB_COLUMNS.map(()=>'<td class="subband-mm"><div class="subpair-split"><span>'+pA+'</span><span>'+pB+'</span></div></td>').join('')+'</tr>'; }
+    if(row.dividerBefore){ html+='<tr class="subband-row"><td colspan="4" class="subband-th">'+row.dividerBefore+'</td>'+BOB_COLUMNS.map(()=>'<td class="subband-mm">MM</td>').join('')+'</tr>'; }
+    html+='<tr><td style="text-align:center;font-weight:700;">'+row.num+'</td><td style="font-weight:600;">'+row.item+'</td><td style="text-align:center;">'+row.method+'</td><td style="text-align:center;">'+row.frequency+'</td>';
+    BOB_COLUMNS.forEach(col=>{ const ck=row.key+'__'+col.key; const val=inspectionValues[ck]||''; if(row.type==='pair'&&row.pairOptions){ const [a,b]=row.pairOptions; const clsA=val===a?(a==='OK'?'bob-btn sel-ok':'bob-btn sel-blue'):'bob-btn'; const clsB=val===b?(b==='NOK'?'bob-btn sel-nok':'bob-btn sel-blue'):'bob-btn'; html+='<td class="insp-cell"><div class="bob-btn-group no-print"><button type="button" class="'+clsA+'" onclick="toggleInspPair(\''+ck+'\',\''+a+'\')">'+a+'</button><button type="button" class="'+clsB+'" onclick="toggleInspPair(\''+ck+'\',\''+b+'\')">'+b+'</button></div><div class="print-only">'+val+'</div></td>'; } else { html+='<td class="insp-cell"><input class="bob-free-input no-print" value="'+escAttr(val)+'" oninput="inspectionValues[\''+ck+'\']=this.value;saveState()" /><div class="print-only">'+escAttr(val)+'</div></td>'; } });
+    html+='</tr>';
   });
-  const pShifts = buildShiftStats(pList);
-  const pPerfs = buildOperatorPerf(pList);
-  const pKpis = calcularIndicadores(pList);
-
-  me.innerHTML = `
-    <div class="card no-print"><div class="period-controls">
-      <div><label>Do dia</label><input type="date" value="${esc(periodDateFrom)}" onchange="periodDateFrom=this.value;renderApp()" /></div>
-      <div><label>Até o dia</label><input type="date" value="${esc(periodDateTo)}" onchange="periodDateTo=this.value;renderApp()" /></div>
-      <div><label>Turno para Impressão</label><select onchange="periodTurno=this.value;renderApp()"><option value="TODOS" ${periodTurno === 'TODOS' ? 'selected' : ''}>Todos os Turnos</option><option value="1º Turno" ${periodTurno === '1º Turno' ? 'selected' : ''}>1º Turno</option><option value="2º Turno" ${periodTurno === '2º Turno' ? 'selected' : ''}>2º Turno</option><option value="3º Turno" ${periodTurno === '3º Turno' ? 'selected' : ''}>3º Turno</option></select></div>
-      <div style="display:flex;align-items:flex-end;"><button type="button" class="btn btn-blue" style="width:100%;justify-content:center;" onclick="window.print()">Imprimir do Período</button></div>
-    </div></div>
-    <div class="card"><strong>ACETECH Embalagens — Consolidado por Período (${esc(periodTurno)})</strong>
-      <p style="color:var(--muted);">Fichas: ${pKpis.total} · Delta OK: ${pKpis.pctDeltaOk}% (${pKpis.deltaBaixo} baixo / ${pKpis.deltaAlto} alto) · Média Δ: ${pKpis.mediaDeltaE} · Acerto Médio: ${formatMinutes(pKpis.mediaAcerto)} (${pKpis.tempoOk} OK / ${pKpis.tempoDemorou} demorou) · Prod. Média: ${formatMinutes(pKpis.mediaProducao)} · Período: ${periodDateFrom || 'Início'} até ${periodDateTo || 'Atual'}</p>
-      <div style="margin-top:12px;"><strong>Coloristas por Turno — Tempo Total Médio</strong>${renderOperatorSvg(pPerfs, 'svg-periodo-coloristas')}</div>
-      <div style="margin-top:16px;"><strong>Máximo Delta por Turno</strong>${renderDeltaSvg(pShifts)}</div>
-      <div style="margin-top:16px;"><strong>Resumo por Turno</strong><div class="table-scroll"><table><thead><tr><th>Turno</th><th>Fichas</th><th>Delta Baixo</th><th>Delta Alto</th><th>Acerto até 30 min</th><th>Acerto Demorou</th><th>Acerto Médio</th></tr></thead><tbody>${pShifts.map(s => `<tr><td><b>${s.t}</b></td><td class="mono">${s.ops}</td><td class="mono text-ok">${s.deltaBaixo}</td><td class="mono text-danger">${s.deltaAlto}</td><td class="mono text-ok">${s.tempoOk}</td><td class="mono text-danger">${s.tempoDemorou}</td><td class="mono">${s.avgAcerto}m</td></tr>`).join('')}</tbody></table></div></div>
-      <div style="margin-top:16px;padding-top:10px;border-top:1px solid var(--border);text-align:center;font-size:11px;color:var(--muted);">Sistema desenvolvido por Henrique Pereira Lima</div>
-    </div>`;
+  document.getElementById('verso-inspection-rows').innerHTML=html;
+  const aprovEl=document.getElementById('verso-aprovacao-rows'); if(aprovEl){ aprovEl.innerHTML='<tr><td class="aprovacao-role-cell" style="width:32%;text-align:right;">APROVAÇÃO:</td>'+BOB_COLUMNS.map(c=>'<td class="aprovacao-role-cell">'+c.footerLabel+'</td>').join('')+'</tr><tr class="aprovacao-sign-row"><td style="font-weight:700;text-align:center;font-size:8.5px;">ASSINATURA RESPONSÁVEL PELA LIBERAÇÃO BOBINAS</td>'+BOB_COLUMNS.map(()=>'<td class="aprovacao-sign-cell"></td>').join('')+'</tr>'; }
 }
-
-async function salvarDecisaoLider(fichaId, novoStatus) {
-  const firestore = getFirestoreDb();
-  if (!firestore) { showFeedback('Firebase não conectado.', 'error'); return; }
-  const inputObs = document.getElementById('obs-lider-' + fichaId);
-  const obsTexto = inputObs ? inputObs.value.trim() : '';
-  try {
-    await firestore.collection('fichas_controle').doc(fichaId).update({ status: novoStatus, observacaoLider: obsTexto, dataAnaliseLider: firebase.firestore.FieldValue.serverTimestamp(), dataAnaliseIso: new Date().toISOString() });
-    showFeedback(`Ficha atualizada para <b>${novoStatus.toUpperCase()}</b>.`, 'ok');
-  } catch (e) { showFeedback('Erro ao atualizar: ' + esc(e.message), 'error'); }
+function buildDryingOptions(sel){ return '<option value="">Sel.</option>'+DRYING_OPTIONS.map(o=>'<option value="'+o+'"'+(o===sel?' selected':'')+'>'+o+'</option>').join(''); }
+function renderAll(){
+  document.getElementById('station-buttons').innerHTML=stations.map(s=>'<button type="button" class="st-btn '+(s.n===activeStation?'active':'')+'" onclick="setActive('+s.n+')">0'+s.n+'</button>').join('');
+  document.getElementById('main-rows').innerHTML=stations.map((s,idx)=>{
+    const chips=s.inks.map((ink,iIdx)=>'<span class="chip"><b>'+escAttr(ink.name)+'</b> ('+escAttr(ink.lot)+') <button type="button" class="chip-remove no-print" onclick="removeInk('+idx+','+iIdx+',event)">×</button></span>').join(' ');
+    return '<tr class="'+(s.n===activeStation?'active-row':'')+'" onclick="setActive('+s.n+',event)"><td style="text-align:center;font-weight:700;">'+s.n+'</td><td><input value="'+escAttr(s.cor)+'" oninput="stations['+idx+'].cor=this.value;syncAll()" /></td><td><input value="'+escAttr(s.fornecedor)+'" oninput="stations['+idx+'].fornecedor=this.value;saveState()" /></td><td>'+chips+'</td><td><input style="text-align:center;" value="'+escAttr(s.delta)+'" oninput="stations['+idx+'].delta=this.value;syncAll()" /></td><td><input style="text-align:center;" value="'+escAttr(s.deltaMaquina)+'" oninput="stations['+idx+'].deltaMaquina=this.value;syncAll()" /></td><td><input style="text-align:center;" value="'+escAttr(s.visc)+'" oninput="stations['+idx+'].visc=this.value;syncAll()" /></td><td><select class="no-print" onchange="stations['+idx+'].sec=this.value;syncAll()">'+buildDryingOptions(s.sec)+'</select><div class="sec-print">'+escAttr(s.sec)+'</div></td><td><input style="text-align:center;" value="'+escAttr(s.repVisc1)+'" oninput="stations['+idx+'].repVisc1=this.value;saveState()" /></td><td><select class="no-print" onchange="stations['+idx+'].repSec1=this.value;syncAll()">'+buildDryingOptions(s.repSec1)+'</select><div class="sec-print">'+escAttr(s.repSec1)+'</div></td><td><input style="text-align:center;" value="'+escAttr(s.repVisc2)+'" oninput="stations['+idx+'].repVisc2=this.value;saveState()" /></td><td><select class="no-print" onchange="stations['+idx+'].repSec2=this.value;syncAll()">'+buildDryingOptions(s.repSec2)+'</select><div class="sec-print">'+escAttr(s.repSec2)+'</div></td><td class="no-print" style="text-align:center;"><button type="button" onclick="clearStation('+idx+',event)">×</button></td></tr>';
+  }).join('');
+  renderCatalog(); syncAll();
 }
-
-async function obterLogoSeguraParaCanvas() {
-  if (cachedLogoDataUrl) return cachedLogoDataUrl;
-  try {
-    const dataUrl = await new Promise((resolve, reject) => {
-      const img = new Image(); img.crossOrigin = 'anonymous';
-      img.onload = () => { try { const c = document.createElement('canvas'); c.width = img.naturalWidth || 180; c.height = img.naturalHeight || 60; const ctx = c.getContext('2d'); ctx.drawImage(img, 0, 0); resolve(c.toDataURL('image/png')); } catch (err) { reject(err); } };
-      img.onerror = reject; img.src = ACETECH_LOGO_URL; setTimeout(() => reject(new Error('timeout')), 2500);
+function setCategoryFilter(c){ selectedCategory=c; renderCatalog(); }
+function renderCatalog(){
+  const q=(document.getElementById('ink-search').value||'').trim().toLowerCase();
+  const catEl=document.getElementById('cat-filters'); if(catEl){ const filters=[{key:'TODAS',label:'Todas'},{key:'COR ANJO LM',label:'Anjo LM'},{key:'COR ANJO GL',label:'Anjo GL'},{key:'CROMIAS ANJO LM',label:'Cromia LM'},{key:'CROMIAS ANJO GL',label:'Cromia GL'},{key:'WIKOFF',label:'Wikoff'},{key:'INX',label:'INX'}]; catEl.innerHTML=filters.map(c=>'<button type="button" class="cat-filter-btn '+(selectedCategory===c.key?'active':'')+'" onclick="setCategoryFilter(\''+c.key+'\')">'+c.label+'</button>').join(''); }
+  const list=getCatalog().filter(i=>{ if(selectedCategory==='INX'){ if(i.supplier.toUpperCase()!=='INX') return false; } else if(selectedCategory!=='TODAS'){ if(i.category!==selectedCategory) return false; } if(!q) return true; return i.name.toLowerCase().includes(q)||i.lot.toLowerCase().includes(q)||i.supplier.toLowerCase().includes(q)||i.category.toLowerCase().includes(q); });
+  const countEl=document.getElementById('cat-count'); if(countEl) countEl.textContent=list.length+(list.length===1?' tinta encontrada':' tintas encontradas');
+  document.getElementById('ink-catalog').innerHTML=list.map(i=>'<button type="button" class="ink-btn" onclick="pickInk(\''+i.id+'\')"><div><b>'+escAttr(i.name)+'</b></div><div style="font-family:monospace;color:#475569;">'+escAttr(i.lot)+' · '+escAttr(i.supplier)+'</div></button>').join('');
+}
+function saveState(){
+  try{
+    const g=(id)=>{ const el=document.getElementById(id); return el?el.value:''; };
+    localStorage.setItem('acetech_standalone_v1', JSON.stringify({cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo,recursoUtilizado,processExtras,stations,bobHoras,bobDatas,inspectionValues}));
+  }catch(_){}
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem('acetech_standalone_v1'); if(!raw) return;
+    const saved=JSON.parse(raw); if(!saved||typeof saved!=='object') return;
+    const s=(id,v)=>{ const el=document.getElementById(id); if(el&&typeof v==='string') el.value=v; };
+    s('cliente',saved.cliente); if(saved.data) s('data',saved.data); s('produto',saved.produto); s('op',saved.op);
+    if(saved.turno) s('turno',saved.turno);
+    if(saved.maquina==='Comexi 01 Grandes Formatos'||saved.maquina==='Comexi 02 Imp') s('maquina',saved.maquina);
+    s('v-operador',saved.operador); s('acerto-min',saved.acertoMin); s('acerto-cores',saved.acertoCores);
+    s('ajuste-min',saved.ajusteMin); s('ajuste-cores',saved.ajusteCores); s('colorista',saved.colorista); s('obs',saved.obs);
+    if(typeof saved.impressaoTipo==='string') impressaoTipo=saved.impressaoTipo;
+    if(typeof saved.recursoUtilizado==='string') recursoUtilizado=saved.recursoUtilizado;
+    if(saved.processExtras&&typeof saved.processExtras==='object') Object.assign(processExtras,saved.processExtras);
+    if(Array.isArray(saved.stations)){ saved.stations.forEach((st,idx)=>{ if(stations[idx]&&st&&typeof st==='object') Object.assign(stations[idx],createEmptyStation(idx+1),st,{n:idx+1}); }); }
+    if(saved.bobHoras&&typeof saved.bobHoras==='object') Object.assign(bobHoras,saved.bobHoras);
+    if(saved.bobDatas&&typeof saved.bobDatas==='object') Object.assign(bobDatas,saved.bobDatas);
+    if(saved.inspectionValues&&typeof saved.inspectionValues==='object') Object.assign(inspectionValues,saved.inspectionValues);
+  }catch(_){}
+}
+function coletarFicha(){
+  const g=(id)=>{ const el=document.getElementById(id); return el?el.value:''; };
+  return {cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo,recursoUtilizado,processExtras,stations,bobHoras,bobDatas,inspectionValues,atualizadoEm:new Date().toISOString(),status:'salvo'};
+}
+async function salvarFichaFirestore(){
+  if(!db){ alert('Firestore não conectado. Recarregue a página e veja o Console (F12).'); return; }
+  const btn=document.getElementById('btn-salvar-ficha'); if(btn){ btn.disabled=true; btn.textContent='Salvando...'; }
+  try{
+    const ficha=coletarFicha();
+    if(currentFichaId){ await db.collection('fichas_controle').doc(currentFichaId).set(ficha,{merge:true}); }
+    else { const ref=await db.collection('fichas_controle').add(ficha); currentFichaId=ref.id; const b=document.getElementById('ficha-atual-badge'); if(b) b.textContent='Ficha: '+ref.id.slice(0,8); }
+    alert('Ficha salva! Ela já aparece no Performance.');
+  }catch(e){ console.log(e); alert('Erro ao salvar: '+e.message); }
+  finally{ if(btn){ btn.disabled=false; btn.textContent='💾 SALVAR FICHA'; } }
+}
+function novaFicha(){
+  currentFichaId=null; const b=document.getElementById('ficha-atual-badge'); if(b) b.textContent='';
+  stations.forEach((_,i)=>{ stations[i]=createEmptyStation(i+1); });
+  ['cliente','produto','op','acerto-min','acerto-cores','ajuste-min','ajuste-cores','colorista','obs','v-operador'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
+  Object.keys(processExtras).forEach(k=>{ processExtras[k]=''; }); impressaoTipo=''; recursoUtilizado='';
+  Object.keys(bobHoras).forEach(k=>delete bobHoras[k]); Object.keys(bobDatas).forEach(k=>delete bobDatas[k]); Object.keys(inspectionValues).forEach(k=>delete inspectionValues[k]);
+  renderAll();
+}
+function carregarFicha(id,dados){
+  currentFichaId=id; const b=document.getElementById('ficha-atual-badge'); if(b) b.textContent='Ficha: '+id.slice(0,8);
+  const s=(elId,v)=>{ const el=document.getElementById(elId); if(el&&typeof v==='string') el.value=v; };
+  s('cliente',dados.cliente); s('data',dados.data); s('produto',dados.produto); s('op',dados.op); if(dados.turno) s('turno',dados.turno); if(dados.maquina) s('maquina',dados.maquina); s('v-operador',dados.operador); s('acerto-min',dados.acertoMin); s('acerto-cores',dados.acertoCores); s('ajuste-min',dados.ajusteMin); s('ajuste-cores',dados.ajusteCores); s('colorista',dados.colorista); s('obs',dados.obs);
+  if(typeof dados.impressaoTipo==='string') impressaoTipo=dados.impressaoTipo; if(typeof dados.recursoUtilizado==='string') recursoUtilizado=dados.recursoUtilizado;
+  if(dados.processExtras) Object.assign(processExtras,dados.processExtras);
+  if(Array.isArray(dados.stations)) dados.stations.forEach((st,idx)=>{ if(stations[idx]) Object.assign(stations[idx],createEmptyStation(idx+1),st,{n:idx+1}); });
+  Object.keys(bobHoras).forEach(k=>delete bobHoras[k]); if(dados.bobHoras) Object.assign(bobHoras,dados.bobHoras);
+  Object.keys(bobDatas).forEach(k=>delete bobDatas[k]); if(dados.bobDatas) Object.assign(bobDatas,dados.bobDatas);
+  Object.keys(inspectionValues).forEach(k=>delete inspectionValues[k]); if(dados.inspectionValues) Object.assign(inspectionValues,dados.inspectionValues);
+  renderAll(); window.scrollTo({top:0,behavior:'smooth'});
+}
+function initFichasSalvas(){
+  if(!db) return; const tbody=document.getElementById('saved-fichas-tbody'); if(!tbody) return;
+  db.collection('fichas_controle').orderBy('atualizadoEm','desc').limit(30).onSnapshot(snap=>{
+    if(snap.empty){ tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:#64748b;padding:12px;">Nenhuma ficha salva ainda.</td></tr>'; return; }
+    tbody.innerHTML=''; snap.forEach(doc=>{
+      const d=doc.data()||{}; const tr=document.createElement('tr');
+      const dataBr=d.data?String(d.data).split('-').reverse().join('/'):'-';
+      const cor=(d.stations||[]).map(s=>s.cor).filter(Boolean).join(', ')||'-';
+      const lote=(d.stations||[]).flatMap(s=>(s.inks||[]).map(i=>i.lot)).filter(Boolean).join(', ')||'-';
+      tr.innerHTML='<td>'+escAttr(dataBr)+'</td><td>'+escAttr(cor)+'</td><td>'+escAttr(lote)+'</td><td>'+escAttr(d.operador||'')+'</td><td style="text-align:center;"><span class="status-badge status-concluido">'+escAttr(d.status||'salvo')+'</span></td><td style="text-align:center;"><button type="button" class="btn btn-outline">Abrir</button></td>';
+      tr.querySelector('button').onclick=()=>carregarFicha(doc.id,d);
+      tbody.appendChild(tr);
     });
-    cachedLogoDataUrl = dataUrl; return dataUrl;
-  } catch (_) { return null; }
+  });
 }
-
-async function gerarESalvarPdf(ficha) {
-  const firestore = getFirestoreDb();
-  if (!window.html2canvas || !window.jspdf || !window.jspdf.jsPDF) throw new Error('jsPDF ou html2canvas não carregaram.');
-  showFeedback('Gerando PDF da ficha e salvando no Firestore...', 'info');
-  const logoDataUrl = await obterLogoSeguraParaCanvas();
-  const obsAtual = document.getElementById('obs-lider-' + ficha.id)?.value.trim() ?? ficha.observacaoLider;
-  const sandbox = document.getElementById('pdf-render-sandbox');
-  const deltaBadgeHtml = ficha.deltaE === null ? '<span style="padding:4px 10px;border-radius:6px;background:#f1f5f9;color:#475569;font-weight:700;">SEM MEDIÇÃO</span>' : (ficha.deltaE >= DELTA_E_LIMIT ? `<span style="padding:4px 10px;border-radius:6px;background:#fee2e2;color:#991b1b;font-weight:700;">ALTO (Δ ${ficha.deltaE.toFixed(2)} ≥ 3.0)</span>` : `<span style="padding:4px 10px;border-radius:6px;background:#dcfce7;color:#166534;font-weight:700;">OK (Δ ${ficha.deltaE.toFixed(2)} &lt; 3.0)</span>`);
-  const statusLiderTexto = ficha.status === 'aprovado' ? '<span style="color:#166534;font-weight:800;">APROVADO</span>' : (ficha.status === 'reprovado' ? '<span style="color:#991b1b;font-weight:800;">REPROVADO</span>' : '<span style="color:#92400e;font-weight:800;">PENDENTE</span>');
-  const logoHtml = logoDataUrl ? `<img src="${logoDataUrl}" alt="ACETECH" style="height:54px;width:auto;object-fit:contain;" />` : `<div style="font-size:20px;font-weight:900;color:#0f172a;border:2px solid #0f172a;padding:6px 12px;border-radius:6px;">ACETECH Embalagens</div>`;
-  const stationsHtml = ficha.stations.length ? `<h3 style="margin:18px 0 8px;font-size:13px;color:#0f172a;border-bottom:2px solid #1d4ed8;padding-bottom:4px;">ESTAÇÕES / TINTAS</h3><table style="width:100%;border-collapse:collapse;font-size:11px;"><thead><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:6px;">Est.</th><th style="border:1px solid #cbd5e1;padding:6px;">Cor</th><th style="border:1px solid #cbd5e1;padding:6px;">Lote</th><th style="border:1px solid #cbd5e1;padding:6px;">Δ Casa</th><th style="border:1px solid #cbd5e1;padding:6px;">Δ Máquina</th><th style="border:1px solid #cbd5e1;padding:6px;">Viscosidade</th></tr></thead><tbody>${ficha.stations.map(s => `<tr><td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${s.estacao}</td><td style="border:1px solid #cbd5e1;padding:5px;">${esc(s.cor || '—')}</td><td style="border:1px solid #cbd5e1;padding:5px;">${esc(s.loteTinta || '—')}</td><td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${s.deltaCasaTinta ?? '—'}</td><td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${s.deltaMaquina ?? '—'}</td><td style="border:1px solid #cbd5e1;padding:5px;text-align:center;">${s.viscosidade ?? '—'}</td></tr>`).join('')}</tbody></table>` : '';
-  sandbox.innerHTML = `<div style="border:2px solid #0f172a;border-radius:10px;padding:20px;background:#fff;color:#0f172a;"><div style="display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0f172a;padding-bottom:12px;margin-bottom:16px;"><div style="display:flex;align-items:center;gap:12px;">${logoHtml}<div><div style="font-size:15px;font-weight:900;">ACETECH EMBALAGENS</div><div style="font-size:12px;font-weight:700;color:#1d4ed8;">CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</div></div></div><div style="text-align:right;font-size:11px;color:#475569;"><div><b>FICHA DE PERFORMANCE</b></div><div>ID: ${esc(ficha.id)}</div><div>Emitido em: ${new Date().toLocaleString('pt-BR')}</div></div></div>
-  <h3 style="margin:0 0 8px;font-size:13px;border-bottom:2px solid #1d4ed8;padding-bottom:4px;">DADOS DA FICHA</h3><table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;"><tr><td style="border:1px solid #cbd5e1;padding:7px;"><b>Data / Hora:</b> ${esc(ficha.dataHoraBr)}</td><td style="border:1px solid #cbd5e1;padding:7px;"><b>OP:</b> ${esc(ficha.op)} · <b>Turno:</b> ${esc(ficha.turno)}</td></tr><tr><td style="border:1px solid #cbd5e1;padding:7px;"><b>Cor:</b> ${esc(ficha.cor)}</td><td style="border:1px solid #cbd5e1;padding:7px;"><b>Lote:</b> ${esc(ficha.lote)}</td></tr><tr><td style="border:1px solid #cbd5e1;padding:7px;"><b>Colorista:</b> ${esc(ficha.operador)}</td><td style="border:1px solid #cbd5e1;padding:7px;"><b>Máquina:</b> ${esc(ficha.maquina)}</td></tr><tr><td style="border:1px solid #cbd5e1;padding:7px;"><b>Cliente:</b> ${esc(ficha.cliente)}</td><td style="border:1px solid #cbd5e1;padding:7px;"><b>Produto:</b> ${esc(ficha.produto)}</td></tr>${ficha.observacoes ? `<tr><td colspan="2" style="border:1px solid #cbd5e1;padding:7px;"><b>Observações:</b> ${esc(ficha.observacoes)}</td></tr>` : ''}</table>
-  <h3 style="margin:0 0 8px;font-size:13px;border-bottom:2px solid #1d4ed8;padding-bottom:4px;">ANÁLISE DE DELTA (META ABAIXO DE 3)</h3><table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;text-align:center;"><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:7px;">Delta</th><th style="border:1px solid #cbd5e1;padding:7px;">Delta L</th><th style="border:1px solid #cbd5e1;padding:7px;">Delta a</th><th style="border:1px solid #cbd5e1;padding:7px;">Delta b</th><th style="border:1px solid #cbd5e1;padding:7px;">Resultado</th></tr><tr><td style="border:1px solid #cbd5e1;padding:8px;font-weight:800;">${ficha.deltaE !== null ? ficha.deltaE.toFixed(2) : '—'}</td><td style="border:1px solid #cbd5e1;padding:8px;">${ficha.deltaL !== null ? ficha.deltaL.toFixed(2) : '—'}</td><td style="border:1px solid #cbd5e1;padding:8px;">${ficha.deltaA !== null ? ficha.deltaA.toFixed(2) : '—'}</td><td style="border:1px solid #cbd5e1;padding:8px;">${ficha.deltaB !== null ? ficha.deltaB.toFixed(2) : '—'}</td><td style="border:1px solid #cbd5e1;padding:8px;">${deltaBadgeHtml}</td></tr></table>
-  <h3 style="margin:0 0 8px;font-size:13px;border-bottom:2px solid #1d4ed8;padding-bottom:4px;">ANÁLISE DE TEMPOS (META ACERTO 30 MIN)</h3><table style="width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px;text-align:center;"><tr style="background:#f1f5f9;"><th style="border:1px solid #cbd5e1;padding:7px;">Acerto de Cor</th><th style="border:1px solid #cbd5e1;padding:7px;">Produção</th><th style="border:1px solid #cbd5e1;padding:7px;">Parado</th><th style="border:1px solid #cbd5e1;padding:7px;">Total</th></tr><tr><td style="border:1px solid #cbd5e1;padding:8px;">${formatMinutes(ficha.tempoAcertoMin)} ${ficha.tempoAcertoMin > 30 ? '(DEMOROU)' : '(OK)'}</td><td style="border:1px solid #cbd5e1;padding:8px;">${formatMinutes(ficha.tempoProducaoMin)}</td><td style="border:1px solid #cbd5e1;padding:8px;">${formatMinutes(ficha.tempoParadoMin)}</td><td style="border:1px solid #cbd5e1;padding:8px;font-weight:800;">${formatMinutes(ficha.tempoTotalMin)}</td></tr></table>
-  ${stationsHtml}
-  <h3 style="margin:18px 0 8px;font-size:13px;border-bottom:2px solid #1d4ed8;padding-bottom:4px;">ANÁLISE DO LÍDER</h3><div style="border:1px solid #cbd5e1;border-radius:6px;padding:12px;background:#f8fafc;font-size:12px;"><div style="margin-bottom:6px;"><b>Status:</b> ${statusLiderTexto} &nbsp;|&nbsp; <b>Data:</b> ${esc(ficha.dataAnaliseBr || '—')}</div><div><b>Observação:</b> ${esc(obsAtual || 'Nenhuma.')}</div></div>
-  <div style="margin-top:20px;padding-top:10px;border-top:1px solid #cbd5e1;display:flex;justify-content:space-between;font-size:10px;color:#64748b;"><span>ACETECH Embalagens</span><span>Sistema desenvolvido por Henrique Pereira Lima</span></div></div>`;
-  const canvas = await window.html2canvas(sandbox, { scale: 2, useCORS: true, allowTaint: false, backgroundColor: '#ffffff' });
-  const imgData = canvas.toDataURL('image/jpeg', 0.86);
-  const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF('p', 'mm', 'a4');
-  const pageWidth = pdf.internal.pageSize.getWidth();
-  const pageHeight = pdf.internal.pageSize.getHeight();
-  const margin = 8;
-  const maxW = pageWidth - margin * 2;
-  const imgH = (canvas.height * maxW) / canvas.width;
-  if (imgH <= pageHeight - margin * 2) pdf.addImage(imgData, 'JPEG', margin, margin, maxW, imgH);
-  else { let heightLeft = imgH; let position = margin; pdf.addImage(imgData, 'JPEG', margin, position, maxW, imgH); heightLeft -= (pageHeight - margin * 2); while (heightLeft > 0) { position = heightLeft - imgH + margin; pdf.addPage(); pdf.addImage(imgData, 'JPEG', margin, position, maxW, imgH); heightLeft -= (pageHeight - margin * 2); } }
-  const pdfDataUri = pdf.output('datauristring');
-  sandbox.innerHTML = '';
-  if (firestore) {
-    await firestore.collection('pdfs').doc(ficha.id).set({ fichaId: ficha.id, op: ficha.op, cor: ficha.cor, lote: ficha.lote, operador: ficha.operador, colorista: ficha.operador, maquina: ficha.maquina, status: ficha.status, pdfBase64: pdfDataUri, criadoEm: firebase.firestore.FieldValue.serverTimestamp(), criadoEmIso: new Date().toISOString() });
-    await firestore.collection('fichas_controle').doc(ficha.id).update({ pdfSalvo: true, pdfSalvoEm: firebase.firestore.FieldValue.serverTimestamp() }).catch(() => {});
-  }
-  return pdfDataUri;
-}
-
-function pdfDataUriParaBlobUrl(dataUri) {
-  const base64Part = dataUri.includes(',') ? dataUri.split(',')[1] : dataUri;
-  const binStr = atob(base64Part);
-  const bytes = new Uint8Array(binStr.length);
-  for (let i = 0; i < binStr.length; i++) bytes[i] = binStr.charCodeAt(i);
-  return URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-}
-function abrirPdfNoModal(ficha, pdfDataUri) {
-  if (currentPdfBlobUrl) { URL.revokeObjectURL(currentPdfBlobUrl); currentPdfBlobUrl = null; }
-  const blobUrl = pdfDataUriParaBlobUrl(pdfDataUri);
-  currentPdfBlobUrl = blobUrl;
-  const modal = document.getElementById('modal-pdf-viewer');
-  const title = document.getElementById('pdf-modal-title');
-  const frame = document.getElementById('pdf-modal-frame');
-  const dlBtn = document.getElementById('pdf-modal-download-btn');
-  if (title) title.textContent = `PDF Ficha — ${ficha.cor} (Lote ${ficha.lote} · OP ${ficha.op})`;
-  if (frame) frame.src = blobUrl;
-  if (dlBtn) dlBtn.onclick = () => triggerDownloadPdf(pdfDataUri, `ficha-${ficha.op}-${ficha.lote}.pdf`);
-  if (modal) modal.style.display = 'flex';
-}
-function fecharModalPdf() {
-  const modal = document.getElementById('modal-pdf-viewer');
-  const frame = document.getElementById('pdf-modal-frame');
-  if (frame) frame.src = 'about:blank';
-  if (modal) modal.style.display = 'none';
-  if (currentPdfBlobUrl) { URL.revokeObjectURL(currentPdfBlobUrl); currentPdfBlobUrl = null; }
-}
-function triggerDownloadPdf(pdfDataUri, fileName) {
-  const blobUrl = pdfDataUriParaBlobUrl(pdfDataUri);
-  const a = document.createElement('a');
-  a.href = blobUrl; a.download = fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
-  document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
-}
-async function verPdfFicha(fichaId, forcarGerar = false) {
-  const ficha = fichas.find(f => f.id === fichaId);
-  if (!ficha) return;
-  try {
-    let pdfDataUri = !forcarGerar ? getSavedPdfString(ficha) : null;
-    if (!pdfDataUri) { pdfDataUri = await gerarESalvarPdf(ficha); showFeedback('PDF gerado e salvo!', 'ok'); }
-    else showFeedback('PDF salvo carregado.', 'info');
-    abrirPdfNoModal(ficha, pdfDataUri);
-  } catch (e) { showFeedback('Erro ao abrir/gerar PDF: ' + esc(e.message), 'error'); }
-}
-async function baixarPdfFicha(fichaId) {
-  const ficha = fichas.find(f => f.id === fichaId);
-  if (!ficha) return;
-  try {
-    let pdfDataUri = getSavedPdfString(ficha);
-    if (!pdfDataUri) { pdfDataUri = await gerarESalvarPdf(ficha); showFeedback('PDF gerado, salvo e baixado!', 'ok'); }
-    else showFeedback('Baixando PDF salvo.', 'info');
-    triggerDownloadPdf(pdfDataUri, `ficha-${ficha.op}-${ficha.lote}.pdf`);
-  } catch (e) { showFeedback('Erro ao baixar PDF: ' + esc(e.message), 'error'); }
-}
-function baixarBackupDoDia() {
-  const hojeIso = getTodayIsoLocal();
-  const fichasDoDia = fichas.filter(f => f.dataIso === hojeIso);
-  if (!fichasDoDia.length) { showFeedback(`Nenhuma ficha com data de hoje (${hojeIso.split('-').reverse().join('/')}) para backup.`, 'warn'); return; }
-  const payload = { empresa: 'ACETECH Embalagens', modulo: 'Performance', dataBackup: hojeIso, geradoEm: new Date().toISOString(), totalFichas: fichasDoDia.length, indicadores: calcularIndicadores(fichasDoDia), fichas: fichasDoDia.map(f => ({ id: f.id, dataHora: f.dataHoraBr, op: f.op, cliente: f.cliente, produto: f.produto, cor: f.cor, lote: f.lote, colorista: f.operador, maquina: f.maquina, turno: f.turno, status: f.status, observacaoLider: f.observacaoLider, deltas: { delta: f.deltaE, deltaL: f.deltaL, deltaA: f.deltaA, deltaB: f.deltaB }, temposMinutos: { acerto: f.tempoAcertoMin, producao: f.tempoProducaoMin, parado: f.tempoParadoMin, total: f.tempoTotalMin }, estacoes: f.stations, temPdfSalvo: hasSavedPdf(f) })) };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a'); a.href = url; a.download = `backup-performance-${hojeIso}.json`;
-  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
-  showFeedback(`Backup do dia baixado com ${fichasDoDia.length} ficha(s).`, 'ok');
-}
-function exportStandaloneSvgPng(svgId, fileName) {
-  const svg = document.getElementById(svgId);
-  if (!svg) return;
-  const vb = svg.viewBox.baseVal;
-  const w = vb.width || 620, h = vb.height || 220;
-  const xml = new XMLSerializer().serializeToString(svg).replace(/currentColor/g, '#0f172a');
-  const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const img = new Image();
-  img.onload = function () {
-    const c = document.createElement('canvas'); c.width = (w + 40) * 2; c.height = (h + 70) * 2;
-    const ctx = c.getContext('2d'); ctx.scale(2, 2); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w + 40, h + 70);
-    ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px Arial'; ctx.fillText('CASA DE TINTAS - ACETECH Embalagens', 20, 22);
-    ctx.drawImage(img, 20, 34, w, h); ctx.fillStyle = '#64748b'; ctx.font = '10px Arial'; ctx.fillText('Sistema desenvolvido por Henrique Pereira Lima', 20, h + 56);
-    URL.revokeObjectURL(url);
-    const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = fileName;
-    document.body.appendChild(a); a.click(); document.body.removeChild(a);
-  };
-  img.src = url;
-}
-
-iniciarListenersFirestore();
-renderApp();
+function toggleDarkMode(){ document.body.classList.toggle('dark'); document.getElementById('theme-btn').textContent=document.body.classList.contains('dark')?'Modo Claro':'Modo Noturno'; }
+function clearAllSheet(){ novaFicha(); }
+function printSheet(mode){ document.title=getPdfTitle(); const body=document.body; body.classList.remove('print-only-front','print-only-back'); if(mode==='front') body.classList.add('print-only-front'); if(mode==='back') body.classList.add('print-only-back'); const cleanup=()=>{ body.classList.remove('print-only-front','print-only-back'); document.title=PAGE_TITLE; }; window.addEventListener('afterprint',cleanup,{once:true}); window.print(); window.setTimeout(cleanup,10000); }
+function savePdfSheet(){ printSheet('all'); }
+function exportSavedPdf(){ savePdfSheet(); }
+function closePdfPreviewModal(){ const m=document.getElementById('pdf-preview-modal'); if(m) m.style.display='none'; }
+function closeLotConfirmModal(){ const m=document.getElementById('lot-confirm-modal'); if(m) m.style.display='none'; }
+function confirmAndSaveLotesFirestore(){ alert('Lote não se altera aqui. Altere no painel de Lotes.'); closeLotConfirmModal(); }
+function enterApp(){ try{ sessionStorage.setItem('acetech_intro_seen','true'); }catch(_){} const o=document.getElementById('intro-overlay'); if(o){ o.style.display='none'; o.style.pointerEvents='none'; } }
+let devTapCount=0; let devTapTimer=null;
+function registerDevCodeTap(){ devTapCount+=1; clearTimeout(devTapTimer); devTapTimer=setTimeout(()=>{devTapCount=0;},1800); if(devTapCount>=5){ devTapCount=0; openCodeModal(); } }
+function openCodeModal(){ const m=document.getElementById('code-modal'); if(m) m.style.display='flex'; }
+function closeCodeModal(){ const m=document.getElementById('code-modal'); if(m) m.style.display='none'; }
+async function copyCurrentSourceCode(){ const ta=document.getElementById('code-modal-textarea'); const btn=document.getElementById('copy-code-action-btn'); if(!ta) return; try{ await navigator.clipboard.writeText(ta.value); }catch(_){ ta.select(); document.execCommand('copy'); } if(btn){ btn.textContent='Copiado!'; setTimeout(()=>{btn.textContent='Copiar Código';},2000); } }
+(function initIntro(){
+  const overlay=document.getElementById('intro-overlay'); if(!overlay) return;
+  try{ if(sessionStorage.getItem('acetech_intro_seen')==='true'){ overlay.style.display='none'; overlay.style.pointerEvents='none'; return; } }catch(_){}
+  const canvas=document.getElementById('intro-canvas'); if(!canvas) return;
+  const ctx=canvas.getContext('2d'); if(!ctx) return;
+  let w=window.innerWidth,h=window.innerHeight;
+  const resize=()=>{ w=canvas.width=window.innerWidth; h=canvas.height=window.innerHeight; };
+  resize(); window.addEventListener('resize',resize);
+  const colors=['rgba(0,180,230,0.6)','rgba(230,0,126,0.6)','rgba(255,214,0,0.6)','rgba(20,24,36,0.8)'];
+  const blobs=Array.from({length:8},(_,i)=>({x:w/2,y:h/2,r:Math.min(w,h)*0.2,c:colors[i%4],a:i*0.9}));
+  let t=0;
+  function loop(){
+    if(overlay.style.display==='none') return;
+    t+=0.015; ctx.globalCompositeOperation='source-over'; ctx.fillStyle='rgba(4,4,7,0.22)'; ctx.fillRect(0,0,w,h); ctx.globalCompositeOperation='screen';
+    blobs.forEach((b,i)=>{ const bx=w/2+Math.cos(t*(i%2?1:-1)+b.a)*w*0.16; const by=h/2+Math.sin(t*1.2+b.a)*h*0.14; const g=ctx.createRadialGradient(bx,by,10,bx,by,b.r); g.addColorStop(0,b.c); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(bx,by,b.r,0,Math.PI*2); ctx.fill(); });
+    requestAnimationFrame(loop);
+  } loop();
+})();
+loadState();
+initFirestore();
+renderAll();
+renderLoteSelect();
