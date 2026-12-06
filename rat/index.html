@@ -11,66 +11,49 @@
 </head>
 <body>
 <div class="page-container">
-  <div id="notice-banner" class="notice-banner no-print" style="display:none;"></div>
-  <div class="topbar no-print">
-    <div class="topbar-left">
-      <img src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="ACETECH" class="topbar-logo" />
-      <div class="topbar-title"><h1>ACETECH EMBALAGENS</h1><p>RELATÓRIO DE ACOMPANHAMENTO TÉCNICO/OPERACIONAL (RAT) · FR-094</p></div>
-    </div>
-    <div class="topbar-actions">
-      <button type="button" class="btn-top" onclick="showIntro()">ACETECH</button>
-    </div>
-  </div>
-  <div class="card no-print" id="card-fichas">
-    <div class="card-header"><h2>FICHAS DO CONTROLE DE PROCESSO <span id="fichas-count" class="badge-count">0</span></h2><input id="filtro-fichas" class="search-input" placeholder="Buscar por cliente, cor, lote, OP, operador..." oninput="renderFichasList()" /></div>
-    <div class="table-wrap"><table class="data-table"><thead><tr><th>DATA</th><th>COR</th><th>LOTE</th><th>OPERADOR</th><th>STATUS</th><th>AÇÃO</th></tr></thead><tbody id="fichas-tbody"><tr><td colspan="6" class="empty-state">Carregando fichas...</td></tr></tbody></table></div>
-  </div>
-  <div class="card no-print" id="card-rats">
-    <div class="card-header"><h2>RATS SALVOS <span id="rats-count" class="badge-count">0</span></h2><input id="filtro-rats" class="search-input" placeholder="Buscar RAT por OP, cliente, cor..." oninput="renderRatsList()" /></div>
-    <div class="table-wrap"><table class="data-table"><thead><tr><th>DATA</th><th>OP / CLIENTE</th><th>COR / LOTE</th><th>RESPONSÁVEL</th><th>RESULTADO</th><th>AÇÕES</th></tr></thead><tbody id="rats-tbody"><tr><td colspan="6" class="empty-state">Carregando RATs...</td></tr></tbody></table></div>
-  </div>
-  <div class="card" id="aba-rat">
-    <div class="card-header no-print"><h2>FORMULÁRIO RAT</h2><span id="rat-edit-status" class="edit-status">Novo RAT</span></div>
-    <div class="no-print" style="padding:0 14px;"><div class="drop-zone" id="drop-zone" onclick="abrirSeletorPdf()"><p>Arraste o PDF do FR-032 aqui ou <button type="button" class="mini-btn mini-btn-blue" id="btn-pick-pdf" onclick="event.stopPropagation();abrirSeletorPdf()">SELECIONAR PDF FR-032</button></p><small id="upload-meta" style="display:none;"></small></div><input type="file" id="pdf-file-input" accept="application/pdf" hidden /></div>
-    <div class="ficha-bar no-print" id="ficha-vinculada-texto">FR-094 — Selecione uma ficha do Controle de Processo acima ou preencha os campos do RAT.</div>
-    <div class="rat-paper" id="rat-paper">
-      <table class="rat-header-table"><tr>
-        <td class="rat-logo-cell"><div class="rat-logo-box"><span>ACETECH</span><small>EMBALAGENS</small></div></td>
-        <td class="rat-title-cell"><small>ACETECH EMBALAGENS · CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</small><strong>RELATÓRIO DE ACOMPANHAMENTO TÉCNICO/OPERACIONAL (RAT)</strong></td>
-        <td class="rat-code-cell"><div>FR - 094 · Rev.00</div><span id="rat-pdf-salvo-badge" style="display:none;">PDF SALVO ✓</span></td>
-      </tr></table>
-      <table class="rat-form-table">
-        <tr><td colspan="8"><div class="rat-inline"><span>CLIENTE:</span><input id="r-cliente" class="rat-input" data-r="cliente" /></div></td><td colspan="3"><div class="rat-inline"><span>DATA:</span><input id="r-data" class="rat-input mono" data-r="data" /></div></td></tr>
-        <tr><td colspan="8"><div class="rat-inline"><span>PRODUTO:</span><input id="r-produto" class="rat-input" data-r="produto" /></div></td><td colspan="3"><div class="rat-inline"><span>OP:</span><input id="r-op" class="rat-input mono" data-r="op" /></div></td></tr>
-        <tr><td colspan="4"><div class="rat-inline"><span>OPERADOR:</span><input id="r-operador" class="rat-input" data-r="operador" /></div></td><td colspan="3"><div class="rat-inline"><span>TURNO:</span><input id="r-turno" class="rat-input" data-r="turno" /></div></td><td colspan="4"><div class="rat-inline"><span>MÁQUINA:</span><input id="r-maquina" class="rat-input" data-r="maquina" /></div></td></tr>
-        <tr><td colspan="4"><div class="rat-inline"><span>COR:</span><input id="r-cor-ficha" class="rat-input" data-r="corFicha" /></div></td><td colspan="3"><div class="rat-inline"><span>LOTE:</span><input id="r-lote-ficha" class="rat-input mono" data-r="loteFicha" /></div></td><td colspan="4"><div class="rat-inline"><span>VISCOSIDADE:</span><input id="r-visc-ficha" class="rat-input mono" data-r="viscosidadeFicha" /></div></td></tr>
-        <tr><td colspan="11"><div class="rat-inline"><span>DELTAS:</span><input id="r-deltas" class="rat-input" data-r="deltas" /></div></td></tr>
-        <tr><td colspan="5"><div class="rat-inline"><span>ESTRUTURA:</span><input id="r-estrutura" class="rat-input" data-r="estrutura" /></div></td><td colspan="3"><div class="rat-inline"><span>SUBSTRATO:</span><input id="r-substrato" class="rat-input" data-r="substrato" /></div></td><td colspan="3"><div class="rat-inline"><span>TIPO:</span><span class="chk-box" onclick="toggleProcesso('INTERNO')"><span id="r-chk-int"></span> INTERNO</span><span class="chk-box" onclick="toggleProcesso('EXTERNO')"><span id="r-chk-ext"></span> EXTERNO</span></div></td></tr>
-        <tr><td colspan="4"><div class="rat-inline"><span>VEL. MÁQ.:</span><input id="r-vel" class="rat-input mono" data-r="velMaquina" /></div></td><td colspan="3"><div class="rat-inline"><span>UMID.:</span><input id="r-umidade" class="rat-input mono" data-r="umidade" /></div></td><td colspan="4"><div class="rat-inline"><span>TEMP.:</span><input id="r-temp" class="rat-input mono" data-r="temperatura" /></div></td></tr>
-        <tr><td colspan="5"><div class="rat-inline"><span>ADESIVO:</span><input id="r-adesivo" class="rat-input" data-r="adesivo" /></div></td><td colspan="3"><div class="rat-inline"><span>GRAMATURA:</span><input id="r-gramatura" class="rat-input mono" data-r="gramatura" /></div></td><td colspan="3"><div class="rat-inline"><span>IMPRESSORA:</span><input id="r-impressora" class="rat-input" data-r="impressoraNo" /></div></td></tr>
-      </table>
-      <table class="rat-stations"><thead><tr><th>Nº</th><th>COR</th><th>LOTE</th><th>VISC.</th><th>SECAGEM</th><th>ANILOX CÓD</th><th>LINHAS</th><th>BCM</th><th>DUPLA FACE</th><th>CLICHÊ ESP.</th><th>CLICHÊ LIN.</th></tr></thead><tbody id="r-stations-body"></tbody></table>
-      <table class="rat-stations"><tbody id="r-bottom-body"></tbody></table>
-      <table class="rat-form-table">
-        <tr><td colspan="5"><div class="rat-inline"><span>RESPONSÁVEL:</span><input id="r-responsavel" class="rat-input" data-r="responsavel" /></div></td><td colspan="3"><div class="rat-inline"><span>PRAZO:</span><input id="r-prazo" class="rat-input mono" data-r="prazo" /></div></td><td colspan="3"><div class="rat-inline"><span>RESULTADO:</span><div class="res-group"><button type="button" id="res-btn-aprovado" class="res-opt" onclick="setResultadoFinal('APROVADO')">APROVADO</button><button type="button" id="res-btn-reprovado" class="res-opt" onclick="setResultadoFinal('REPROVADO')">REPROVADO</button><button type="button" id="res-btn-restricao" class="res-opt" onclick="setResultadoFinal('LIBERADO COM RESTRIÇÃO')">RESTRIÇÃO</button></div></div></td></tr>
-        <tr><td colspan="5"><div class="rat-inline"><span>ASS. LÍDER:</span><input id="r-ass-lider" class="rat-input" data-r="assinaturaLider" /></div></td><td colspan="6"><div class="rat-inline"><span>ASS. QUALIDADE:</span><input id="r-ass-qual" class="rat-input" data-r="assinaturaQualidade" /></div></td></tr>
-      </table>
-      <div class="print-footer">ACETECH Embalagens · FR-094 Rev.00 · Documento gerado via Sistema RAT</div>
-    </div>
-    <div class="rat-actions no-print">
-      <button type="button" class="btn-action btn-save" id="btn-salvar-rat" onclick="salvarRat()">SALVAR RAT</button>
-      <button type="button" class="btn-action btn-print" onclick="imprimirRat()">🖨️ IMPRIMIR</button>
-      <button type="button" class="btn-action btn-blue" id="footer-btn-ver-pdf" onclick="verPdfRatAtual()">VER PDF</button>
-      <button type="button" class="btn-action btn-yellow" id="btn-rever-pdf-form" onclick="reverPdfRatAtual()" style="display:none;">REVER PDF SALVO</button>
-      <button type="button" class="btn-action btn-green" onclick="baixarPdfRatAtual()">BAIXAR PDF</button>
-      <button type="button" class="btn-action btn-red" id="btn-excluir-rat-form" onclick="excluirRatAtual()" style="display:none;">🗑️ EXCLUIR ESTE RAT</button>
-      <button type="button" class="btn-action btn-gray" onclick="limparTudo()">LIMPAR</button>
-      <button type="button" class="btn-action btn-gray" id="footer-btn-salvar" onclick="salvarRat()" style="display:none;">SALVAR RAT</button>
-    </div>
-  </div>
+<div id="notice-banner" class="notice-banner no-print" style="display:none;"></div>
+<div class="topbar no-print">
+<div class="topbar-left"><img src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="ACETECH" class="topbar-logo" /><div class="topbar-title"><h1>ACETECH EMBALAGENS</h1><p>RELATÓRIO DE ACOMPANHAMENTO TÉCNICO/OPERACIONAL (RAT) · FR-094</p></div></div>
+<div class="topbar-actions"><button type="button" class="btn-top" onclick="window.location.href='../index.html'">ACETECH</button></div>
+</div>
+<div class="card no-print" id="card-fichas"><div class="card-header"><h2>FICHAS DO CONTROLE DE PROCESSO <span id="fichas-count" class="badge-count">0</span></h2><input id="filtro-fichas" class="search-input" placeholder="Buscar por cliente, cor, lote, OP, operador..." oninput="renderFichasList()" /></div><div class="table-wrap"><table class="data-table"><thead><tr><th>DATA</th><th>COR</th><th>LOTE</th><th>OPERADOR</th><th>STATUS</th><th>AÇÃO</th></tr></thead><tbody id="fichas-tbody"><tr><td colspan="6" class="empty-state">Carregando fichas...</td></tr></tbody></table></div></div>
+<div class="card no-print" id="card-rats"><div class="card-header"><h2>RATS SALVOS <span id="rats-count" class="badge-count">0</span></h2><input id="filtro-rats" class="search-input" placeholder="Buscar RAT por OP, cliente, cor..." oninput="renderRatsList()" /></div><div class="table-wrap"><table class="data-table"><thead><tr><th>DATA</th><th>OP / CLIENTE</th><th>COR / LOTE</th><th>RESPONSÁVEL</th><th>RESULTADO</th><th>AÇÕES</th></tr></thead><tbody id="rats-tbody"><tr><td colspan="6" class="empty-state">Carregando RATs...</td></tr></tbody></table></div></div>
+<div class="card" id="aba-rat"><div class="card-header no-print"><h2>FORMULÁRIO RAT</h2><span id="rat-edit-status" class="edit-status">Novo RAT</span></div>
+<div class="no-print" style="padding:0 14px;"><div class="drop-zone" id="drop-zone" onclick="abrirSeletorPdf()"><p>Arraste o PDF do FR-032 aqui ou <button type="button" class="mini-btn mini-btn-blue" id="btn-pick-pdf" onclick="event.stopPropagation();abrirSeletorPdf()">SELECIONAR PDF FR-032</button></p><small id="upload-meta" style="display:none;"></small></div><input type="file" id="pdf-file-input" accept="application/pdf" hidden /></div>
+<div class="ficha-bar no-print" id="ficha-vinculada-texto">FR-094 — Selecione uma ficha do Controle de Processo acima ou preencha os campos do RAT.</div>
+<div class="rat-paper" id="rat-paper">
+<table class="rat-header-table"><tr><td class="rat-logo-cell"><div class="rat-logo-box"><span>ACETECH</span><small>EMBALAGENS</small></div></td><td class="rat-title-cell"><small>ACETECH EMBALAGENS · CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</small><strong>RELATÓRIO DE ACOMPANHAMENTO TÉCNICO/OPERACIONAL (RAT)</strong></td><td class="rat-code-cell"><div>FR - 094 · Rev.00</div><span id="rat-pdf-salvo-badge" style="display:none;">PDF SALVO ✓</span></td></tr></table>
+<table class="rat-form-table">
+<tr><td colspan="8"><div class="rat-inline"><span>CLIENTE:</span><input id="r-cliente" class="rat-input" data-r="cliente" /></div></td><td colspan="3"><div class="rat-inline"><span>DATA:</span><input id="r-data" class="rat-input mono" data-r="data" /></div></td></tr>
+<tr><td colspan="8"><div class="rat-inline"><span>PRODUTO:</span><input id="r-produto" class="rat-input" data-r="produto" /></div></td><td colspan="3"><div class="rat-inline"><span>OP:</span><input id="r-op" class="rat-input mono" data-r="op" /></div></td></tr>
+<tr><td colspan="4"><div class="rat-inline"><span>OPERADOR:</span><input id="r-operador" class="rat-input" data-r="operador" /></div></td><td colspan="3"><div class="rat-inline"><span>TURNO:</span><input id="r-turno" class="rat-input" data-r="turno" /></div></td><td colspan="4"><div class="rat-inline"><span>MÁQUINA:</span><input id="r-maquina" class="rat-input" data-r="maquina" /></div></td></tr>
+<tr><td colspan="4"><div class="rat-inline"><span>COR:</span><input id="r-cor-ficha" class="rat-input" data-r="corFicha" /></div></td><td colspan="3"><div class="rat-inline"><span>LOTE:</span><input id="r-lote-ficha" class="rat-input mono" data-r="loteFicha" /></div></td><td colspan="4"><div class="rat-inline"><span>VISCOSIDADE:</span><input id="r-visc-ficha" class="rat-input mono" data-r="viscosidadeFicha" /></div></td></tr>
+<tr><td colspan="11"><div class="rat-inline"><span>DELTAS:</span><input id="r-deltas" class="rat-input" data-r="deltas" /></div></td></tr>
+<tr><td colspan="5"><div class="rat-inline"><span>ESTRUTURA:</span><input id="r-estrutura" class="rat-input" data-r="estrutura" /></div></td><td colspan="3"><div class="rat-inline"><span>SUBSTRATO:</span><input id="r-substrato" class="rat-input" data-r="substrato" /></div></td><td colspan="3"><div class="rat-inline"><span>TIPO:</span><span class="chk-box" onclick="toggleProcesso('INTERNO')"><span id="r-chk-int"></span> INTERNO</span><span class="chk-box" onclick="toggleProcesso('EXTERNO')"><span id="r-chk-ext"></span> EXTERNO</span></div></td></tr>
+<tr><td colspan="4"><div class="rat-inline"><span>VEL. MÁQ.:</span><input id="r-vel" class="rat-input mono" data-r="velMaquina" /></div></td><td colspan="3"><div class="rat-inline"><span>UMID.:</span><input id="r-umidade" class="rat-input mono" data-r="umidade" /></div></td><td colspan="4"><div class="rat-inline"><span>TEMP.:</span><input id="r-temp" class="rat-input mono" data-r="temperatura" /></div></td></tr>
+<tr><td colspan="5"><div class="rat-inline"><span>ADESIVO:</span><input id="r-adesivo" class="rat-input" data-r="adesivo" /></div></td><td colspan="3"><div class="rat-inline"><span>GRAMATURA:</span><input id="r-gramatura" class="rat-input mono" data-r="gramatura" /></div></td><td colspan="3"><div class="rat-inline"><span>IMPRESSORA:</span><input id="r-impressora" class="rat-input" data-r="impressoraNo" /></div></td></tr>
+</table>
+<table class="rat-stations"><thead><tr><th>Nº</th><th>COR</th><th>LOTE</th><th>VISC.</th><th>SECAGEM</th><th>ANILOX CÓD</th><th>LINHAS</th><th>BCM</th><th>DUPLA FACE</th><th>CLICHÊ ESP.</th><th>CLICHÊ LIN.</th></tr></thead><tbody id="r-stations-body"></tbody></table>
+<table class="rat-stations"><tbody id="r-bottom-body"></tbody></table>
+<table class="rat-form-table">
+<tr><td colspan="5"><div class="rat-inline"><span>RESPONSÁVEL:</span><input id="r-responsavel" class="rat-input" data-r="responsavel" /></div></td><td colspan="3"><div class="rat-inline"><span>PRAZO:</span><input id="r-prazo" class="rat-input mono" data-r="prazo" /></div></td><td colspan="3"><div class="rat-inline"><span>RESULTADO:</span><div class="res-group"><button type="button" id="res-btn-aprovado" class="res-opt" onclick="setResultadoFinal('APROVADO')">APROVADO</button><button type="button" id="res-btn-reprovado" class="res-opt" onclick="setResultadoFinal('REPROVADO')">REPROVADO</button><button type="button" id="res-btn-restricao" class="res-opt" onclick="setResultadoFinal('LIBERADO COM RESTRIÇÃO')">RESTRIÇÃO</button></div></div></td></tr>
+<tr><td colspan="5"><div class="rat-inline"><span>ASS. LÍDER:</span><input id="r-ass-lider" class="rat-input" data-r="assinaturaLider" /></div></td><td colspan="6"><div class="rat-inline"><span>ASS. QUALIDADE:</span><input id="r-ass-qual" class="rat-input" data-r="assinaturaQualidade" /></div></td></tr>
+</table>
+<div class="print-footer">ACETECH Embalagens · FR-094 Rev.00 · Documento gerado via Sistema RAT</div>
+</div>
+<div class="rat-actions no-print">
+<button type="button" class="btn-action btn-save" id="btn-salvar-rat" onclick="salvarRat()">SALVAR RAT</button>
+<button type="button" class="btn-action btn-print" onclick="imprimirRat()">🖨️ IMPRIMIR</button>
+<button type="button" class="btn-action btn-blue" id="footer-btn-ver-pdf" onclick="verPdfRatAtual()">VER PDF</button>
+<button type="button" class="btn-action btn-yellow" id="btn-rever-pdf-form" onclick="reverPdfRatAtual()" style="display:none;">REVER PDF SALVO</button>
+<button type="button" class="btn-action btn-green" onclick="baixarPdfRatAtual()">BAIXAR PDF</button>
+<button type="button" class="btn-action btn-red" id="btn-excluir-rat-form" onclick="excluirRatAtual()" style="display:none;">🗑️ EXCLUIR ESTE RAT</button>
+<button type="button" class="btn-action btn-gray" onclick="limparTudo()">LIMPAR</button>
+</div>
+</div>
 </div>
 <div id="pdf-modal-backdrop" class="pdf-modal-backdrop" style="display:none;"><div class="pdf-modal"><div class="pdf-modal-header"><span id="pdf-modal-title">RAT.pdf</span><div><button type="button" class="mini-btn mini-btn-green" id="pdf-modal-download">BAIXAR PDF</button><button type="button" class="mini-btn mini-btn-red" onclick="fecharModalPdf()">FECHAR ✕</button></div></div><div id="pdf-modal-body" class="pdf-modal-body"></div></div></div>
-<div id="intro-overlay" class="intro-overlay"><canvas id="intro-canvas"></canvas><div class="intro-card"><div class="intro-logo">ACETECH</div><p class="intro-sub">EMBALAGENS</p><h2>RELATÓRIO DE ACOMPANHAMENTO TÉCNICO / OPERACIONAL</h2><p class="intro-desc">RAT · FR-094 · Casa de Tintas e Operação de Impressão</p><button type="button" id="intro-enter-btn" class="intro-enter">ENTRAR NO SISTEMA →</button></div></div>
+<div id="intro-overlay" class="intro-overlay"><canvas id="intro-canvas"></canvas><div class="intro-card"><div class="intro-logo">ACETECH</div><p class="intro-sub">EMBALAGENS</p><h2>RELATÓRIO DE ACOMPANHAMENTO TÉCNICO / OPERACIONAL</h2><p class="intro-desc">RAT · FR-094 · Casa de Tintas e Operação de Impressão</p><button type="button" id="intro-enter-btn" class="intro-enter" onclick="enterApp()">ENTRAR NO SISTEMA →</button></div></div>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
 <script src="../firebase-config.js"></script>
