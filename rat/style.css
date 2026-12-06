@@ -313,4 +313,7 @@ button, input, textarea, select { font-family: inherit; }
   .rat-wrap { overflow: visible !important; }
   .rat-sheet { width: 287mm !important; min-width: 0 !important; margin: 5mm auto !important; padding: 2mm 3mm !important; }
   .rat-editable { background: transparent !important; }
+  .mini-btn-red { background: #dc2626; color: #fff; }
+  .mini-btn-red:hover { background: #b91c1c; }
+  .footer-grid { grid-template-columns: repeat(6, 1fr); }
 }
