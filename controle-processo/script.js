@@ -100,14 +100,11 @@ function aplicarLoteSelecionadoNaEstacao(){
   pickInk(sel.value);
 }
 // ===== PAINEL DE PESQUISA NOS LOTES =====
-// Pesquisa do painel de lotes. Filtra por lote, tinta, fornecedor ou categoria.
-// Funciona junto com a busca existente (#ink-search) e com os filtros de categoria.
 function filtrarLotes(){
   const el=document.getElementById('lot-search');
   lotSearchTerm=el?(el.value||'').trim().toLowerCase():'';
   renderCatalog();
   renderLoteSelect();
-  // Reaplica a pesquisa no select de lotes, sem alterar o lote selecionado
   const sel=document.getElementById('select-lote');
   if(sel&&lotSearchTerm){
     Array.prototype.forEach.call(sel.options,function(opt){
@@ -163,8 +160,6 @@ function pickInk(id){ const ink=getCatalog().find(x=>x.id===id); if(!ink) return
 function removeInk(sIdx,iIdx,e){ if(e) e.stopPropagation(); const st=stations[sIdx]; st.inks.splice(iIdx,1); st.fornecedor=[...new Set(st.inks.map(x=>x.supplier))].join(' / '); renderAll(); }
 function clearStation(sIdx,e){ if(e) e.stopPropagation(); stations[sIdx]=createEmptyStation(sIdx+1); renderAll(); }
 // ===== CMYK AUTOMATICO - ANJO LM / ANJO GL / WIKOFF =====
-// ORDEM CERTA: 1 = AM, 3 = CYAN, 5 = MAG, 7 = PRETO
-// Wikoff: AM CROMIA, CYAN, MG, PT
 function applyCmyk(preset){
   const categoria = preset === 'WIKOFF' ? 'WIKOFF' : preset === 'CROMIAS GL' ? 'CROMIAS ANJO GL' : 'CROMIAS ANJO LM';
   let nomes;
@@ -233,7 +228,16 @@ function renderCatalog(){
 function saveState(){
   try{
     const g=(id)=>{ const el=document.getElementById(id); return el?el.value:''; };
-    localStorage.setItem('acetech_standalone_v1', JSON.stringify({cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo:impressaoTipo,recursoUtilizado:recursoUtilizado,processExtras:processExtras,stations:stations,bobHoras:bobHoras,bobDatas:bobDatas,inspectionValues:inspectionValues}));
+    localStorage.setItem('acetech_standalone_v1', JSON.stringify({
+      cliente:g('cliente'), data:g('data'), produto:g('produto'), op:g('op'),
+      turno:g('turno'), maquina:g('maquina'), operador:g('v-operador'),
+      acertoMin:g('acerto-min'), acertoCores:g('acerto-cores'),
+      ajusteMin:g('ajuste-min'), ajusteCores:g('ajuste-cores'),
+      colorista:g('colorista'), obs:g('obs'),
+      impressaoTipo:impressaoTipo, recursoUtilizado:recursoUtilizado,
+      processExtras:processExtras, stations:stations,
+      bobHoras:bobHoras, bobDatas:bobDatas, inspectionValues:inspectionValues
+    }));
   }catch(_){}
 }
 function loadState(){
@@ -257,7 +261,18 @@ function loadState(){
 }
 function coletarFicha(){
   const g=(id)=>{ const el=document.getElementById(id); return el?el.value:''; };
-  return {cliente:g('cliente'),data:g('data'),produto:g('produto'),op:g('op'),turno:g('turno'),maquina:g('maquina'),operador:g('v-operador'),acertoMin:g('acerto-min'),acertoCores:g('acerto-cores'),ajusteMin:g('ajuste-min'),ajusteCores:g('ajuste-cores'),colorista:g('colorista'),obs:g('obs'),impressaoTipo:impressaoTipo,recursoUtilizado:recursoUtilizado,processExtras:processExtras,stations:stations,bobHoras:bobHoras,bobDatas:bobDatas,inspectionValues:inspectionValues,atualizadoEm:new Date().toISOString(),dataHora:new Date().toISOString(),status:'salvo'};
+  return {
+    cliente:g('cliente'), data:g('data'), produto:g('produto'), op:g('op'),
+    turno:g('turno'), maquina:g('maquina'), operador:g('v-operador'),
+    acertoMin:g('acerto-min'), acertoCores:g('acerto-cores'),
+    ajusteMin:g('ajuste-min'), ajusteCores:g('ajuste-cores'),
+    colorista:g('colorista'), obs:g('obs'),
+    impressaoTipo:impressaoTipo, recursoUtilizado:recursoUtilizado,
+    processExtras:{...processExtras},
+    stations:stations.map(s=>({...s, inks:s.inks.map(i=>({...i}))})),
+    bobHoras:{...bobHoras}, bobDatas:{...bobDatas}, inspectionValues:{...inspectionValues},
+    atualizadoEm:new Date().toISOString(), dataHora:new Date().toISOString(), status:'salvo'
+  };
 }
 async function salvarFichaFirestore(){
   if(!db){ alert('Firestore não conectado. Recarregue a página e veja o Console (F12).'); return; }
@@ -320,7 +335,6 @@ function openCodeModal(){ const m=document.getElementById('code-modal'); if(m) m
 function closeCodeModal(){ const m=document.getElementById('code-modal'); if(m) m.style.display='none'; }
 async function copyCurrentSourceCode(){ const ta=document.getElementById('code-modal-textarea'); const btn=document.getElementById('copy-code-action-btn'); if(!ta) return; try{ await navigator.clipboard.writeText(ta.value); }catch(_){ ta.select(); document.execCommand('copy'); } if(btn){ btn.textContent='Copiado!'; setTimeout(()=>{btn.textContent='Copiar Código';},2000); } }
 // ===== CRONOMETRO ACERTO / AJUSTE =====
-// INICIAR depois de PARAR CONTINUA, nunca reinicia. Só ZERAR volta pro zero.
 const cronometros = {
   acerto: { rodando:false, inicio:0, acumulado:0, interval:null },
   ajuste: { rodando:false, inicio:0, acumulado:0, interval:null }
