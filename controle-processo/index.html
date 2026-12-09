@@ -7,20 +7,6 @@
 <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-<div id="intro-overlay" class="intro-overlay">
-<canvas id="intro-canvas" class="intro-canvas"></canvas>
-<div class="intro-scrim"></div>
-<div class="intro-content">
-<div class="intro-emblem">
-<img src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="ACETECH Embalagens" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
-<span class="intro-logo-fallback">ACETECH Embalagens</span>
-</div>
-<h1 class="intro-title">ACETECH <span>EMBALAGENS</span></h1>
-<div class="intro-divider"></div>
-<p class="intro-subtitle">CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</p>
-<div class="intro-action"><button type="button" class="intro-enter-btn" onclick="enterApp()">ENTRAR</button></div>
-</div>
-</div>
 <header class="toolbar no-print">
 <div class="brand-lockup">
 <img class="brand-logo-img" src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="ACETECH Embalagens" onerror="this.style.display='none';document.getElementById('header-logo-fallback').style.display='inline-block';" />
@@ -97,8 +83,13 @@
 <aside class="panel no-print">
 <div class="panel-head"><div><div class="panel-title">Painel de Tintas e Lotes</div><p class="panel-desc">Lotes atualizados em tempo real via Firestore. Selecione o bico e clique na tinta para adicionar.</p></div></div>
 <div id="lot-sync-status" style="padding:8px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:4px;margin-bottom:8px;font-size:11px;color:#065f46;">✅ Lotes sincronizados em tempo real com o painel de Lotes. Lote só se altera lá no Lotes.</div>
+<div class="lot-search-panel">
+<label for="lot-search">Pesquisar nos Lotes</label>
+<input id="lot-search" placeholder="Pesquisar lote, tinta ou fornecedor nos lotes..." oninput="filtrarLotes()" />
+<div id="lot-search-count" class="cat-count"></div>
+</div>
 <div id="report-success-banner" class="report-banner" style="display:none;"></div>
-<div class="quick-print-box"><div class="quick-print-label">Ações Rápidas</div><div class="quick-print-grid"><button type="button" class="btn btn-outline" onclick="applyCmyk('CROMIAS LM')">CMYK Anjocromia LM</button><button type="button" class="btn btn-outline" onclick="applyCmyk('CROMIAS GL')">CMYK Anjocromia GL</button><button type="button" class="btn btn-outline" onclick="applyCmyk('WIKOFF')">CMYK Wikoff</button></div></div>
+<div class="quick-print-box"><div class="quick-print-label">Ações Rápidas</div><div class="quick-print-grid"><button type="button" class="btn btn-outline" onclick="applyCmyk('CROMIAS LM')">CMYK Anjo LM</button><button type="button" class="btn btn-outline" onclick="applyCmyk('CROMIAS GL')">CMYK Anjo GL</button><button type="button" class="btn btn-outline" onclick="applyCmyk('WIKOFF')">CMYK Wikoff</button></div></div>
 <label>Bico / Estação Ativa</label>
 <div id="station-buttons" class="st-grid"></div>
 <input id="ink-search" placeholder="Buscar tinta, lote ou fornecedor..." oninput="renderCatalog()" />
