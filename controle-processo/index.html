@@ -1,120 +1,436 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
-<head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>ACETECH EMBALAGENS — Controle de Processo e Inspeção - Impressão</title>
-<link rel="stylesheet" href="style.css" />
-</head>
-<body>
-<div id="intro-overlay" class="intro-overlay">
-<canvas id="intro-canvas" class="intro-canvas"></canvas>
-<div class="intro-scrim"></div>
-<div class="intro-content">
-<div class="intro-emblem">
-<img src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="ACETECH Embalagens" onerror="this.style.display='none';this.nextElementSibling.style.display='block';" />
-<span class="intro-logo-fallback">ACETECH Embalagens</span>
-</div>
-<h1 class="intro-title">ACETECH <span>EMBALAGENS</span></h1>
-<div class="intro-divider"></div>
-<p class="intro-subtitle">CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</p>
-<div class="intro-action"><button type="button" class="intro-enter-btn" onclick="enterApp()">ENTRAR</button></div>
-</div>
-</div>
-<header class="toolbar no-print">
-<div class="brand-lockup">
-<img class="brand-logo-img" src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3" alt="ACETECH Embalagens" onerror="this.style.display='none';document.getElementById('header-logo-fallback').style.display='inline-block';" />
-<span id="header-logo-fallback" class="brand-logo-fallback">ACETECH Embalagens</span>
-<div><strong>CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</strong><span>ACETECH Embalagens · FR-032 REV.09 · CONTROLE DE PROCESSO E INSPEÇÃO</span></div>
-</div>
-<div class="toolbar-actions">
-<a href="../index.html" class="btn btn-outline btn-menu-back">← VOLTAR AO PORTAL</a>
-<button type="button" id="btn-salvar-ficha" class="btn btn-green" onclick="salvarFichaFirestore()">💾 SALVAR FICHA</button>
-<button type="button" class="btn btn-blue" onclick="savePdfSheet()">Salvar PDF / Imprimir</button>
-<button type="button" class="btn btn-outline" onclick="printSheet('front')">Imprimir Frente</button>
-<button type="button" class="btn btn-outline" onclick="printSheet('back')">Imprimir Verso</button>
-<button type="button" id="export-pdf-btn" class="btn btn-outline" onclick="exportSavedPdf()">Exportar PDF Salvo</button>
-<button type="button" id="theme-btn" class="btn btn-outline" onclick="toggleDarkMode()">Modo Noturno</button>
-<button type="button" class="btn btn-outline" onclick="clearAllSheet()">Limpar Planilha</button>
-</div>
-</header>
-<main class="layout">
-<div class="sheets-stack">
-<div class="print-page print-page-front">
-<section class="sheet sheet-front">
-<div class="doc-header-table front-doc-header">
-<div class="doc-logo-cell">
-<svg class="acetech-logo-svg" viewBox="0 0 210 48" xmlns="http://www.w3.org/2000/svg"><path d="M8 40L26 8L34 22L22 40H8Z" fill="#B91C1C" /><path d="M26 8L44 40H32L24 25L26 8Z" fill="#DC2626" /><path d="M5 35C18 28 31 28 46 35C32 32 19 32 5 35Z" fill="#0F172A" /><text x="52" y="29" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-style="italic" font-size="22" fill="#0F172A">ACETECH</text><text x="115" y="40" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="8.5" letter-spacing="2.2" fill="#334155">EMBALAGENS</text></svg>
-</div>
-<div class="doc-title-cell"><h2>CONTROLE DE ACOMPANHAMENTO CASA DE TINTA E OPERACIONAL</h2><div id="head-summary" class="head-summary no-print"></div></div>
-<div class="doc-code-cell"><strong>FR-032</strong><span>Pág 2/2</span></div>
-</div>
-<div class="grid-header">
-<div><label for="cliente">Cliente:</label><input id="cliente" placeholder="Nome do cliente" oninput="syncAll()" /></div>
-<div><label for="data">Data:</label><input id="data" type="date" oninput="syncAll()" /></div>
-<div><label for="produto">Produto:</label><input id="produto" placeholder="Nome do produto" oninput="syncAll()" /></div>
-<div><label for="op">O.P:</label><input id="op" placeholder="Nº da OP" oninput="syncAll()" /></div>
-</div>
-<div class="front-turno-row">
-<div><label for="turno">Turno:</label><select id="turno" onchange="syncAll()"><option value="1º Turno">1º Turno</option><option value="2º Turno">2º Turno</option><option value="3º Turno">3º Turno</option><option value="Geral">Geral</option></select></div>
-<div class="front-impressora-box"><label for="maquina">Impressora:</label><div class="impressora-controls"><select id="maquina" class="no-print" onchange="syncAll()"><option value="Comexi 01 Grandes Formatos">Comexi Grandes Formatos</option><option value="Comexi 02 Imp">Comexi</option></select><div class="impressora-checks"><button type="button" id="f-maq-gf" class="inline-check-btn" onclick="selectMaquina('Comexi 01 Grandes Formatos')">[ ] COMEXI GRANDES FORMATOS</button><button type="button" id="f-maq-02" class="inline-check-btn" onclick="selectMaquina('Comexi 02 Imp')">[ ] COMEXI</button></div></div></div>
-</div>
-<div class="front-lote-row no-print">
-<div><label for="select-lote">Lote da Tinta (Tempo Real):</label><select id="select-lote" onchange="onSelectLoteChange(this)"><option value="">Carregando lotes em tempo real...</option></select></div>
-<button type="button" class="btn btn-blue" style="height:26px;padding:0 10px;font-size:10.5px;" onclick="aplicarLoteSelecionadoNaEstacao()">+ Aplicar no Bico Ativo</button>
-</div>
-<table class="front-ink-table">
-<thead><tr><th rowspan="2" style="width:4%;text-align:center;">Nº</th><th rowspan="2" style="width:9.5%;">COR</th><th rowspan="2" style="width:9.5%;">FORNECEDOR</th><th rowspan="2" style="width:22%;">LOTE TINTA</th><th rowspan="2" style="width:6.5%;text-align:center;">DELTA CASA TINTA</th><th rowspan="2" style="width:6.5%;text-align:center;">DELTA MÁQUINA</th><th rowspan="2" style="width:6.5%;text-align:center;">VISCOSIDADE</th><th rowspan="2" style="width:6.5%;text-align:center;">SECAGEM</th><th colspan="4" style="width:26%;text-align:center;">REPOSIÇÃO</th><th rowspan="2" class="no-print" style="width:3%;text-align:center;">×</th></tr><tr><th style="text-align:center;">VISCOSIDADE</th><th style="text-align:center;">SECAGEM</th><th style="text-align:center;">VISCOSIDADE</th><th style="text-align:center;">SECAGEM</th></tr></thead>
-<tbody id="main-rows"></tbody>
-</table>
-<div class="timing-box"><div class="grid-2"><div class="timing-card"><div class="section-subtitle">Tempo de Acerto</div><div class="timing-row-split"><input id="acerto-min" placeholder="Tempo (min)" /><input id="acerto-cores" placeholder="Cores / Observação do acerto" /></div><div class="cronometro-row no-print"><span id="crono-acerto-display" class="cronometro-display">00:00</span><button type="button" id="crono-acerto-iniciar" class="btn btn-green btn-crono" onclick="iniciarCronometro('acerto')">▶ INICIAR</button><button type="button" id="crono-acerto-parar" class="btn btn-crono btn-crono-parar" onclick="pararCronometro('acerto')">⏸ PARAR</button><button type="button" class="btn btn-outline btn-crono" onclick="zerarCronometro('acerto')">↺ ZERAR</button></div></div><div class="timing-card"><div class="section-subtitle">Tempo de Ajuste</div><div class="timing-row-split"><input id="ajuste-min" placeholder="Tempo (min)" /><input id="ajuste-cores" placeholder="Cores / Observação do ajuste" /></div><div class="cronometro-row no-print"><span id="crono-ajuste-display" class="cronometro-display">00:00</span><button type="button" id="crono-ajuste-iniciar" class="btn btn-green btn-crono" onclick="iniciarCronometro('ajuste')">▶ INICIAR</button><button type="button" id="crono-ajuste-parar" class="btn btn-crono btn-crono-parar" onclick="pararCronometro('ajuste')">⏸ PARAR</button><button type="button" class="btn btn-outline btn-crono" onclick="zerarCronometro('ajuste')">↺ ZERAR</button></div></div></div></div>
-<div class="footer-grid"><div class="sign-box"><input id="colorista" style="border:none;border-bottom:1px solid #64748b;border-radius:0;background:transparent;text-align:center;height:18px;padding:0;" /><span>Colorista</span></div><div><label for="obs">Observações</label><input id="obs" /></div><div class="sign-box"><div class="sign-line"></div><span>Líder / Responsável</span></div></div>
-<table class="iso-footer-table"><thead><tr><th style="width:21%;">Elaborado por:</th><th style="width:19%;">Revisado por:</th><th style="width:23%;">Aprovado por:</th><th style="width:13%;">Data de emissão:</th><th style="width:13%;">Data de revisão:</th><th style="width:11%;">Revisão:</th></tr></thead><tbody><tr><td>Henrique Pereira Lima</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></tbody></table>
-<div class="credit-bar no-print"><span>ACETECH EMBALAGENS · FR-032 Rev.09</span><span id="dev-credit-trigger" onclick="registerDevCodeTap()">Desenvolvido por Henrique Pereira Lima</span></div>
-</section>
-</div>
-<div class="print-page print-page-back">
-<section class="sheet sheet-back">
-<div class="doc-header-table verso-doc-header">
-<div class="doc-logo-cell"><svg class="acetech-logo-svg" viewBox="0 0 210 48" xmlns="http://www.w3.org/2000/svg"><path d="M8 40L26 8L34 22L22 40H8Z" fill="#7F1D1D" /><path d="M26 8L44 40H32L24 25L26 8Z" fill="#991B1B" /><path d="M5 35C18 28 31 28 46 35C32 32 19 32 5 35Z" fill="#333333" /><text x="52" y="29" font-family="Arial, Helvetica, sans-serif" font-weight="900" font-style="italic" font-size="22" fill="#333333">ACETECH</text><text x="115" y="40" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="8.5" letter-spacing="2.2" fill="#444444">EMBALAGENS</text></svg></div>
-<div class="doc-title-cell"><h2>CONTROLE DE PROCESSO E INSPEÇÃO - IMPRESSÃO</h2></div>
-<div class="doc-code-cell"><strong>FR-032</strong><span>Pág 1/2</span></div>
-</div>
-<table class="verso-meta-table"><tbody>
-<tr><td style="width:13%;"><strong>O.P:</strong> <span id="v-op"></span></td><td style="width:29%;"><strong>CLIENTE:</strong> <span id="v-cliente"></span></td><td style="width:29%;"><strong>ITEM :</strong> <span id="v-produto"></span></td><td style="width:29%;" class="verso-operador-cell"><div class="verso-operador-wrap"><strong>OPERADOR:</strong> <input id="v-operador" placeholder="Nome do operador" /></div></td></tr>
-<tr><td colspan="2" class="verso-maq-row"><button type="button" id="v-maq-gf" class="inline-check-btn" onclick="selectMaquina('Comexi 01 Grandes Formatos')">[ ] COMEXI GRANDES FORMATOS</button><button type="button" id="v-maq-02" class="inline-check-btn" onclick="selectMaquina('Comexi 02 Imp')">[ ] COMEXI</button></td><td colspan="2" class="verso-imp-row"><strong>IMPRESSÃO:</strong><button type="button" id="btn-imp-int" class="inline-check-btn" onclick="toggleImpressao('INTERNA')">INTERNA [ ]</button><button type="button" id="btn-imp-ext" class="inline-check-btn" onclick="toggleImpressao('EXTERNA')">EXTERNA [ ]</button></td></tr>
-</tbody></table>
-<table class="verso-process-table"><colgroup><col style="width:5%;" /><col style="width:16%;" /><col style="width:11%;" /><col style="width:11%;" /><col style="width:11%;" /><col style="width:9%;" /><col style="width:9%;" /><col style="width:13%;" /><col style="width:15%;" /></colgroup><thead><tr><th style="text-align:center;">POSIÇÃO</th><th>COR</th><th>ANILOX</th><th>DUPLA FACE</th><th style="text-align:center;">DENSIDADE DELTA E</th><th style="text-align:center;">VISCOSIDADE</th><th style="text-align:center;">SECAGEM</th><th style="text-align:center;">TEMPERATURA</th><th style="text-align:center;">VALOR ENCONTRADO</th></tr></thead><tbody id="verso-process-rows"></tbody></table>
-<table class="verso-inspection"><colgroup><col style="width:2.5%;" /><col style="width:15.5%;" /><col style="width:7%;" /><col style="width:7%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /></colgroup><thead id="verso-inspection-head"></thead><tbody id="verso-inspection-rows"></tbody></table>
-<table class="verso-aprovacao"><colgroup><col style="width:32%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /><col style="width:8.5%;" /></colgroup><tbody id="verso-aprovacao-rows"></tbody></table>
-</section>
-</div>
-<section class="saved-fichas-card no-print">
-<div class="saved-fichas-head"><div><div class="saved-fichas-title">Fichas Salvas (Tempo Real — Performance &amp; RAT)</div><div class="saved-fichas-sub">Sincronizado automaticamente com Firestore (<code>fichas_controle</code>).</div></div><div style="display:flex;gap:6px;align-items:center;"><span id="ficha-atual-badge" style="font-size:10.5px;color:#475569;"></span><button type="button" class="btn btn-outline" onclick="novaFicha()">+ Nova Ficha</button></div></div>
-<div style="overflow-x:auto;"><table class="saved-fichas-table"><thead><tr><th style="width:16%;">Data</th><th style="width:18%;">Cor</th><th style="width:24%;">Lote</th><th style="width:18%;">Operador</th><th style="width:13%;text-align:center;">Status</th><th style="width:11%;text-align:center;">Ação</th></tr></thead><tbody id="saved-fichas-tbody"><tr><td colspan="6" style="text-align:center;color:#64748b;padding:12px;">Conectando ao Firestore...</td></tr></tbody></table></div>
-</section>
-</div>
-<aside class="panel no-print">
-<div class="panel-head"><div><div class="panel-title">Painel de Tintas e Lotes</div><p class="panel-desc">Lotes atualizados em tempo real via Firestore. Selecione o bico e clique na tinta para adicionar.</p></div></div>
-<div id="lot-sync-status" style="padding:8px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:4px;margin-bottom:8px;font-size:11px;color:#065f46;">✅ Lotes sincronizados em tempo real com o painel de Lotes. Lote só se altera lá no Lotes.</div>
-<div id="report-success-banner" class="report-banner" style="display:none;"></div>
-<div class="quick-print-box"><div class="quick-print-label">Ações Rápidas</div><div class="quick-print-grid"><button type="button" class="btn btn-outline" onclick="applyCmyk('CROMIAS LM')">CMYK Anjo LM</button><button type="button" class="btn btn-outline" onclick="applyCmyk('CROMIAS GL')">CMYK Anjocromia GL</button><button type="button" class="btn btn-outline" onclick="applyCmyk('WIKOFF')">CMYK Wikoff</button></div></div>
-<label>Bico / Estação Ativa</label>
-<div id="station-buttons" class="st-grid"></div>
-<input id="ink-search" placeholder="Buscar tinta, lote ou fornecedor..." oninput="renderCatalog()" />
-<div id="cat-filters" class="cat-filter-grid"></div>
-<div id="cat-count" class="cat-count"></div>
-<div id="ink-catalog" class="ink-grid"></div>
-</aside>
-</main>
-<div id="pdf-preview-modal" class="code-modal-backdrop no-print" style="display:none;"><div class="code-modal-card" style="width:min(1020px,100%);"><div class="code-modal-head"><strong id="pdf-preview-title">Visualizar PDF da Ficha</strong><div style="display:flex;gap:6px;"><button type="button" id="pdf-download-btn" class="btn btn-blue">Baixar PDF</button><button type="button" class="btn btn-outline" onclick="closePdfPreviewModal()">Fechar</button></div></div><iframe id="pdf-preview-frame" style="width:100%;height:72vh;border:1px solid #cbd5e1;border-radius:4px;background:#f8fafc;"></iframe></div></div>
-<div id="code-modal" class="code-modal-backdrop no-print" style="display:none;"><div class="code-modal-card"><div class="code-modal-head"><strong>Copiar Código Atualizado</strong><button type="button" class="btn btn-outline" onclick="closeCodeModal()">Fechar</button></div><div style="display:flex;flex-wrap:wrap;gap:6px;"><button type="button" id="copy-code-action-btn" class="btn btn-blue" onclick="copyCurrentSourceCode()">Copiar HTML Completo</button></div><textarea id="code-modal-textarea" class="code-modal-textarea" readonly></textarea></div></div>
-<div id="msg-envio-relatorio" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:9999;display:none"></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
-<script src="../firebase-config.js"></script>
-<script src="script.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Acetech Embalagens — Casa de Tintas e Operação de Impressão</title>
+    <meta
+      name="description"
+      content="Portal corporativo de acesso aos sistemas da Casa de Tintas, Operação de Impressão e Controle de Estoque da Acetech Embalagens."
+    />
+    <meta property="og:title" content="Acetech Embalagens — Casa de Tintas e Operação de Impressão" />
+    <meta
+      property="og:description"
+      content="Portal corporativo de acesso aos sistemas da Casa de Tintas, Operação de Impressão e Controle de Estoque da Acetech Embalagens."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="https://media.licdn.com/dms/image/v2/D4D03AQHMgYbFm6BM1w/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1704388713579?e=2147483647&v=beta&t=bWHVHgSWVFxSYgIdqttU0X9SE0RwOekJWbq7G-BCLNE"
+    />
+    <link
+      rel="shortcut icon"
+      href="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
+    />
+    <link
+      rel="apple-touch-icon"
+      href="https://media.licdn.com/dms/image/v2/D4D03AQHMgYbFm6BM1w/profile-displayphoto-shrink_200_200/profile-displayphoto-shrink_200_200/0/1704388713579?e=2147483647&v=beta&t=bWHVHgSWVFxSYgIdqttU0X9SE0RwOekJWbq7G-BCLNE"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-inner">
+        <a href="#top" class="brand-slot" aria-label="Acetech Embalagens">
+          <img
+            id="header-logo"
+            class="brand-logo-img"
+            src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
+            alt="Logo Acetech Embalagens"
+            referrerpolicy="no-referrer"
+          />
+          <span id="header-logo-fallback" class="brand-logo-fallback">
+            ACETECH <span>Embalagens</span>
+          </span>
+        </a>
+
+        <div class="header-center-title">CASA DE TINTAS E OPERAÇÃO DE IMPRESSÃO</div>
+
+        <div class="header-actions" id="header-actions">
+          <button type="button" class="btn-header-login" id="btn-header-login">LOGIN</button>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Painel de Entrada (Protegido por Senha) -->
+      <section class="entry-section" id="entry-section" aria-label="Acesso ao Portal">
+        <canvas id="interactive-bg" aria-hidden="true"></canvas>
+
+        <div class="entry-card">
+          <div class="entry-logo-wrap">
+            <img
+              id="entry-logo"
+              class="entry-logo-img"
+              src="https://tse4.mm.bing.net/th/id/OIP.MotzHD5CnOStTH8RnqntagAAAA?r=0&rs=1&pid=ImgDetMain&o=7&rm=3"
+              alt="Logo oficial Acetech Embalagens"
+              referrerpolicy="no-referrer"
+            />
+            <span id="entry-logo-fallback" class="entry-logo-fallback">ACETECH EMBALAGENS</span>
+          </div>
+
+          <h1 class="entry-heading">Acesso ao Portal</h1>
+          <p class="entry-subheading">Identifique-se para acessar os menus operacionais</p>
+
+          <form class="auth-form" id="general-login-form" novalidate>
+            <div class="field-group">
+              <label class="field-label" for="general-user">Usuário</label>
+              <div class="input-wrap">
+                <input
+                  id="general-user"
+                  name="username"
+                  type="text"
+                  class="field-input no-toggle"
+                  placeholder="Digite seu usuário"
+                  autocomplete="username"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label" for="general-pass">Senha</label>
+              <div class="input-wrap">
+                <input
+                  id="general-pass"
+                  name="password"
+                  type="password"
+                  class="field-input"
+                  placeholder="Digite sua senha"
+                  autocomplete="current-password"
+                  required
+                />
+                <button
+                  type="button"
+                  class="toggle-password-btn"
+                  data-toggle-target="general-pass"
+                  aria-label="Mostrar ou ocultar senha"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                    <circle cx="12" cy="12" r="3" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div class="form-error" id="general-login-error" role="alert" aria-live="polite">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+              <span id="general-login-error-text"></span>
+            </div>
+
+            <button type="submit" class="btn-primary-submit">Entrar</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Menu Principal (Visível após Login Geral) -->
+      <section class="portal-section" id="portal-section" hidden aria-label="Menu Principal">
+        <div class="portal-intro">
+          <p class="portal-kicker">Casa de Tintas e Operação de Impressão</p>
+          <h1 class="portal-headline">Selecione onde você deseja acessar</h1>
+        </div>
+
+        <!-- MENU PRINCIPAL 1 - CASA DE TINTAS -->
+        <div class="menu-group">
+          <div class="menu-group-header">
+            <h2 class="menu-group-title">Casa de Tintas</h2>
+            <span class="menu-group-meta">04 módulos</span>
+          </div>
+
+          <ul class="menu-list">
+            <li class="menu-item">
+              <a class="menu-link" href="./rat/index.html">
+                <div class="menu-link-main">
+                  <span class="menu-index">01</span>
+                  <div class="menu-text-wrap">
+                    <span class="menu-title">RAT</span>
+                    <span class="menu-sep" aria-hidden="true">|</span>
+                    <span class="menu-subtitle">Registro de Acompanhamento Técnico</span>
+                  </div>
+                </div>
+                <div class="menu-trailing">
+                  <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </div>
+              </a>
+            </li>
+
+            <li class="menu-item">
+              <a class="menu-link" href="./controle-processo/index.html">
+                <div class="menu-link-main">
+                  <span class="menu-index">02</span>
+                  <div class="menu-text-wrap">
+                    <span class="menu-title">CONTROLE DE PROCESSO E INSPEÇÃO</span>
+                    <span class="menu-sep" aria-hidden="true">|</span>
+                    <span class="menu-subtitle">CONTROLE DE ACOMPANHAMENTO CASA DE TINTA E OPERACIONAL</span>
+                  </div>
+                </div>
+                <div class="menu-trailing">
+                  <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </div>
+              </a>
+            </li>
+
+            <li class="menu-item">
+              <a
+                class="menu-link"
+                id="performance-link"
+                href="./performance/index.html"
+                data-restricted="true"
+                data-restricted-title="Relatório Performance"
+                data-restricted-desc="Digite o usuário e a senha da liderança para acessar os indicadores de performance da Casa de Tintas."
+              >
+                <div class="menu-link-main">
+                  <span class="menu-index">03</span>
+                  <div class="menu-text-wrap">
+                    <span class="menu-title">RELATÓRIO PERFORMANCE CASA DE TINTAS</span>
+                    <span class="menu-sep" aria-hidden="true">|</span>
+                    <span class="menu-subtitle">Indicadores e Performance</span>
+                  </div>
+                </div>
+                <div class="menu-trailing">
+                  <span class="lock-indicator js-leadership-lock">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span class="lock-label-text">Restrito</span>
+                  </span>
+                  <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </div>
+              </a>
+            </li>
+
+            <li class="menu-item">
+              <a class="menu-link" href="./lotes/index.html">
+                <div class="menu-link-main">
+                  <span class="menu-index">04</span>
+                  <div class="menu-text-wrap">
+                    <span class="menu-title">LOTES DE TINTAS</span>
+                    <span class="menu-sep" aria-hidden="true">|</span>
+                    <span class="menu-subtitle">Consulta e Controle de Lotes</span>
+                  </div>
+                </div>
+                <div class="menu-trailing">
+                  <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </div>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <!-- MENU PRINCIPAL 2 - CONTROLE DE ESTOQUE -->
+        <div class="menu-group">
+          <div class="menu-group-header">
+            <h2 class="menu-group-title">CONTROLE DE ESTOQUE</h2>
+            <span class="menu-group-meta">02 módulos</span>
+          </div>
+
+          <ul class="menu-list">
+            <li class="menu-item">
+              <a
+                class="menu-link"
+                href="./estoque-tintas/index.html"
+                data-restricted="true"
+                data-restricted-title="Estoque de Tintas"
+                data-restricted-desc="Digite o usuário e a senha da liderança para acessar o Controle de Estoque de Tintas."
+              >
+                <div class="menu-link-main">
+                  <span class="menu-index">01</span>
+                  <div class="menu-text-wrap">
+                    <span class="menu-title">ESTOQUE DE TINTAS</span>
+                  </div>
+                </div>
+                <div class="menu-trailing">
+                  <span class="lock-indicator js-leadership-lock">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span class="lock-label-text">Restrito</span>
+                  </span>
+                  <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </div>
+              </a>
+            </li>
+
+            <li class="menu-item">
+              <a
+                class="menu-link"
+                href="./estoque-entrada/index.html"
+                data-restricted="true"
+                data-restricted-title="Entrada de Mercadoria"
+                data-restricted-desc="Digite o usuário e a senha da liderança para acessar o módulo de Entrada de Mercadoria."
+              >
+                <div class="menu-link-main">
+                  <span class="menu-index">02</span>
+                  <div class="menu-text-wrap">
+                    <span class="menu-title">ENTRADA DE MERCADORIA</span>
+                  </div>
+                </div>
+                <div class="menu-trailing">
+                  <span class="lock-indicator js-leadership-lock">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                    </svg>
+                    <span class="lock-label-text">Restrito</span>
+                  </span>
+                  <svg class="arrow-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14" />
+                    <path d="m12 5 7 7-7 7" />
+                  </svg>
+                </div>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-inner">
+        <p class="footer-text">Acetech Embalagens - Casa de Tintas e Operação de Impressão</p>
+      </div>
+    </footer>
+
+    <!-- Modal de Login da Liderança (Performance e Controle de Estoque) -->
+    <div
+      class="modal-backdrop"
+      id="performance-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="performance-modal-title"
+    >
+      <div class="modal-dialog">
+        <div class="modal-header">
+          <div class="modal-title-group">
+            <span class="modal-kicker">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+              </svg>
+              Acesso Restrito
+            </span>
+            <h2 class="modal-title" id="performance-modal-title">Relatório Performance</h2>
+          </div>
+          <button
+            type="button"
+            class="modal-close-btn"
+            id="modal-close-btn"
+            aria-label="Fechar janela de autenticação"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+
+        <p class="modal-desc" id="performance-modal-desc">
+          Digite o usuário e a senha da liderança para acessar este módulo restrito.
+        </p>
+
+        <form class="auth-form" id="performance-login-form" novalidate>
+          <div class="field-group">
+            <label class="field-label" for="perf-user">Usuário</label>
+            <div class="input-wrap">
+              <input
+                id="perf-user"
+                name="perf-username"
+                type="text"
+                class="field-input no-toggle"
+                placeholder="Usuário da liderança"
+                autocomplete="off"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="perf-pass">Senha</label>
+            <div class="input-wrap">
+              <input
+                id="perf-pass"
+                name="perf-password"
+                type="password"
+                class="field-input"
+                placeholder="Senha da liderança"
+                autocomplete="off"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-password-btn"
+                data-toggle-target="perf-pass"
+                aria-label="Mostrar ou ocultar senha"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="form-error" id="performance-login-error" role="alert" aria-live="polite">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <line x1="12" y1="8" x2="12" y2="12" />
+              <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span id="performance-login-error-text"></span>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-secondary" id="modal-cancel-btn">Cancelar</button>
+            <button type="submit" class="btn-modal-submit">Acessar</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- FIREBASE - CONEXÃO DO PORTAL PRINCIPAL -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="firebase-config.js"></script>
+    <script>
+      // Teste de conexão - aparece no F12 > Console
+      if (typeof db !== 'undefined') {
+        db.collection('lotes').limit(1).get()
+          .then(() => console.log('✅ PORTAL CONECTADO NO FIREBASE - acetech-modelo'))
+          .catch((e) => console.log('❌ Erro Firebase:', e.message));
+      } else {
+        console.log('❌ firebase-config.js não carregou - verifique se está na pasta principal');
+      }
+    </script>
+    <script src="script.js"></script>
+  </body>
 </html>
