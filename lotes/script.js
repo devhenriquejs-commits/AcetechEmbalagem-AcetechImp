@@ -2,54 +2,7 @@
 window.AcetechAuth.requireAuth({ roles: ['admin', 'lideranca', 'colorista', 'operador'], loginUrl: '../index.html' });
     (function () {
       'use strict';
-      const GRUPOS_CONFIG = [
-        { nome: 'COR LM', itens: [
-          { cor: 'AM-BZ', numeroLote: '200941-05' },
-          { cor: 'AZ-FT', numeroLote: '201267-04' },
-          { cor: 'LACA', numeroLote: '201267-10' },
-          { cor: 'RUBI', numeroLote: '201267-11' },
-          { cor: 'PRATA', numeroLote: '200941-02' },
-          { cor: 'ROSA', numeroLote: '199399-01' },
-          { cor: 'VERDE', numeroLote: '200649-06' },
-          { cor: 'VIOLET', numeroLote: '201267-08' },
-          { cor: 'PRETO', numeroLote: '200457-04' },
-          { cor: 'BRANCO', numeroLote: '201267-01' },
-          { cor: 'Base de corte', numeroLote: '201267-12' },
-          { cor: 'BRANCO INX', numeroLote: '3464007' }
-        ]},
-        { nome: 'COR GL', itens: [
-          { cor: 'AM-BZ', numeroLote: '197502-02' },
-          { cor: 'AZ-FT', numeroLote: '197502-01' },
-          { cor: 'LACA', numeroLote: '199136-06' },
-          { cor: 'RUBI', numeroLote: '195185-06' },
-          { cor: 'BRANCO', numeroLote: '197272-0' },
-          { cor: 'Base', numeroLote: '198851-07' },
-          { cor: 'PRETO CH', numeroLote: '197718-03' }
-        ]},
-        { nome: 'CROMIAS LM', itens: [
-          { cor: 'AM', numeroLote: '201267-06' },
-          { cor: 'CYAN', numeroLote: '199523-04' },
-          { cor: 'MAG', numeroLote: '200649-09' },
-          { cor: 'PRETO', numeroLote: '201267-07' }
-        ]},
-        { nome: 'CROMIAS GL', itens: [
-          { cor: 'AM', numeroLote: '198251-02' },
-          { cor: 'CYAN', numeroLote: '198251-08' },
-          { cor: 'MAG', numeroLote: '192650-28' },
-          { cor: 'PRETO', numeroLote: '192650-29' }
-        ]},
-        { nome: 'WIKOFF', itens: [
-          { cor: 'AM CROMIA', numeroLote: '75914-26' },
-          { cor: 'MG', numeroLote: '75792-26' },
-          { cor: 'CYAN', numeroLote: '76259-26' },
-          { cor: 'PT', numeroLote: '74200-26' },
-          { cor: 'LACA', numeroLote: '75008-26' },
-          { cor: 'VIO', numeroLote: '75562-26' },
-          { cor: 'AM RT', numeroLote: '75793-26' },
-          { cor: 'Branco', numeroLote: '75941-26' },
-          { cor: 'Verniz', numeroLote: '75791-26' }
-        ]}
-      ];
+      const GRUPOS_CONFIG = window.AcetechTintas.grupos;
       let allLotes = [];
       let searchTerm = '';
       let isLoading = true;
