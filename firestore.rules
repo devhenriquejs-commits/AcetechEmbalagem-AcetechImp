@@ -1,0 +1,84 @@
+rules_version = '2';
+
+// Acetech Embalagens - regras do Firestore.
+// Principio: negar tudo por padrao e liberar por perfil.
+// Perfis validos em usuarios/{uid}.perfil:
+//   admin, lideranca, colorista, operador, estoque
+// O documento do usuario precisa ter ativo == true.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function profile() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+
+    function activeUser() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && profile().ativo == true;
+    }
+
+    function hasRole(roles) {
+      return activeUser() && profile().perfil in roles;
+    }
+
+    function isAdmin() {
+      return hasRole(['admin']);
+    }
+
+    function isLeader() {
+      return hasRole(['admin', 'lideranca']);
+    }
+
+    function isOperation() {
+      return hasRole(['admin', 'lideranca', 'colorista', 'operador']);
+    }
+
+    // Perfis de acesso: cada pessoa le o proprio; so admin gerencia.
+    match /usuarios/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, update, delete: if isAdmin();
+    }
+
+    // Ficha do Controle de Processo (colorista + operador).
+    match /fichas_controle/{docId} {
+      allow read: if activeUser();
+      allow create, update: if isOperation();
+      allow delete: if isLeader();
+    }
+
+    // RAT - registro oficial gerado a partir da ficha.
+    match /rats/{docId} {
+      allow read: if activeUser();
+      allow create, update: if isOperation();
+      allow delete: if isLeader();
+    }
+
+    // Lotes de tintas: todos os ativos leem; alteracao so de quem
+    // trabalha com tinta ou lidera. Operador nao altera lote.
+    match /lotes/{docId} {
+      allow read: if activeUser();
+      allow create, update, delete: if hasRole(['admin', 'lideranca', 'colorista']);
+    }
+
+    // Estoque e pedido de tintas: somente lideranca, admin e estoque.
+    match /tintas_estoque/{docId} {
+      allow read, create, update, delete: if hasRole(['admin', 'lideranca', 'estoque']);
+    }
+
+    // PDFs gerados na Performance: somente lideranca e admin.
+    match /pdfs/{docId} {
+      allow read, create, update, delete: if isLeader();
+    }
+
+    // Qualquer outra colecao fica fechada.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

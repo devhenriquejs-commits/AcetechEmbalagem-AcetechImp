@@ -31,13 +31,15 @@ table{width:100%;border-collapse:collapse}th{font-size:11px;text-align:left;colo
 </div>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="../firebase-config.js"></script>
+<script src="../auth.js"></script>
+<script>window.AcetechAuth.requireAuth({ roles: ['admin', 'lideranca', 'estoque'], loginUrl: '../index.html' });</script>
 <script>
-const SENHA='CTadm2026';
 let db=null, editando=false, dados=[], rascunho={}, apagados=new Set();
 function init(){ try{ if(window.firebaseConfig && !firebase.apps.length) firebase.initializeApp(window.firebaseConfig); db=firebase.firestore(); db.collection('tintas_estoque').onSnapshot(snap=>{ dados=[]; snap.forEach(d=>dados.push({id:d.id,...d.data()})); render(); }); }catch(e){ console.log(e); } }
 document.getElementById('nForn').addEventListener('change',e=>{ document.getElementById('nNovaCat').style.display=e.target.value==='__NOVA__'?'block':'none'; });
-function pedirSenhaEditar(){ if(editando){ cancelar(); return; } const s=prompt('Digite a senha para editar o pedido:'); if(s===null) return; if(s!==SENHA){ alert('Senha incorreta!'); return; } toggleEdit(); }
+async function pedirSenhaEditar(){ if(editando){ cancelar(); return; } const state = await window.AcetechAuth.ready; const perfil = state.profile && state.profile.perfil; if(!['admin','lideranca','estoque'].includes(perfil)){ alert('Seu perfil não pode editar. Procure a liderança.'); return; } toggleEdit(); }
 function render(){
   dados.sort((a,b)=> a.fornecedor.localeCompare(b.fornecedor) || a.nome.localeCompare(b.nome));
   let estUn=0, estKg=0, pedUn=0, pedKg=0;
