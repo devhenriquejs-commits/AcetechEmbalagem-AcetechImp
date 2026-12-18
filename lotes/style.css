@@ -82,7 +82,7 @@
     /* AREA DE IMPRESSAO - SO APARECE NA IMPRESSAO */
     #print-lotes-area { display: none; }
     @media (max-width: 1120px) { .groups-grid { grid-template-columns: 1fr; } .header-inner { grid-template-columns: 1fr auto; row-gap: 10px; } .header-center { grid-column: 1 / -1; order: 3; text-align: left; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.14); font-size: 12px; } }
-    @media (max-width: 640px) { .main-container { padding: 22px 14px 44px; } .header-inner { padding: 12px 14px; } .brand-name { font-size: 15px; } .add-form { grid-template-columns: 1fr; padding: 14px 16px; } .group-card-header { padding: 16px; } .toast-container { left: 14px; right: 14px; bottom: 14px; } .toast { max-width: none; } .search-toolbar { max-width: none; flex-wrap: wrap; } .btn-print-lotes { width: 100%; justify-content: center; } }
+    @media (max-width: 640px) { .main-container { padding: 22px 14px 44px; } .header-inner { padding: 12px 14px; grid-template-columns: 1fr; gap: 10px; } .brand-zone { flex-wrap: wrap; } .brand-name { font-size: 15px; white-space: normal; } .header-actions { justify-self: stretch; order: 2; } .btn-back-portal { width: 100%; min-height: 44px; justify-content: center; box-sizing: border-box; } .header-center { order: 3; white-space: normal; } .add-form { grid-template-columns: 1fr; padding: 14px 16px; } .group-card-header { padding: 16px; } .toast-container { left: 14px; right: 14px; bottom: 14px; } .toast { max-width: none; } .search-toolbar { max-width: none; flex-wrap: wrap; } .btn-print-lotes { width: 100%; justify-content: center; } }
     @media print {
       @page { size: A4 landscape; margin: 8mm; }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
