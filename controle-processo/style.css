@@ -86,7 +86,7 @@ tr.active-row{background:#eff6ff}
 .hora-data-input{width:100%;min-height:16px;font-size:8px;text-align:center;background:#fff;color:#374151;border:none;padding:1px}
 .aprovacao-role-cell{background:#f8fafc;color:#374151;font-weight:700;text-align:center;font-size:8.5px}
 .aprovacao-sign-cell{height:24px;background:#fff}
-.aprovacao-sign-input{width:100%;min-height:22px;font-size:8.5px;font-weight:600;text-align:center;background:transparent;color:#374151;border:none;padding:1px}
+.aprovacao-sign-input{width:100%;min-height:22px;font-size:7.5px;font-weight:600;text-align:center;background:transparent;color:#374151;border:none;padding:1px}
 .inline-check-btn{background:transparent;border:none;padding:0 2px;font-weight:700;color:inherit;cursor:pointer;font-size:inherit}
 .bob-btn-group{display:grid;grid-template-columns:1fr 1fr;gap:2px}
 .bob-btn{border:1px solid #cbd5e1;background:#f8fafc;color:#475569;font-size:7.5px;font-weight:700;padding:2px 1px;border-radius:2px;cursor:pointer}
