@@ -5,7 +5,7 @@ let activeStation = 1;
 let selectedCategory = 'TODAS';
 let impressaoTipo = '';
 let recursoUtilizado = '';
-const bobHoras = {}; const bobDatas = {};
+const bobHoras = {}; const bobDatas = {}; const bobAssinaturas = {};
 const inspectionValues = {};
 const processExtras = { tamborCentral:'', entreCores:'', finalTemp:'', calandra:'', camisa:'', veloc:'' };
 let firestoreLots = {};
@@ -188,6 +188,9 @@ function formatHoraMasked(prev,raw){ const d=raw.replace(/\D/g,'').slice(0,4); i
 function formatDataMasked(prev,raw){ const d=raw.replace(/\D/g,'').slice(0,8); if(!d) return ''; const del=raw.length<prev.length; if(d.length<=2) return del?d:(d.length===2?d+'/':d); if(d.length<=4) return del?d.slice(0,2)+'/'+d.slice(2,4):(d.length===4?d.slice(0,2)+'/'+d.slice(2,4)+'/':d.slice(0,2)+'/'+d.slice(2,4)); return d.slice(0,2)+'/'+d.slice(2,4)+'/'+d.slice(4,8); }
 function handleBobHoraInput(k,el){ const f=formatHoraMasked(bobHoras[k]||'',el.value); bobHoras[k]=f; if(el.value!==f) el.value=f; saveState(); }
 function handleBobDataInput(k,el){ const f=formatDataMasked(bobDatas[k]||'',el.value); bobDatas[k]=f; if(el.value!==f) el.value=f; saveState(); }
+function handleBobAssinaturaInput(k,el){ bobAssinaturas[k]=el.value; saveState(); }
+// Sugere o nome do operador logado nas assinaturas ainda vazias, sem travar a edicao.
+document.addEventListener('acetech-auth-changed',function(e){ const perfil=e.detail&&e.detail.profile; if(!perfil||perfil.perfil!=='operador'||!perfil.nome) return; let mudou=false; BOB_COLUMNS.forEach(c=>{ if(!bobAssinaturas[c.key]){ bobAssinaturas[c.key]=perfil.nome; mudou=true; } }); if(mudou){ renderVersoRows(); saveState(); } });
 function renderVersoRows(){
   const tempRows={0:{label:'TAMBOR CENTRAL',field:'tamborCentral',id:'v-tambor-central'},2:{label:'ENTRE CORES',field:'entreCores',id:'v-entre-cores'},4:{label:'FINAL',field:'finalTemp',id:'v-final'},6:{label:'CALANDRA',field:'calandra',id:'v-calandra'}};
   let procHtml=stations.map((s,idx)=>{
@@ -207,7 +210,7 @@ function renderVersoRows(){
     html+='</tr>';
   });
   document.getElementById('verso-inspection-rows').innerHTML=html;
-  const aprovEl=document.getElementById('verso-aprovacao-rows'); if(aprovEl){ aprovEl.innerHTML='<tr><td class="aprovacao-role-cell" style="width:32%;text-align:right;">APROVAÇÃO:</td>'+BOB_COLUMNS.map(c=>'<td class="aprovacao-role-cell">'+c.footerLabel+'</td>').join('')+'</tr><tr class="aprovacao-sign-row"><td style="font-weight:700;text-align:center;font-size:8.5px;">ASSINATURA RESPONSÁVEL PELA LIBERAÇÃO BOBINAS</td>'+BOB_COLUMNS.map(()=>'<td class="aprovacao-sign-cell"></td>').join('')+'</tr>'; }
+  const aprovEl=document.getElementById('verso-aprovacao-rows'); if(aprovEl){ aprovEl.innerHTML='<tr><td class="aprovacao-role-cell" style="width:32%;text-align:right;">APROVAÇÃO:</td>'+BOB_COLUMNS.map(c=>'<td class="aprovacao-role-cell">'+c.footerLabel+'</td>').join('')+'</tr><tr class="aprovacao-sign-row"><td style="font-weight:700;text-align:center;font-size:8.5px;">ASSINATURA RESPONSÁVEL PELA LIBERAÇÃO BOBINAS</td>'+BOB_COLUMNS.map(c=>'<td class="aprovacao-sign-cell"><input class="aprovacao-sign-input" placeholder="Nome do operador" aria-label="Assinatura responsavel pela liberacao '+c.title+'" value="'+escAttr(bobAssinaturas[c.key]||'')+'" oninput="handleBobAssinaturaInput(\''+c.key+'\',this)" /></td>').join('')+'</tr>'; }
 }
 function buildDryingOptions(sel){ return '<option value="">Sel.</option>'+DRYING_OPTIONS.map(o=>'<option value="'+o+'"'+(o===sel?' selected':'')+'>'+o+'</option>').join(''); }
 function renderAll(){
@@ -237,7 +240,7 @@ function saveState(){
       colorista:g('colorista'), obs:g('obs'),
       impressaoTipo:impressaoTipo, recursoUtilizado:recursoUtilizado,
       processExtras:processExtras, stations:stations,
-      bobHoras:bobHoras, bobDatas:bobDatas, inspectionValues:inspectionValues
+      bobHoras:bobHoras, bobDatas:bobDatas, bobAssinaturas:bobAssinaturas, inspectionValues:inspectionValues
     }));
   }catch(_){}
 }
@@ -257,6 +260,7 @@ function loadState(){
     if(Array.isArray(saved.stations)){ saved.stations.forEach((st,idx)=>{ if(stations[idx]&&st&&typeof st==='object') Object.assign(stations[idx],createEmptyStation(idx+1),st,{n:idx+1}); }); }
     if(saved.bobHoras&&typeof saved.bobHoras==='object') Object.assign(bobHoras,saved.bobHoras);
     if(saved.bobDatas&&typeof saved.bobDatas==='object') Object.assign(bobDatas,saved.bobDatas);
+    if(saved.bobAssinaturas&&typeof saved.bobAssinaturas==='object') Object.assign(bobAssinaturas,saved.bobAssinaturas);
     if(saved.inspectionValues&&typeof saved.inspectionValues==='object') Object.assign(inspectionValues,saved.inspectionValues);
   }catch(_){}
 }
@@ -271,7 +275,7 @@ function coletarFicha(){
     impressaoTipo:impressaoTipo, recursoUtilizado:recursoUtilizado,
     processExtras:{...processExtras},
     stations:stations.map(s=>({...s, inks:s.inks.map(i=>({...i}))})),
-    bobHoras:{...bobHoras}, bobDatas:{...bobDatas}, inspectionValues:{...inspectionValues},
+    bobHoras:{...bobHoras}, bobDatas:{...bobDatas}, bobAssinaturas:{...bobAssinaturas}, inspectionValues:{...inspectionValues},
     atualizadoEm:new Date().toISOString(), dataHora:new Date().toISOString(), status:'salvo'
   };
 }
@@ -291,7 +295,7 @@ function novaFicha(){
   stations.forEach((_,i)=>{ stations[i]=createEmptyStation(i+1); });
   ['cliente','produto','op','acerto-min','acerto-cores','ajuste-min','ajuste-cores','colorista','obs','v-operador'].forEach(id=>{ const el=document.getElementById(id); if(el) el.value=''; });
   Object.keys(processExtras).forEach(k=>{ processExtras[k]=''; }); impressaoTipo=''; recursoUtilizado='';
-  Object.keys(bobHoras).forEach(k=>delete bobHoras[k]); Object.keys(bobDatas).forEach(k=>delete bobDatas[k]); Object.keys(inspectionValues).forEach(k=>delete inspectionValues[k]);
+  Object.keys(bobHoras).forEach(k=>delete bobHoras[k]); Object.keys(bobDatas).forEach(k=>delete bobDatas[k]); Object.keys(bobAssinaturas).forEach(k=>delete bobAssinaturas[k]); Object.keys(inspectionValues).forEach(k=>delete inspectionValues[k]);
   zerarCronometro('acerto'); zerarCronometro('ajuste');
   renderAll();
 }
@@ -304,6 +308,7 @@ function carregarFicha(id,dados){
   if(Array.isArray(dados.stations)) dados.stations.forEach((st,idx)=>{ if(stations[idx]) Object.assign(stations[idx],createEmptyStation(idx+1),st,{n:idx+1}); });
   Object.keys(bobHoras).forEach(k=>delete bobHoras[k]); if(dados.bobHoras) Object.assign(bobHoras,dados.bobHoras);
   Object.keys(bobDatas).forEach(k=>delete bobDatas[k]); if(dados.bobDatas) Object.assign(bobDatas,dados.bobDatas);
+  Object.keys(bobAssinaturas).forEach(k=>delete bobAssinaturas[k]); if(dados.bobAssinaturas) Object.assign(bobAssinaturas,dados.bobAssinaturas);
   Object.keys(inspectionValues).forEach(k=>delete inspectionValues[k]); if(dados.inspectionValues) Object.assign(inspectionValues,dados.inspectionValues);
   renderAll(); window.scrollTo({top:0,behavior:'smooth'});
 }
