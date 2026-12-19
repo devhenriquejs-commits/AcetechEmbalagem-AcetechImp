@@ -1,0 +1,7 @@
+# Arquivos locais e temporários
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*

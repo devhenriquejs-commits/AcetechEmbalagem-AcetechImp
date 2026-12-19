@@ -1,3 +1,4 @@
+window.AcetechAuth.requireAuth({ roles: ['admin', 'lideranca', 'colorista', 'operador'], loginUrl: '../index.html' });
 // ============================================================
 // RAT FR-094 - ACETECH - VERSÃO FINAL LIMPA
 // - Sem VER PDF
