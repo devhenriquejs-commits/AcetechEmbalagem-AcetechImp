@@ -227,7 +227,7 @@ main {
   display: none;
 }
 
-#interactive-bg {
+.interactive-bg-canvas {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -423,11 +423,35 @@ main {
 }
 
 .portal-section {
+  position: relative;
   width: 100%;
   max-width: 1080px;
   margin: 0 auto;
   padding: 64px 32px 96px;
   animation: panelEnter 320ms var(--ease-out-expo);
+}
+
+.portal-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #ffffff 0%, #f5f8fc 55%, #eef3f9 100%);
+  z-index: 0;
+}
+
+#interactive-bg-menu {
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+}
+
+.portal-section > :not(canvas) {
+  position: relative;
+  z-index: 1;
 }
 
 .portal-section[hidden] {
@@ -514,11 +538,43 @@ main {
   text-decoration: none;
   color: var(--ink-primary);
   background-color: transparent;
-  transition: background-color 180ms var(--ease-out-expo);
+  border: 1px solid transparent;
+  transition:
+    background-color 180ms var(--ease-out-expo),
+    border-color 180ms var(--ease-out-expo),
+    box-shadow 180ms var(--ease-out-expo),
+    transform 180ms var(--ease-out-expo);
 }
 
-.menu-link:hover {
-  background-color: var(--bg-subtle);
+.menu-link:hover,
+.menu-link:focus,
+.menu-link:focus-visible {
+  background-color: rgba(255, 255, 255, 0.88);
+  border-color: rgba(0, 102, 204, 0.35);
+  box-shadow:
+    0 14px 34px -14px rgba(0, 75, 147, 0.28),
+    0 3px 10px -4px rgba(15, 23, 42, 0.12);
+  transform: translateY(-2px) scale(1.01);
+}
+
+.menu-link:active {
+  background-color: rgba(255, 255, 255, 0.94);
+  border-color: rgba(0, 102, 204, 0.45);
+  box-shadow:
+    0 8px 22px -12px rgba(0, 75, 147, 0.3),
+    0 2px 8px -4px rgba(15, 23, 42, 0.12);
+  transform: translateY(-1px) scale(1.005);
+}
+
+.menu-link:hover .menu-title,
+.menu-link:focus .menu-title,
+.menu-link:focus-visible .menu-title,
+.menu-link:active .menu-title {
+  color: var(--acetech-blue);
+}
+
+.menu-link .menu-title {
+  transition: color 180ms var(--ease-out-expo);
 }
 
 .menu-link-main {
