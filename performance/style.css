@@ -92,3 +92,18 @@ body.dark .total-demorado-bar{background:#431407;border-color:#9a3412} .total-de
   .print-header img{height:52px;background:#fff;padding:4px;border:1px solid #000;filter:grayscale(1)!important}
   @page{size:A4;margin:10mm}
 }
+
+
+/* Backup semanal/mensal e performance por mes */
+.bm-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
+.bm-controls label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}
+.bm-controls select{width:100%;padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface);color:var(--text)}
+.bm-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.bm-path{font-family:monospace;font-size:12px;word-break:break-all;background:var(--bg);border:1px dashed var(--border);border-radius:8px;padding:10px;margin-top:10px}
+.bm-note{font-size:12px;color:var(--muted);line-height:1.5}
+.bm-month-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.bm-month{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--surface)}
+.bm-month strong{text-transform:capitalize}
+.bm-month .big{font-size:24px;font-weight:800;margin:6px 0}
+.bm-chart{overflow-x:auto}
+@media(max-width:640px){.bm-actions .btn{flex:1;justify-content:center}}
