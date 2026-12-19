@@ -37,7 +37,7 @@
   var modalCloseBtn = document.getElementById('modal-close-btn');
   var modalCancelBtn = document.getElementById('modal-cancel-btn');
   var currentProfile = null;
-  var resizeInteractiveBg = null;
+  var resizeInteractiveBgHandlers = [];
 
   function showError(box, textEl, message) {
     textEl.textContent = message;
@@ -76,9 +76,9 @@
     var leader = window.AcetechAuth && window.AcetechAuth.isLeaderProfile(currentProfile);
     entrySection.hidden = loggedIn;
     portalSection.hidden = !loggedIn;
-    if (!loggedIn && typeof resizeInteractiveBg === 'function') {
-      requestAnimationFrame(resizeInteractiveBg);
-    }
+    requestAnimationFrame(function () {
+      resizeInteractiveBgHandlers.forEach(function (handler) { handler(); });
+    });
     lockIndicators.forEach(function (indicator) {
       indicator.style.display = leader ? 'none' : 'inline-flex';
     });
@@ -190,8 +190,8 @@
     });
   }
 
-  function initInteractiveBackground() {
-    var canvas = document.getElementById('interactive-bg');
+  function initInteractiveBackground(canvasId, section) {
+    var canvas = document.getElementById(canvasId);
     if (!canvas) return;
     var ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -221,7 +221,7 @@
     }
 
     function resize() {
-      var rect = entrySection.getBoundingClientRect();
+      var rect = canvas.getBoundingClientRect();
       width = rect.width || window.innerWidth;
       height = rect.height || window.innerHeight;
       canvas.width = width * dpr;
@@ -230,7 +230,14 @@
       createNodes();
     }
 
+    var running = false;
+
     function drawFrame() {
+      if (section.hidden) {
+        running = false;
+        return;
+      }
+      running = true;
       ctx.clearRect(0, 0, width, height);
 
       if (pointer.active) {
@@ -317,34 +324,50 @@
 
       if (!prefersReducedMotion) {
         window.requestAnimationFrame(drawFrame);
+      } else {
+        running = false;
       }
     }
 
-    entrySection.addEventListener('mousemove', function (e) {
-      var rect = entrySection.getBoundingClientRect();
+    section.addEventListener('mousemove', function (e) {
+      var rect = canvas.getBoundingClientRect();
       pointer.x = e.clientX - rect.left;
       pointer.y = e.clientY - rect.top;
       pointer.active = true;
     });
 
-    entrySection.addEventListener('mouseleave', function () {
+    section.addEventListener('mouseleave', function () {
       pointer.active = false;
     });
 
-    resizeInteractiveBg = function () {
-      if (!entrySection.hidden) {
+    section.addEventListener('touchmove', function (e) {
+      if (!e.touches || !e.touches[0]) return;
+      var rect = canvas.getBoundingClientRect();
+      pointer.x = e.touches[0].clientX - rect.left;
+      pointer.y = e.touches[0].clientY - rect.top;
+      pointer.active = true;
+    }, { passive: true });
+
+    section.addEventListener('touchend', function () {
+      pointer.active = false;
+    });
+
+    var resizeHandler = function () {
+      if (!section.hidden) {
         resize();
-        if (prefersReducedMotion) drawFrame();
+        if (prefersReducedMotion || !running) drawFrame();
       }
     };
 
-    window.addEventListener('resize', resizeInteractiveBg);
+    resizeInteractiveBgHandlers.push(resizeHandler);
+    window.addEventListener('resize', resizeHandler);
 
     resize();
     drawFrame();
   }
 
-  initInteractiveBackground();
+  initInteractiveBackground('interactive-bg', entrySection);
+  initInteractiveBackground('interactive-bg-menu', portalSection);
   renderAppState();
   showAccessMessageFromUrl();
 })();
