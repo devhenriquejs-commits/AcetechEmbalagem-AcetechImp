@@ -58,7 +58,7 @@
 <div class="timing-box"><div class="grid-2"><div class="timing-card"><div class="section-subtitle">Tempo de Acerto</div><div class="timing-row-split"><input id="acerto-min" placeholder="Tempo (min)" /><input id="acerto-cores" placeholder="Cores / Observação do acerto" /></div><div class="cronometro-row no-print"><span id="crono-acerto-display" class="cronometro-display">00:00</span><button type="button" id="crono-acerto-iniciar" class="btn btn-green btn-crono" onclick="iniciarCronometro('acerto')">▶ INICIAR</button><button type="button" id="crono-acerto-parar" class="btn btn-crono btn-crono-parar" onclick="pararCronometro('acerto')">⏸ PARAR</button><button type="button" class="btn btn-outline btn-crono" onclick="zerarCronometro('acerto')">↺ ZERAR</button></div></div><div class="timing-card"><div class="section-subtitle">Tempo de Ajuste</div><div class="timing-row-split"><input id="ajuste-min" placeholder="Tempo (min)" /><input id="ajuste-cores" placeholder="Cores / Observação do ajuste" /></div><div class="cronometro-row no-print"><span id="crono-ajuste-display" class="cronometro-display">00:00</span><button type="button" id="crono-ajuste-iniciar" class="btn btn-green btn-crono" onclick="iniciarCronometro('ajuste')">▶ INICIAR</button><button type="button" id="crono-ajuste-parar" class="btn btn-crono btn-crono-parar" onclick="pararCronometro('ajuste')">⏸ PARAR</button><button type="button" class="btn btn-outline btn-crono" onclick="zerarCronometro('ajuste')">↺ ZERAR</button></div></div></div></div>
 <div class="footer-grid"><div class="sign-box"><input id="colorista" style="border:none;border-bottom:1px solid #64748b;border-radius:0;background:transparent;text-align:center;height:18px;padding:0;" /><span>Colorista</span></div><div><label for="obs">Observações</label><input id="obs" /></div><div class="sign-box"><div class="sign-line"></div><span>Líder / Responsável</span></div></div>
 <table class="iso-footer-table"><thead><tr><th style="width:21%;">Elaborado por:</th><th style="width:19%;">Revisado por:</th><th style="width:23%;">Aprovado por:</th><th style="width:13%;">Data de emissão:</th><th style="width:13%;">Data de revisão:</th><th style="width:11%;">Revisão:</th></tr></thead><tbody><tr><td>Henrique Pereira Lima</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td></tr></tbody></table>
-<div class="credit-bar no-print"><span>ACETECH EMBALAGENS · FR-032 Rev.09</span><span id="dev-credit-trigger" onclick="registerDevCodeTap()">Desenvolvido por Henrique Pereira Lima</span></div>
+<div class="credit-bar no-print"><span>ACETECH EMBALAGENS · FR-032 Rev.09</span></div>
 </section>
 </div>
 <div class="print-page print-page-back">
@@ -101,7 +101,6 @@
 </aside>
 </main>
 <div id="pdf-preview-modal" class="code-modal-backdrop no-print" style="display:none;"><div class="code-modal-card" style="width:min(1020px,100%);"><div class="code-modal-head"><strong id="pdf-preview-title">Visualizar PDF da Ficha</strong><div style="display:flex;gap:6px;"><button type="button" id="pdf-download-btn" class="btn btn-blue">Baixar PDF</button><button type="button" class="btn btn-outline" onclick="closePdfPreviewModal()">Fechar</button></div></div><iframe id="pdf-preview-frame" style="width:100%;height:72vh;border:1px solid #cbd5e1;border-radius:4px;background:#f8fafc;"></iframe></div></div>
-<div id="code-modal" class="code-modal-backdrop no-print" style="display:none;"><div class="code-modal-card"><div class="code-modal-head"><strong>Copiar Código Atualizado</strong><button type="button" class="btn btn-outline" onclick="closeCodeModal()">Fechar</button></div><div style="display:flex;flex-wrap:wrap;gap:6px;"><button type="button" id="copy-code-action-btn" class="btn btn-blue" onclick="copyCurrentSourceCode()">Copiar HTML Completo</button></div><textarea id="code-modal-textarea" class="code-modal-textarea" readonly></textarea></div></div>
 <div id="msg-envio-relatorio" style="position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;font-weight:700;z-index:9999;display:none"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -110,7 +109,6 @@
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="../firebase-config.js"></script>
 <script src="../auth.js"></script>
-<script>window.AcetechAuth.requireAuth({ roles: ['admin', 'lideranca', 'colorista', 'operador'], loginUrl: '../index.html' });</script>
 <script src="script.js"></script>
 </body>
 </html>

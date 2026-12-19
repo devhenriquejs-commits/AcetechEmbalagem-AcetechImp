@@ -1,3 +1,4 @@
+window.AcetechAuth.requireAuth({ roles: ['admin', 'lideranca', 'colorista', 'operador'], loginUrl: '../index.html' });
 // ACETECH - FR-032 Rev.09 - Controle de Processo
 const PAGE_TITLE = 'ACETECH EMBALAGENS — Controle de Processo e Inspeção - Impressão';
 let activeStation = 1;
@@ -329,11 +330,6 @@ function exportSavedPdf(){ savePdfSheet(); }
 function closePdfPreviewModal(){ const m=document.getElementById('pdf-preview-modal'); if(m) m.style.display='none'; }
 function closeLotConfirmModal(){ const m=document.getElementById('lot-confirm-modal'); if(m) m.style.display='none'; }
 function confirmAndSaveLotesFirestore(){ alert('Lote não se altera aqui. Altere no painel de Lotes.'); closeLotConfirmModal(); }
-let devTapCount=0; let devTapTimer=null;
-function registerDevCodeTap(){ devTapCount+=1; clearTimeout(devTapTimer); devTapTimer=setTimeout(()=>{devTapCount=0;},1800); if(devTapCount>=5){ devTapCount=0; openCodeModal(); } }
-function openCodeModal(){ const m=document.getElementById('code-modal'); if(m) m.style.display='flex'; }
-function closeCodeModal(){ const m=document.getElementById('code-modal'); if(m) m.style.display='none'; }
-async function copyCurrentSourceCode(){ const ta=document.getElementById('code-modal-textarea'); const btn=document.getElementById('copy-code-action-btn'); if(!ta) return; try{ await navigator.clipboard.writeText(ta.value); }catch(_){ ta.select(); document.execCommand('copy'); } if(btn){ btn.textContent='Copiado!'; setTimeout(()=>{btn.textContent='Copiar Código';},2000); } }
 // ===== CRONOMETRO ACERTO / AJUSTE =====
 const cronometros = {
   acerto: { rodando:false, inicio:0, acumulado:0, interval:null },
