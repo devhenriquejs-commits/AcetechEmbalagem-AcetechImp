@@ -29,6 +29,7 @@
   <button type="button" class="nav-tab" data-tab="estacoes" onclick="switchTab('estacoes')">Estações / Alertas</button>
   <button type="button" class="nav-tab" data-tab="coloristas" onclick="switchTab('coloristas')">Coloristas</button>
   <button type="button" class="nav-tab" data-tab="mensal" onclick="switchTab('mensal')">Mensal / Período</button>
+  <button type="button" class="nav-tab" data-tab="backup-meses" onclick="switchTab('backup-meses')">Backup e Meses</button>
 </nav>
 <div class="container">
   <div class="filters no-print">
@@ -46,6 +47,7 @@
   <div id="tab-estacoes" class="tab-panel"></div>
   <div id="tab-coloristas" class="tab-panel"></div>
   <div id="tab-mensal" class="tab-panel"></div>
+  <div id="tab-backup-meses" class="tab-panel"></div>
 </div>
 <div id="print-processo-area"></div>
 <div id="modal-ficha" class="modal"><div class="modal-box modal-anim" style="width:min(920px,100%);"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;"><h3 id="ficha-modal-title" style="margin:0;">Ficha</h3><div style="display:flex;gap:8px;"><button type="button" class="btn btn-blue" onclick="imprimirFichaModal()">🖨️ Imprimir Ficha</button><button type="button" class="btn" onclick="fecharModalFicha()">✕ Fechar</button></div></div><div id="ficha-modal-body"></div></div></div>
@@ -59,5 +61,6 @@
 <script src="../auth.js"></script>
 <script>window.AcetechAuth.requireAuth({ roles: ['admin', 'lideranca'], loginUrl: '../index.html' });</script>
 <script src="script.js"></script>
+<script src="backup-meses.js"></script>
 </body>
 </html>
