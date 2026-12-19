@@ -348,15 +348,11 @@ function copiarDadosFicha() {
 }
 
 function resolverAnilox(st) {
-  let codigo = String(st.anilox || st.aniloxCodigo || '').trim();
-  let linhas = String(st.aniloxLinhas || st.linhas || st.lpi || '').trim();
+  // O quadro ANILOX da ficha do Controle de Processo (campo `anilox`)
+  // corresponde a LINHAS na RAT, nao ao codigo.
+  let codigo = String(st.aniloxCodigo || '').trim();
+  let linhas = String(st.aniloxLinhas || st.linhas || st.lpi || st.anilox || '').trim();
   let bcm = String(st.aniloxBcm || st.bcm || '').trim();
-  if (codigo && (codigo.includes('/') || codigo.includes('-') || codigo.includes(';'))) {
-    const partes = codigo.split(/[\/\-;]/).map((p) => String(p || '').trim()).filter(Boolean);
-    if (partes.length >= 1) codigo = partes[0];
-    if (partes.length >= 2 && !linhas) linhas = partes[1];
-    if (partes.length >= 3 && !bcm) bcm = partes[2];
-  }
   if (codigo && TABELA_ANILOX[codigo]) {
     if (!linhas) linhas = TABELA_ANILOX[codigo].linhas || '';
     if (!bcm) bcm = TABELA_ANILOX[codigo].bcm || '';
@@ -480,7 +476,19 @@ function carregarRatSalvo(ratId, scroll = true) {
     loteFicha: rat.lote || rat.loteFicha || '',
     viscosidadeFicha: rat.viscosidade || rat.viscosidadeFicha || '',
     temperaturas: { ...base.temperaturas, ...(rat.temperaturas || {}) },
-    stations: Array.isArray(rat.stations) ? base.stations.map((s, i) => ({ ...s, ...(rat.stations[i] || {}), numero: i + 1 })) : base.stations,
+    stations: Array.isArray(rat.stations) ? base.stations.map((s, i) => {
+      const st = { ...s, ...(rat.stations[i] || {}), numero: i + 1 };
+      // RATs salvas antes da correcao: o ANILOX da ficha caia em codigo.
+      // Se o codigo salvo e igual ao anilox da ficha original e linhas esta
+      // vazio, o valor volta para linhas ao abrir, sem apagar dado nenhum.
+      const fichaSt = rat.fichaDados && Array.isArray(rat.fichaDados.stations) ? (rat.fichaDados.stations[i] || {}) : {};
+      const aniloxFicha = String(fichaSt.anilox || '').trim();
+      if (aniloxFicha && !String(st.aniloxLinhas || '').trim() && String(st.aniloxCodigo || '').trim() === aniloxFicha) {
+        st.aniloxLinhas = aniloxFicha;
+        st.aniloxCodigo = '';
+      }
+      return st;
+    }) : base.stations,
     tempoAcerto: Array.isArray(rat.tempoAcerto) ? base.tempoAcerto.map((t, i) => ({ ...t, ...(rat.tempoAcerto[i] || {}) })) : base.tempoAcerto
   };
   currentRatId = rat.id;
