@@ -103,7 +103,10 @@ body.dark .total-demorado-bar{background:#431407;border-color:#9a3412} .total-de
 .bm-note{font-size:12px;color:var(--muted);line-height:1.5}
 .bm-month-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .bm-month{border:1px solid var(--border);border-radius:10px;padding:12px;background:var(--surface)}
-.bm-month strong{text-transform:capitalize}
+.bm-month strong{text-transform:none}
 .bm-month .big{font-size:24px;font-weight:800;margin:6px 0}
 .bm-chart{overflow-x:auto}
+.bm-table-wrap{overflow-x:auto;margin-top:12px}
+.bm-table-wrap table{min-width:520px}
+.bm-table-wrap td:nth-child(n+2),.bm-table-wrap th:nth-child(n+2){text-align:right;white-space:nowrap}
 @media(max-width:640px){.bm-actions .btn{flex:1;justify-content:center}}
