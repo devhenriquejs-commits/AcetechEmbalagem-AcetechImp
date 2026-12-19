@@ -30,9 +30,11 @@ table{width:100%;border-collapse:collapse}th{font-size:11px;text-align:left;colo
 </div>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
 <script src="../firebase-config.js"></script>
+<script src="../auth.js"></script>
+<script>window.AcetechAuth.requireAuth({ roles: ['admin', 'lideranca', 'estoque'], loginUrl: '../index.html' });</script>
 <script>
-const SENHA='CTadm2026';
 let db=null, editando=false, dados=[], rascunho={}, apagados=new Set();
 const INICIAIS=[
 ["ANJOCROMIA LM","AM-BZ"],["ANJOCROMIA LM","AZ-FT"],["ANJOCROMIA LM","LACA"],["ANJOCROMIA LM","RUBI"],["ANJOCROMIA LM","PRATA"],["ANJOCROMIA LM","ROSA"],["ANJOCROMIA LM","VERDE"],["ANJOCROMIA LM","VIOLET"],["ANJOCROMIA LM","PRETO"],["ANJOCROMIA LM","BRANCO"],["ANJOCROMIA LM","Base de corte"],["ANJOCROMIA LM","BRANCO INX"],["ANJOCROMIA LM","AM"],["ANJOCROMIA LM","CYAN"],["ANJOCROMIA LM","MAG"],["ANJOCROMIA LM","PRETO"],
@@ -40,7 +42,7 @@ const INICIAIS=[
 ["WIKOFF","AM CROMIA"],["WIKOFF","MG"],["WIKOFF","CYAN"],["WIKOFF","PT"],["WIKOFF","LACA"],["WIKOFF","VIO"],["WIKOFF","AM RT"],["WIKOFF","Branco"],["WIKOFF","Verniz"]];
 function init(){ try{ if(window.firebaseConfig && !firebase.apps.length) firebase.initializeApp(window.firebaseConfig); db=firebase.firestore(); db.collection('tintas_estoque').onSnapshot(async snap=>{ if(snap.empty){ for(const [f,n] of INICIAIS){ await db.collection('tintas_estoque').add({nome:n,fornecedor:f,kgPorUnidade:15,unidadesEstoque:0,unidadesPedido:0,atualizadoEm:new Date().toISOString(),atualizadoPor:'Sistema'}); } return; } dados=[]; snap.forEach(d=>dados.push({id:d.id,...d.data()})); render(); }); }catch(e){ console.log(e); } }
 document.getElementById('nForn').addEventListener('change',e=>{ document.getElementById('nNovaCat').style.display=e.target.value==='__NOVA__'?'block':'none'; });
-function pedirSenhaEditar(){ if(editando){ cancelar(); return; } const s=prompt('Digite a senha para editar o estoque:'); if(s===null) return; if(s!==SENHA){ alert('Senha incorreta!'); return; } toggleEdit(); }
+async function pedirSenhaEditar(){ if(editando){ cancelar(); return; } const state = await window.AcetechAuth.ready; const perfil = state.profile && state.profile.perfil; if(!['admin','lideranca','estoque'].includes(perfil)){ alert('Seu perfil não pode editar. Procure a liderança.'); return; } toggleEdit(); }
 function render(){
   dados.sort((a,b)=> a.fornecedor.localeCompare(b.fornecedor) || a.nome.localeCompare(b.nome));
   let totUn=0, totKg=0; dados.forEach(d=>{ if(apagados.has(d.id)) return; totUn+=Number(d.unidadesEstoque||0); totKg+=Number(d.unidadesEstoque||0)*Number(d.kgPorUnidade||0); });

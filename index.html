@@ -61,7 +61,7 @@
     </header>
 
     <main id="top">
-      <!-- Painel de Entrada (Protegido por Senha) -->
+      <!-- Painel de Entrada (Firebase Authentication) -->
       <section class="entry-section" id="entry-section" aria-label="Acesso ao Portal">
         <canvas id="interactive-bg" aria-hidden="true"></canvas>
 
@@ -78,18 +78,18 @@
           </div>
 
           <h1 class="entry-heading">Acesso ao Portal</h1>
-          <p class="entry-subheading">Identifique-se para acessar os menus operacionais</p>
+          <p class="entry-subheading">Entre com seu e-mail e sua senha para acessar os menus operacionais</p>
 
           <form class="auth-form" id="general-login-form" novalidate>
             <div class="field-group">
-              <label class="field-label" for="general-user">Usuário</label>
+              <label class="field-label" for="general-user">E-mail</label>
               <div class="input-wrap">
                 <input
                   id="general-user"
                   name="username"
-                  type="text"
+                  type="email"
                   class="field-input no-toggle"
-                  placeholder="Digite seu usuário"
+                  placeholder="Digite seu e-mail"
                   autocomplete="username"
                   required
                 />
@@ -196,7 +196,7 @@
                 href="./performance/index.html"
                 data-restricted="true"
                 data-restricted-title="Relatório Performance"
-                data-restricted-desc="Digite o usuário e a senha da liderança para acessar os indicadores de performance da Casa de Tintas."
+                data-restricted-desc="Acesso somente para perfis de liderança e administração: os indicadores de performance da Casa de Tintas."
               >
                 <div class="menu-link-main">
                   <span class="menu-index">03</span>
@@ -257,7 +257,7 @@
                 href="./estoque-tintas/index.html"
                 data-restricted="true"
                 data-restricted-title="Estoque de Tintas"
-                data-restricted-desc="Digite o usuário e a senha da liderança para acessar o Controle de Estoque de Tintas."
+                data-restricted-desc="Acesso somente para perfis de liderança e administração: o Controle de Estoque de Tintas."
               >
                 <div class="menu-link-main">
                   <span class="menu-index">01</span>
@@ -287,7 +287,7 @@
                 href="./estoque-pedido/index.html"
                 data-restricted="true"
                 data-restricted-title="Pedido de Mercadoria"
-                data-restricted-desc="Digite o usuário e a senha da liderança para acessar o módulo de Pedido de Mercadoria."
+                data-restricted-desc="Acesso somente para perfis de liderança e administração: o módulo de Pedido de Mercadoria."
               >
                 <div class="menu-link-main">
                   <span class="menu-index">02</span>
@@ -321,7 +321,7 @@
       </div>
     </footer>
 
-    <!-- Modal de Login da Liderança (Performance e Controle de Estoque) -->
+    <!-- Aviso de modulo restrito por perfil -->
     <div
       class="modal-backdrop"
       id="performance-modal"
@@ -355,82 +355,21 @@
         </div>
 
         <p class="modal-desc" id="performance-modal-desc">
-          Digite o usuário e a senha da liderança para acessar este módulo restrito.
+          Acesso somente para perfis de liderança e administração: este módulo restrito.
         </p>
 
-        <form class="auth-form" id="performance-login-form" novalidate>
-          <div class="field-group">
-            <label class="field-label" for="perf-user">Usuário</label>
-            <div class="input-wrap">
-              <input
-                id="perf-user"
-                name="perf-username"
-                type="text"
-                class="field-input no-toggle"
-                placeholder="Usuário da liderança"
-                autocomplete="off"
-                required
-              />
-            </div>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="perf-pass">Senha</label>
-            <div class="input-wrap">
-              <input
-                id="perf-pass"
-                name="perf-password"
-                type="password"
-                class="field-input"
-                placeholder="Senha da liderança"
-                autocomplete="off"
-                required
-              />
-              <button
-                type="button"
-                class="toggle-password-btn"
-                data-toggle-target="perf-pass"
-                aria-label="Mostrar ou ocultar senha"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="form-error" id="performance-login-error" role="alert" aria-live="polite">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <circle cx="12" cy="12" r="10" />
-              <line x1="12" y1="8" x2="12" y2="12" />
-              <line x1="12" y1="16" x2="12.01" y2="16" />
-            </svg>
-            <span id="performance-login-error-text"></span>
-          </div>
-
-          <div class="modal-actions">
-            <button type="button" class="btn-secondary" id="modal-cancel-btn">Cancelar</button>
-            <button type="submit" class="btn-modal-submit">Acessar</button>
-          </div>
-        </form>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" id="modal-cancel-btn">Entendi</button>
+        </div>
       </div>
     </div>
 
     <!-- FIREBASE - CONEXÃO DO PORTAL PRINCIPAL -->
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
     <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
     <script src="firebase-config.js"></script>
-    <script>
-      // Teste de conexão - aparece no F12 > Console
-      if (typeof db !== 'undefined') {
-        db.collection('lotes').limit(1).get()
-          .then(() => console.log('✅ PORTAL CONECTADO NO FIREBASE - acetech-modelo'))
-          .catch((e) => console.log('❌ Erro Firebase:', e.message));
-      } else {
-        console.log('❌ firebase-config.js não carregou - verifique se está na pasta principal');
-      }
-    </script>
+    <script src="auth.js"></script>
     <script src="script.js"></script>
   </body>
 </html>

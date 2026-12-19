@@ -21,14 +21,6 @@
   setupLogoFallback('header-logo', 'header-logo-fallback');
   setupLogoFallback('entry-logo', 'entry-logo-fallback');
 
-  var GENERAL_USER = 'Acetech Imp';
-  var GENERAL_PASS = 'imp2026';
-  var PERF_USER = 'CTadm';
-  var PERF_PASS = 'ANJOadm';
-
-  var STORAGE_GENERAL = 'acetech_general_auth';
-  var STORAGE_PERF = 'acetech_perf_auth';
-
   var entrySection = document.getElementById('entry-section');
   var portalSection = document.getElementById('portal-section');
   var headerActions = document.getElementById('header-actions');
@@ -37,28 +29,15 @@
   var generalPassInput = document.getElementById('general-pass');
   var generalErrorBox = document.getElementById('general-login-error');
   var generalErrorText = document.getElementById('general-login-error-text');
-
   var restrictedLinks = document.querySelectorAll('.menu-link[data-restricted="true"]');
   var lockIndicators = document.querySelectorAll('.js-leadership-lock');
   var performanceModal = document.getElementById('performance-modal');
   var performanceModalTitle = document.getElementById('performance-modal-title');
   var performanceModalDesc = document.getElementById('performance-modal-desc');
-  var performanceForm = document.getElementById('performance-login-form');
-  var perfUserInput = document.getElementById('perf-user');
-  var perfPassInput = document.getElementById('perf-pass');
-  var perfErrorBox = document.getElementById('performance-login-error');
-  var perfErrorText = document.getElementById('performance-login-error-text');
   var modalCloseBtn = document.getElementById('modal-close-btn');
   var modalCancelBtn = document.getElementById('modal-cancel-btn');
-  var pendingRestrictedHref = './performance/index.html';
-
-  function isGeneralAuthenticated() {
-    return sessionStorage.getItem(STORAGE_GENERAL) === 'true';
-  }
-
-  function isPerformanceAuthenticated() {
-    return sessionStorage.getItem(STORAGE_PERF) === 'true';
-  }
+  var currentProfile = null;
+  var resizeInteractiveBg = null;
 
   function showError(box, textEl, message) {
     textEl.textContent = message;
@@ -70,82 +49,69 @@
     box.classList.remove('visible');
   }
 
+  function escapeHtml(value) {
+    return String(value || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
   function renderHeaderActions() {
-    if (isGeneralAuthenticated()) {
+    if (currentProfile) {
+      var firstName = String(currentProfile.nome || currentProfile.email || 'Acetech').split(' ')[0];
       headerActions.innerHTML =
-        '<span class="user-greeting">Olá, <strong>Acetech</strong></span>' +
+        '<span class="user-greeting">Olá, <strong>' + escapeHtml(firstName) + '</strong></span>' +
         '<button type="button" class="btn-header-logout" id="btn-header-logout">Sair</button>';
-      var logoutBtn = document.getElementById('btn-header-logout');
-      logoutBtn.addEventListener('click', handleLogout);
+      document.getElementById('btn-header-logout').addEventListener('click', handleLogout);
     } else {
       headerActions.innerHTML =
         '<button type="button" class="btn-header-login" id="btn-header-login">LOGIN</button>';
-      var loginBtn = document.getElementById('btn-header-login');
-      loginBtn.addEventListener('click', function () {
+      document.getElementById('btn-header-login').addEventListener('click', function () {
         generalUserInput.focus();
       });
     }
   }
 
-  var resizeInteractiveBg = null;
-
   function renderAppState() {
-    var loggedIn = isGeneralAuthenticated();
-    var perfUnlocked = isPerformanceAuthenticated();
-
+    var loggedIn = !!currentProfile;
+    var leader = window.AcetechAuth && window.AcetechAuth.isLeaderProfile(currentProfile);
     entrySection.hidden = loggedIn;
     portalSection.hidden = !loggedIn;
-
     if (!loggedIn && typeof resizeInteractiveBg === 'function') {
       requestAnimationFrame(resizeInteractiveBg);
     }
-
     lockIndicators.forEach(function (indicator) {
-      indicator.style.display = perfUnlocked ? 'none' : 'inline-flex';
+      indicator.style.display = leader ? 'none' : 'inline-flex';
     });
-
     renderHeaderActions();
   }
 
   function handleLogout() {
-    sessionStorage.removeItem(STORAGE_GENERAL);
-    sessionStorage.removeItem(STORAGE_PERF);
-    generalForm.reset();
-    performanceForm.reset();
-    clearError(generalErrorBox, generalErrorText);
-    clearError(perfErrorBox, perfErrorText);
-    closePerformanceModal();
-    renderAppState();
-    generalUserInput.focus();
+    window.AcetechAuth.signOut().then(function () {
+      currentProfile = null;
+      generalForm.reset();
+      clearError(generalErrorBox, generalErrorText);
+      closePerformanceModal();
+      renderAppState();
+      generalUserInput.focus();
+    });
   }
 
-  function openPerformanceModal(targetLink) {
-    clearError(perfErrorBox, perfErrorText);
-    performanceForm.reset();
-    if (targetLink) {
-      pendingRestrictedHref = targetLink.getAttribute('href') || './performance/index.html';
-      performanceModalTitle.textContent =
-        targetLink.getAttribute('data-restricted-title') || 'Acesso Restrito';
-      performanceModalDesc.textContent =
-        targetLink.getAttribute('data-restricted-desc') ||
-        'Digite o usuário e a senha da liderança para acessar este módulo restrito.';
-    }
+  function openRestrictedNotice(link) {
+    performanceModalTitle.textContent =
+      link.getAttribute('data-restricted-title') || 'Acesso Restrito';
+    performanceModalDesc.textContent =
+      (link.getAttribute('data-restricted-desc') || 'Este módulo é restrito.') +
+      ' Seu perfil atual não tem acesso. Procure a liderança se precisar entrar.';
     performanceModal.classList.add('open');
-    setTimeout(function () {
-      perfUserInput.focus();
-    }, 40);
   }
 
   function closePerformanceModal() {
     performanceModal.classList.remove('open');
-    clearError(perfErrorBox, perfErrorText);
   }
 
-  var toggleButtons = document.querySelectorAll('.toggle-password-btn');
-  toggleButtons.forEach(function (btn) {
+  document.querySelectorAll('.toggle-password-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      var targetId = btn.getAttribute('data-toggle-target');
-      var input = document.getElementById(targetId);
+      var input = document.getElementById(btn.getAttribute('data-toggle-target'));
       if (!input) return;
       var isPassword = input.type === 'password';
       input.type = isPassword ? 'text' : 'password';
@@ -155,83 +121,74 @@
 
   generalForm.addEventListener('submit', function (event) {
     event.preventDefault();
-    var userVal = generalUserInput.value.trim();
-    var passVal = generalPassInput.value;
+    clearError(generalErrorBox, generalErrorText);
+    window.AcetechAuth.signIn(generalUserInput.value, generalPassInput.value)
+      .then(function (state) {
+        currentProfile = state.profile;
+        generalPassInput.value = '';
+        renderAppState();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      })
+      .catch(function (error) {
+        var message = 'E-mail ou senha incorretos.';
+        if (error && error.code === 'acetech/sem-perfil') message = error.message;
+        if (error && error.code === 'auth/too-many-requests') {
+          message = 'Muitas tentativas. Aguarde um pouco e tente de novo.';
+        }
+        showError(generalErrorBox, generalErrorText, message);
+      });
+  });
 
-    if (userVal === GENERAL_USER && passVal === GENERAL_PASS) {
+  [generalUserInput, generalPassInput].forEach(function (input) {
+    input.addEventListener('input', function () {
       clearError(generalErrorBox, generalErrorText);
-      sessionStorage.setItem(STORAGE_GENERAL, 'true');
-      renderAppState();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      showError(generalErrorBox, generalErrorText, 'Usuário ou senha incorretos');
-    }
-  });
-
-  generalUserInput.addEventListener('input', function () {
-    clearError(generalErrorBox, generalErrorText);
-  });
-  generalPassInput.addEventListener('input', function () {
-    clearError(generalErrorBox, generalErrorText);
+    });
   });
 
   restrictedLinks.forEach(function (link) {
     link.addEventListener('click', function (event) {
-      if (!isGeneralAuthenticated()) {
+      var leader = window.AcetechAuth && window.AcetechAuth.isLeaderProfile(currentProfile);
+      if (!currentProfile || !leader) {
         event.preventDefault();
-        return;
-      }
-      if (!isPerformanceAuthenticated()) {
-        event.preventDefault();
-        openPerformanceModal(link);
+        openRestrictedNotice(link);
       }
     });
   });
 
-  performanceForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-    var userVal = perfUserInput.value.trim();
-    var passVal = perfPassInput.value;
-
-    if (userVal === PERF_USER && passVal === PERF_PASS) {
-      clearError(perfErrorBox, perfErrorText);
-      sessionStorage.setItem(STORAGE_PERF, 'true');
-      renderAppState();
-      var destination = pendingRestrictedHref;
-      closePerformanceModal();
-      window.location.href = destination;
-    } else if (userVal === GENERAL_USER || passVal === GENERAL_PASS) {
-      showError(
-        perfErrorBox,
-        perfErrorText,
-        'Acesso restrito. Use a senha da liderança.'
-      );
-    } else {
-      showError(perfErrorBox, perfErrorText, 'Usuário ou senha incorretos');
-    }
-  });
-
-  perfUserInput.addEventListener('input', function () {
-    clearError(perfErrorBox, perfErrorText);
-  });
-  perfPassInput.addEventListener('input', function () {
-    clearError(perfErrorBox, perfErrorText);
-  });
-
   modalCloseBtn.addEventListener('click', closePerformanceModal);
   modalCancelBtn.addEventListener('click', closePerformanceModal);
-
   performanceModal.addEventListener('click', function (event) {
-    if (event.target === performanceModal) {
-      closePerformanceModal();
-    }
+    if (event.target === performanceModal) closePerformanceModal();
   });
-
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && performanceModal.classList.contains('open')) {
       closePerformanceModal();
     }
   });
+
+  function showAccessMessageFromUrl() {
+    var params = new URLSearchParams(window.location.search);
+    var reason = params.get('acesso');
+    if (!reason) return;
+    var messages = {
+      'sem-login': 'Entre com seu e-mail e sua senha para acessar o sistema.',
+      'sem-perfil': 'Seu usuário ainda não tem perfil ativo. Procure o administrador.',
+      'sem-permissao': 'Seu perfil não tem acesso àquele módulo.'
+    };
+    if (messages[reason]) showError(generalErrorBox, generalErrorText, messages[reason]);
+  }
+
+  if (window.AcetechAuth) {
+    window.AcetechAuth.ready.then(function (state) {
+      currentProfile = state.profile;
+      renderAppState();
+      showAccessMessageFromUrl();
+    });
+    document.addEventListener('acetech-auth-changed', function (event) {
+      currentProfile = event.detail.profile;
+      renderAppState();
+    });
+  }
 
   function initInteractiveBackground() {
     var canvas = document.getElementById('interactive-bg');
@@ -389,4 +346,5 @@
 
   initInteractiveBackground();
   renderAppState();
+  showAccessMessageFromUrl();
 })();
