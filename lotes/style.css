@@ -1,0 +1,109 @@
+/* Acetech - Lotes de Tintas - Painel Mestre. Estilos extraidos da pagina na organizacao do codigo. */
+    :root { --acetech-navy: #0f2a44; --acetech-navy-hover: #173b5e; --bg-page: #f4f6f8; --bg-card: #ffffff; --bg-subtle: #f8fafc; --border-color: #e2e8f0; --border-strong: #cbd5e1; --text-body: #1e293b; --text-muted: #64748b; --green-primary: #16a34a; --green-hover: #15803d; --red-light-bg: #fef2f2; --red-light-hover: #fee2e2; --red-light-border: #fecaca; --red-text: #dc2626; --shadow-card: 0 4px 20px rgba(15,42,68,0.06); --radius-card: 14px; --radius-control: 9px; --transition-fast: 160ms cubic-bezier(0.16,1,0.3,1); }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; background-color: var(--bg-page); color: var(--text-body); font-family: 'DM Sans', sans-serif; font-size: 15px; line-height: 1.5; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; }
+    .portal-header { background-color: var(--acetech-navy); color: #fff; box-shadow: 0 2px 12px rgba(15,42,68,0.18); position: sticky; top: 0; z-index: 40; }
+    .header-inner { max-width: 1380px; margin: 0 auto; padding: 14px 24px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 20px; }
+    .brand-zone { display: flex; align-items: center; gap: 12px; text-decoration: none; color: #fff; justify-self: start; min-width: 0; }
+    .brand-logo-wrap { background: #fff; border-radius: 8px; padding: 4px 8px; display: flex; align-items: center; justify-content: center; height: 40px; flex-shrink: 0; }
+    .brand-logo-img { height: 30px; width: auto; max-width: 110px; object-fit: contain; display: block; }
+    .brand-logo-fallback { display: none; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 16px; color: var(--acetech-navy); white-space: nowrap; }
+    .brand-name { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 700; font-size: 17px; color: #fff; white-space: nowrap; }
+    .header-center { text-align: center; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.08em; color: #e2e8f0; text-transform: uppercase; white-space: nowrap; }
+    .header-actions { justify-self: end; }
+    .btn-back-portal { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: var(--radius-control); background-color: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.24); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 700; text-decoration: none; white-space: nowrap; }
+    .btn-back-portal:hover { background-color: rgba(255,255,255,0.22); }
+    .main-container { max-width: 1380px; margin: 0 auto; padding: 32px 24px 56px; }
+    .page-hero { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 20px; margin-bottom: 28px; padding-bottom: 22px; border-bottom: 1px solid var(--border-color); }
+    .page-title-block { max-width: 720px; }
+    .page-title { font-size: clamp(1.55rem, 2.4vw, 2.05rem); font-weight: 800; color: var(--acetech-navy); letter-spacing: -0.02em; line-height: 1.15; }
+    .page-subtitle { margin: 8px 0 0; font-size: 15px; color: var(--text-muted); font-weight: 500; }
+    .search-toolbar { display: flex; align-items: center; gap: 10px; width: 100%; max-width: 560px; }
+    .search-input-wrap { position: relative; flex: 1; }
+    .search-input { width: 100%; height: 44px; padding: 0 38px 0 14px; border-radius: 10px; border: 1px solid var(--border-strong); background-color: #fff; font-size: 14px; color: var(--text-body); }
+    .search-input:focus { outline: none; border-color: var(--acetech-navy); box-shadow: 0 0 0 3px rgba(15,42,68,0.12); }
+    .btn-clear-search { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); border: none; background: #e2e8f0; color: #334155; width: 24px; height: 24px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; display: none; align-items: center; justify-content: center; }
+    .btn-clear-search.visible { display: inline-flex; }
+    /* BOTAO NOVO - SO ADICIONADO, NADA MAIS MEXIDO */
+    .btn-print-lotes { height: 44px; padding: 0 16px; border: none; border-radius: 10px; background-color: var(--acetech-navy); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-print-lotes:hover { background-color: var(--acetech-navy-hover); }
+    .summary-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; font-size: 13.5px; color: var(--text-muted); }
+    .summary-stats { display: flex; align-items: center; gap: 10px; }
+    .summary-divider { color: #cbd5e1; }
+    .status-banner { display: none; padding: 14px 18px; border-radius: 12px; margin-bottom: 22px; font-size: 14px; font-weight: 500; }
+    .status-banner.error { display: block; background-color: #fef2f2; border: 1px solid #fecaca; color: #991b1b; }
+    .status-banner.info { display: block; background-color: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; }
+    .groups-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; }
+    .group-card { background-color: var(--bg-card); border-radius: var(--radius-card); border: 1px solid var(--border-color); box-shadow: var(--shadow-card); overflow: hidden; }
+    .group-card-header { padding: 18px 22px 16px; background-color: #fff; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .group-title { font-size: 17px; font-weight: 800; color: var(--acetech-navy); }
+    .group-count { font-size: 13px; font-weight: 600; color: var(--text-muted); white-space: nowrap; }
+    .add-form { padding: 14px 22px; background-color: var(--bg-subtle); border-bottom: 1px solid var(--border-color); display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: center; }
+    .form-input { height: 38px; padding: 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background-color: #fff; font-size: 13.5px; color: var(--text-body); min-width: 0; }
+    .form-input:focus { outline: none; border-color: var(--acetech-navy); }
+    .btn-add { height: 38px; padding: 0 16px; border: none; border-radius: 8px; background-color: var(--acetech-navy); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-add:hover:not(:disabled) { background-color: var(--acetech-navy-hover); }
+    .btn-add:disabled { opacity: 0.6; cursor: not-allowed; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    .lotes-table { width: 100%; border-collapse: collapse; }
+    .lotes-table thead th { text-align: left; padding: 11px 14px; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 11.5px; font-weight: 700; letter-spacing: 0.05em; color: var(--text-muted); text-transform: uppercase; background-color: #fff; border-bottom: 1px solid var(--border-color); }
+    .lotes-table thead th:first-child { padding-left: 22px; }
+    .lotes-table thead th:last-child { padding-right: 22px; text-align: right; }
+    .lotes-table tbody tr { border-bottom: 1px solid #f1f5f9; }
+    .lotes-table tbody tr:last-child { border-bottom: none; }
+    .lotes-table tbody tr:hover { background-color: #f8fafc; }
+    .lotes-table td { padding: 10px 14px; vertical-align: middle; }
+    .lotes-table td:first-child { padding-left: 22px; }
+    .lotes-table td:last-child { padding-right: 22px; }
+    .cell-cor { font-weight: 600; color: var(--acetech-navy); font-size: 14px; min-width: 120px; }
+    .lot-input { width: 100%; min-width: 128px; height: 36px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--border-strong); background-color: #fff; font-size: 14px; font-weight: 600; color: var(--text-body); }
+    .lot-input:focus { outline: none; border-color: var(--acetech-navy); box-shadow: 0 0 0 3px rgba(15,42,68,0.12); }
+    .lot-input.is-dirty { border-color: #d97706; background-color: #fffbeb; }
+    .actions-cell { display: flex; align-items: center; justify-content: flex-end; gap: 8px; white-space: nowrap; }
+    .btn-save { height: 36px; padding: 0 14px; border: none; border-radius: 8px; background-color: var(--green-primary); color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-save:hover:not(:disabled) { background-color: var(--green-hover); }
+    .btn-save:disabled { opacity: 0.65; cursor: not-allowed; }
+    .btn-delete { height: 36px; padding: 0 12px; border: 1px solid var(--red-light-border); border-radius: 8px; background-color: var(--red-light-bg); color: var(--red-text); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .btn-delete:hover:not(:disabled) { background-color: var(--red-light-hover); }
+    .empty-row td { padding: 26px 22px; text-align: center; color: var(--text-muted); font-size: 13.5px; }
+    .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 100; display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+    .toast { pointer-events: auto; background-color: var(--acetech-navy); color: #fff; padding: 13px 18px; border-radius: 12px; box-shadow: 0 10px 28px rgba(15,42,68,0.24); font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px; max-width: 380px; }
+    .toast.success { background-color: #14532d; border: 1px solid #16a34a; }
+    .toast.error { background-color: #7f1d1d; border: 1px solid #dc2626; }
+    .modal-backdrop { position: fixed; inset: 0; background-color: rgba(15,42,68,0.48); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 90; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background-color: #fff; border-radius: 14px; border: 1px solid var(--border-color); box-shadow: 0 20px 50px rgba(15,42,68,0.22); width: 100%; max-width: 420px; padding: 24px; }
+    .modal-title { font-size: 18px; font-weight: 800; color: var(--acetech-navy); margin-bottom: 8px; }
+    .modal-text { font-size: 14.5px; color: var(--text-muted); margin: 0 0 22px; line-height: 1.55; }
+    .modal-actions { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+    .btn-modal-cancel { height: 38px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--border-strong); background-color: #fff; color: var(--text-body); font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .btn-modal-confirm { height: 38px; padding: 0 16px; border-radius: 8px; border: none; background-color: #dc2626; color: #fff; font-family: 'Plus Jakarta Sans', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer; }
+    /* AREA DE IMPRESSAO - SO APARECE NA IMPRESSAO */
+    #print-lotes-area { display: none; }
+    @media (max-width: 1120px) { .groups-grid { grid-template-columns: 1fr; } .header-inner { grid-template-columns: 1fr auto; row-gap: 10px; } .header-center { grid-column: 1 / -1; order: 3; text-align: left; padding-top: 8px; border-top: 1px solid rgba(255,255,255,0.14); font-size: 12px; } }
+    @media (max-width: 640px) { .main-container { padding: 22px 14px 44px; } .header-inner { padding: 12px 14px; grid-template-columns: 1fr; gap: 10px; } .brand-zone { flex-wrap: wrap; } .brand-name { font-size: 15px; white-space: normal; } .header-actions { justify-self: stretch; order: 2; } .btn-back-portal { width: 100%; min-height: 44px; justify-content: center; box-sizing: border-box; } .header-center { order: 3; white-space: normal; } .add-form { grid-template-columns: 1fr; padding: 14px 16px; } .group-card-header { padding: 16px; } .toast-container { left: 14px; right: 14px; bottom: 14px; } .toast { max-width: none; } .search-toolbar { max-width: none; flex-wrap: wrap; } .btn-print-lotes { width: 100%; justify-content: center; } }
+    @media print {
+      @page { size: A4 landscape; margin: 8mm; }
+      * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      body { background: #fff !important; font-size: 10px; }
+      header, main, .toast-container, .modal-backdrop { display: none !important; }
+      #print-lotes-area { display: block !important; padding: 0; color: #000; font-family: 'DM Sans', Arial, sans-serif; }
+      #print-lotes-area * { color: #000 !important; background: #fff !important; border-color: #000 !important; box-shadow: none !important; }
+      #print-lotes-area .print-header { display: flex; gap: 10px; align-items: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 8px; }
+      #print-lotes-area .print-header img { height: 36px; padding: 2px; border: 1px solid #000; }
+      #print-lotes-area .print-header b { font-size: 15px; }
+      #print-lotes-area .print-header span { font-size: 10px; color: #333 !important; }
+      #print-lotes-area .print-meta { font-size: 10px; margin-left: auto; text-align: right; }
+      #print-lotes-area .print-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+      #print-lotes-area .print-group { border: 1px solid #000; border-radius: 6px; overflow: hidden; break-inside: avoid; }
+      #print-lotes-area .print-group h3 { font-size: 11px; margin: 0; padding: 5px 7px; border-bottom: 1px solid #000; background: #eee !important; text-align: center; letter-spacing: .04em; }
+      #print-lotes-area .print-group table { width: 100%; border-collapse: collapse; font-size: 10px; }
+      #print-lotes-area .print-group th { border-bottom: 1px solid #000; padding: 3px 5px; text-align: left; font-size: 8.5px; text-transform: uppercase; }
+      #print-lotes-area .print-group td { border-bottom: 1px solid #ddd; padding: 2.5px 5px; }
+      #print-lotes-area .print-group td:last-child { text-align: right; font-weight: 700; font-family: monospace; }
+      #print-lotes-area .print-group tr:last-child td { border-bottom: none; }
+      #print-lotes-area .print-footer { margin-top: 8px; border-top: 1px solid #000; padding-top: 5px; font-size: 9px; text-align: center; }
+      #print-lotes-area .print-sign { margin-top: 8px; display: flex; gap: 16px; font-size: 10px; }
+      #print-lotes-area .print-sign div { flex: 1; border-bottom: 1px solid #000; padding-bottom: 14px; }
+    }
